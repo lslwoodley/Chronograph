@@ -6,8 +6,15 @@
     <meta name="theme-color" content="#020617">
     <title>Chronograph</title>
     <link rel="manifest" href="manifest.json">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+    
     <style>
         body { background-color: #020617; color: #f8fafc; font-family: system-ui, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
         .cal-cell { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #1e293b; position: relative; cursor: pointer; transition: transform 0.1s; }
@@ -30,6 +37,10 @@
         details > summary::-webkit-details-marker { display: none; }
         details[open] .chevron { transform: rotate(180deg); }
         .chevron { transition: transform 0.2s; }
+        
+        /* Map Modal Overrides */
+        #map { width: 100%; height: 100%; z-index: 10; }
+        .leaflet-container { background: #020617; }
     </style>
 </head>
 <body class="pb-24">
@@ -48,16 +59,18 @@
                 <input type="date" id="dob" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200">
                 <input type="time" id="tob" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200">
                 
-                <!-- LOCATION SECTION -->
-                <div class="bg-slate-950 p-2 rounded border border-slate-800 space-y-2 mt-2">
-                    <div class="flex gap-2">
-                        <input type="number" id="lat" step="0.0001" placeholder="Latitude" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                        <input type="number" id="lon" step="0.0001" placeholder="Longitude" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
+                <!-- LOCATION SELECTION -->
+                <div class="bg-slate-950 p-2 rounded border border-slate-800 mt-2">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[10px] text-slate-500 uppercase">Birth Location</span>
+                        <span id="loc-display" class="text-xs text-amber-400 font-mono">Not Set</span>
                     </div>
-                    <button onclick="autoLocate()" id="loc-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 py-2 rounded text-xs font-bold transition flex items-center justify-center gap-2">
-                        📍 Auto-Detect My Location
+                    <button onclick="openMapModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2 rounded text-xs font-bold transition flex items-center justify-center gap-2">
+                        🗺️ Select Birth Location on Map
                     </button>
-                    <div id="loc-status" class="text-[10px] text-center text-slate-500">Awaiting location...</div>
+                    <!-- Hidden Inputs to hold Lat/Lon -->
+                    <input type="hidden" id="lat" value="">
+                    <input type="hidden" id="lon" value="">
                 </div>
             </div>
             <button onclick="initEngine()" class="w-full bg-amber-600 text-slate-950 font-bold py-2 rounded-lg text-sm mt-4">Generate Chart</button>
@@ -83,7 +96,32 @@
         </section>
     </main>
 
-    <div id="drawer" class="fixed inset-x-0 bottom-0 bg-slate-950 border-t border-slate-700 transform translate-y-full transition-transform duration-300 z-50 shadow-2xl rounded-t-2xl h-[95vh] flex flex-col">
+    <!-- MAP MODAL -->
+    <div id="map-modal" class="fixed inset-0 bg-slate-950 z-50 flex flex-col transform translate-y-full transition-transform duration-300">
+        <div class="p-4 bg-slate-900 border-b border-slate-800 flex justify-between items-center z-20 relative shadow-md">
+            <h3 class="text-lg font-bold text-slate-100">Select Birth Location</h3>
+            <button onclick="closeMapModal()" class="text-slate-400 text-2xl leading-none bg-slate-800 w-8 h-8 rounded-full flex items-center justify-center">&times;</button>
+        </div>
+        
+        <div class="p-2 bg-slate-900 z-20 relative shadow-md flex gap-2">
+            <input type="text" id="map-search" placeholder="Search city, country..." class="flex-1 bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+            <button onclick="searchLocation()" class="bg-amber-600 text-slate-950 font-bold px-4 rounded text-sm">Search</button>
+        </div>
+
+        <div class="flex-1 relative">
+            <div id="map"></div>
+        </div>
+
+        <div class="p-4 bg-slate-900 border-t border-slate-800 z-20 relative shadow-md">
+            <p id="map-selected-text" class="text-xs text-slate-400 mb-2 font-mono">Tap anywhere on the map to drop a pin.</p>
+            <button onclick="confirmMapLocation()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg text-sm transition">
+                Confirm Birth Location
+            </button>
+        </div>
+    </div>
+
+    <!-- DRAWER (Same as before) -->
+    <div id="drawer" class="fixed inset-x-0 bottom-0 bg-slate-950 border-t border-slate-700 transform translate-y-full transition-transform duration-300 z-40 shadow-2xl rounded-t-2xl h-[95vh] flex flex-col">
         <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900 sticky top-0 z-10 rounded-t-2xl">
             <div>
                 <h3 id="drawer-date" class="text-lg font-bold text-slate-100">Date</h3>
@@ -100,19 +138,10 @@
         // ==========================================
         function normalizeDeg(deg) { return ((deg % 360) + 360) % 360; }
         function angularOffsetDeg(targetDeg, originDeg) { return normalizeDeg(targetDeg - originDeg); }
-        
-        function getAscendantOffsetSector(moonLonDeg, ascendantLonDeg) {
-            const offset = angularOffsetDeg(moonLonDeg, ascendantLonDeg);
-            return Math.floor(offset / 30) + 1;
-        }
+        function getAscendantOffsetSector(moonLonDeg, ascendantLonDeg) { return Math.floor(angularOffsetDeg(moonLonDeg, ascendantLonDeg) / 30) + 1; }
 
         const ARABIC_MANSIONS = ["Al-Sharatain","Al-Butain","Al-Thurayya","Al-Dabaran","Al-Haq'ah","Al-Han'ah","Al-Dhira","Al-Nathrah","Al-Tarf","Al-Jabhah","Al-Zubrah","Al-Sarfah","Al-Awwa","Al-Simak","Al-Ghafr","Al-Zubana","Al-Iklil","Al-Qalb","Al-Shawlah","Al-Na'am","Al-Baldah","Sa'd al-Dabih","Sa'd Bula","Sa'd al-Su'ud","Sa'd al-Akhbiyah","Al-Fargh al-Awwal","Al-Fargh al-Thani","Batn al-Hut"];
-        
-        function getLunarMansion(moonLonDeg) {
-            const lon = normalizeDeg(moonLonDeg);
-            const index = Math.floor(lon / (360 / 28)) % ARABIC_MANSIONS.length;
-            return { index, name: ARABIC_MANSIONS[index] };
-        }
+        function getLunarMansion(moonLonDeg) { const index = Math.floor(normalizeDeg(moonLonDeg) / (360 / 28)) % 28; return { index, name: ARABIC_MANSIONS[index] }; }
 
         function getLunarPhase(sunLonDeg, moonLonDeg) {
             const elongation = angularOffsetDeg(moonLonDeg, sunLonDeg);
@@ -147,8 +176,7 @@
             }
             const totalHourIndex = period === "day" ? hourInPeriod : 12 + hourInPeriod;
             const startIndex = DAY_RULER_INDEX[dayOfWeek];
-            const rulerIndex = (startIndex + totalHourIndex) % 7;
-            return { planet: CHALDEAN_ORDER[rulerIndex], period, hourNumber: hourInPeriod + 1, totalHourIndex, progress };
+            return { planet: CHALDEAN_ORDER[(startIndex + totalHourIndex) % 7], period, hourNumber: hourInPeriod + 1, totalHourIndex, progress };
         }
 
         // ==========================================
@@ -165,51 +193,92 @@
         const HOUSE_ADVICE = { 1: "self-expression and vitality", 2: "finances, values, and self-worth", 3: "communication and networks", 4: "home, family, and roots", 5: "creativity, romance, and joy", 6: "daily routines, health, and service", 7: "partnerships, contracts, and relationships", 8: "shared resources, transformation, and the occult", 9: "higher learning, travel, and spiritual guides", 10: "career, public standing, and ambitions", 11: "networks, friendships, and future goals", 12: "subconscious, rest, and spiritual release" };
         const MANSION_ADVICE = { 'Al-Sharatain': 'initiating new action with courage', 'Al-Butain': 'gathering resources and planting seeds', 'Al-Thurayya': 'wealth and abundance', 'Al-Dabaran': 'following through and facing karmic tests', 'Al-Haq\'ah': 'overcoming obstacles', 'Al-Han\'ah': 'endurance and building', 'Al-Dhira': 'physical strength and protection', 'Al-Nathrah': 'victory', 'Al-Tarf': 'foresight', 'Al-Jabhah': 'leadership and justice', 'Al-Zubrah': 'focusing the intellect', 'Al-Sarfah': 'turning points', 'Al-Awwa': 'blessings and shifts', 'Al-Simak': 'harvesting and favors', 'Al-Ghafr': 'forgiveness and shielding', 'Al-Zubana': 'balance and avoiding extremes', 'Al-Iklil': 'recognition and wisdom', 'Al-Qalb': 'emotional depth', 'Al-Shawlah': 'intense focus', 'Al-Na\'am': 'gratitude and safe passage', 'Al-Baldah': 'expansion', 'Sa\'d al-Dabih': 'breaking through blocks', 'Sa\'d Bula': 'healing', 'Sa\'d al-Su\'ud': 'luck and manifestation', 'Sa\'d al-Akhbiyah': 'hidden matters', 'Al-Fargh al-Awwal': 'drawing spiritual waters', 'Al-Fargh al-Thani': 'deepening intuition', 'Batn al-Hut': 'retreating for integration' };
         const PHASE_ADVICE = { 'New Moon': 'Set intentions and plant unseen seeds.', 'Waxing Crescent': 'Take the first physical steps toward your goal.', 'First Quarter': 'Push through resistance and take decisive action.', 'Waxing Gibbous': 'Refine, adjust, and prepare for manifestation.', 'Full Moon': 'Harvest results and express gratitude.', 'Waning Gibbous': 'Share your wisdom and distribute resources.', 'Third Quarter': 'Release what no longer serves and forgive.', 'Waning Crescent': 'Rest, reflect, and clear karmic residue.' };
-        
         const ASPECTS = { conjunction: { angle: 0, orb: 8, symbol: '☌', score: 'noteworthy', label: 'Conjunction' }, sextile: { angle: 60, orb: 4, symbol: '⚹', score: 'beneficial', label: 'Sextile' }, square: { angle: 90, orb: 6, symbol: '□', score: 'caution', label: 'Square' }, trine: { angle: 120, orb: 6, symbol: '△', score: 'beneficial', label: 'Trine' }, opposition: { angle: 180, orb: 8, symbol: '☍', score: 'caution', label: 'Opposition' } };
 
         let natalChart = {}; let transitDataByDay = {}; let userObserver = null;
 
         // ==========================================
-        // 3. LOCATION ENGINE
+        // 3. MAP LOGIC (LEAFLET)
         // ==========================================
-        async function autoLocate() {
-            const btn = document.getElementById('loc-btn');
-            const status = document.getElementById('loc-status');
-            btn.innerHTML = '⏳ Locating...';
-            status.innerText = 'Requesting GPS...';
+        let map, marker;
+        
+        function initMap() {
+            if (map) return;
+            
+            // Default center on Greenwich or saved location
+            const saved = JSON.parse(localStorage.getItem('chronograph_natal') || '{}');
+            const initialLat = saved.lat || 20;
+            const initialLon = saved.lon || 0;
+            const initialZoom = saved.lat ? 10 : 2;
 
-            // 1. Try Native GPS
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        document.getElementById('lat').value = position.coords.latitude.toFixed(4);
-                        document.getElementById('lon').value = position.coords.longitude.toFixed(4);
-                        status.innerText = `✅ GPS Lock: ${position.coords.latitude.toFixed(2)}, ${position.coords.longitude.toFixed(2)}`;
-                        btn.innerHTML = '📍 Update Location';
-                    },
-                    (error) => {
-                        // 2. Fallback to IP
-                        status.innerText = 'GPS denied. Trying IP...';
-                        fetch('https://ipapi.co/json/')
-                            .then(res => res.json())
-                            .then(data => {
-                                document.getElementById('lat').value = data.latitude.toFixed(4);
-                                document.getElementById('lon').value = data.longitude.toFixed(4);
-                                status.innerText = `✅ IP Location: ${data.city}, ${data.country_name}`;
-                                btn.innerHTML = '📍 Update Location';
-                            })
-                            .catch(() => {
-                                status.innerText = '❌ Location failed. Enter manually.';
-                                btn.innerHTML = '📍 Retry Location';
-                            });
-                    },
-                    { timeout: 5000 }
-                );
-            } else {
-                status.innerText = '❌ Geolocation not supported.';
-                btn.innerHTML = '📍 Manual Only';
+            map = L.map('map').setView([initialLat, initialLon], initialZoom);
+            
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            if (saved.lat && saved.lon) {
+                marker = L.marker([saved.lat, saved.lon]).addTo(map);
+                updateMapText(saved.lat, saved.lon);
             }
+
+            map.on('click', function(e) {
+                const { lat, lng } = e.latlng;
+                if (marker) map.removeLayer(marker);
+                marker = L.marker([lat, lng]).addTo(map);
+                updateMapText(lat, lng);
+            });
+        }
+
+        function openMapModal() {
+            document.getElementById('map-modal').classList.remove('translate-y-full');
+            setTimeout(() => {
+                initMap();
+                map.invalidateSize();
+            }, 300); // Wait for transition
+        }
+
+        function closeMapModal() {
+            document.getElementById('map-modal').classList.add('translate-y-full');
+        }
+
+        function updateMapText(lat, lng) {
+            document.getElementById('map-selected-text').innerText = `Selected: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            document.getElementById('lat').value = lat.toFixed(4);
+            document.getElementById('lon').value = lng.toFixed(4);
+        }
+
+        async function searchLocation() {
+            const query = document.getElementById('map-search').value;
+            if (!query) return;
+
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat);
+                    const lon = parseFloat(data[0].lon);
+                    map.setView([lat, lon], 10);
+                    if (marker) map.removeLayer(marker);
+                    marker = L.marker([lat, lon]).addTo(map);
+                    updateMapText(lat, lon);
+                } else {
+                    alert("Location not found.");
+                }
+            } catch (e) {
+                alert("Error searching location.");
+            }
+        }
+
+        function confirmMapLocation() {
+            const lat = document.getElementById('lat').value;
+            const lon = document.getElementById('lon').value;
+            if (!lat || !lon) return alert("Please select a location on the map.");
+            
+            document.getElementById('loc-display').innerText = `${parseFloat(lat).toFixed(2)}, ${parseFloat(lon).toFixed(2)}`;
+            closeMapModal();
         }
 
         // ==========================================
@@ -228,12 +297,12 @@
             const saved = localStorage.getItem('chronograph_natal');
             if (saved) {
                 const { dob, tob, lat, lon } = JSON.parse(saved);
-                document.getElementById('dob').value = dob; document.getElementById('tob').value = tob;
-                document.getElementById('lat').value = lat; document.getElementById('lon').value = lon;
+                document.getElementById('dob').value = dob; 
+                document.getElementById('tob').value = tob;
+                document.getElementById('lat').value = lat; 
+                document.getElementById('lon').value = lon;
+                if(lat && lon) document.getElementById('loc-display').innerText = `${parseFloat(lat).toFixed(2)}, ${parseFloat(lon).toFixed(2)}`;
                 initEngine(); 
-            } else {
-                // Default to auto-detect on first load
-                autoLocate();
             }
         }
 
@@ -244,13 +313,12 @@
             const lon = parseFloat(document.getElementById('lon').value);
             
             if (!dob) return alert("Enter birth date.");
-            if (isNaN(lat) || isNaN(lon)) return alert("Please set a location first.");
+            if (isNaN(lat) || isNaN(lon)) return alert("Please select a birth location on the map.");
             
             saveNatal(dob, tob, lat, lon);
-            
             userObserver = new Astronomy.Observer(lat, lon, 0);
-            const birthDate = new Date(dob + 'T' + tob + ':00Z');
             
+            const birthDate = new Date(dob + 'T' + tob + ':00Z');
             natalChart = {
                 sun: Astronomy.EclipticLongitude(Astronomy.Body.Sun, birthDate),
                 moon: Astronomy.EclipticLongitude(Astronomy.Body.Moon, birthDate),
@@ -259,7 +327,7 @@
                 mars: Astronomy.EclipticLongitude(Astronomy.Body.Mars, birthDate),
                 jupiter: Astronomy.EclipticLongitude(Astronomy.Body.Jupiter, birthDate),
                 saturn: Astronomy.EclipticLongitude(Astronomy.Body.Saturn, birthDate),
-                ascendant: 0
+                ascendant: 0 
             };
             
             const jd = birthDate.getTime() / 86400000 + 2440587.5;
@@ -269,7 +337,7 @@
         }
 
         // ==========================================
-        // 5. CALENDAR & UI (Same as before)
+        // 5. CALENDAR & UI
         // ==========================================
         function scanAndRenderCalendar() {
             const today = new Date(); today.setHours(0,0,0,0); transitDataByDay = {};
