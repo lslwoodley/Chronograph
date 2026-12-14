@@ -28,6 +28,7 @@
         .btn-feedback { transition: all 0.2s; }
         .btn-feedback.active-up { background-color: rgba(16,185,129,0.3); border-color: #10b981; color: #34d399; }
         .btn-feedback.active-down { background-color: rgba(244,63,94,0.3); border-color: #f43f5e; color: #fb7185; }
+        .astro-symbol { font-family: 'Segoe UI Symbol', 'Apple Symbols', sans-serif; font-size: 1.1em; line-height: 1; vertical-align: middle; }
     </style>
 </head>
 <body class="pb-24">
@@ -55,9 +56,9 @@
                 <span id="month-year" class="text-xs text-slate-400 font-bold"></span>
             </div>
             <div class="flex gap-3 text-[10px] text-slate-400 mb-2 px-1">
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Advantageous</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Caution</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Noteworthy</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Flow</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Friction</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Shift</span>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center">
                 <div class="text-[10px] text-slate-500 font-bold mb-1">S</div><div class="text-[10px] text-slate-500 font-bold mb-1">M</div>
@@ -81,20 +82,31 @@
     </div>
 
     <script>
-        const PLANET_TO_SEFIRAH = { saturn: 'Binah', jupiter: 'Chessed', mars: 'Gevurah', sun: 'Tiferet', venus: 'Netzach', mercury: 'Hod', moon: 'Yesod' };
-        const VEDIC_PLANETS = { sun: 'Surya', moon: 'Chandra', mars: 'Mangal', mercury: 'Budha', jupiter: 'Guru', venus: 'Shukra', saturn: 'Shani' };
+        // --- MAPPINGS ---
+        const PLANET_TO_SEFIRAH = { saturn: 'Binah', jupiter: 'Chessed', mars: 'Gevurah', sun: 'Tiferet', venus: 'Netzach', mercury: 'Hod', moon: 'Yesod', ascendant: 'Malchut', midheaven: 'Tiferet' };
+        const VEDIC_PLANETS = { sun: 'Surya', moon: 'Chandra', mars: 'Mangal', mercury: 'Budha', jupiter: 'Guru', venus: 'Shukra', saturn: 'Shani', ascendant: 'Lagna' };
         const SIGN_NAMES = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
         const SIGNS = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
         const PHASE_SYMBOLS = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
         const PHASE_NAMES = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
         const NAKSHATRAS = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','P.Phalguni','U.Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','P.Ashadha','U.Ashadha','Shravana','Dhanishta','Shatabhisha','P.Bhadrapada','U.Bhadrapada','Revati'];
+        const LUNAR_MANSIONS = ['Al-Sharatain','Al-Butain','Al-Thurayya','Al-Dabaran','Al-Haqa','Al-Hana','Al-Dhira','Al-Nathra','Al-Tarf','Al-Jabhah','Al-Zubrah','Al-Sarfah','Al-Awwa','Al-Simak','Al-Ghafr','Al-Zubana','Al-Iklil','Al-Qalb','Al-Shaula','Al-Naaim','Al-Baldah','Sad al-Dhabih','Sad Bula','Sad al-Suud','Sad al-Akhbiya','Al-Fargh al-Mukdim','Al-Fargh al-Muakhkhar','Batn al-Hut'];
+        
         const PLANETS = ['saturn', 'jupiter', 'mars', 'sun', 'venus', 'mercury', 'moon'];
         const DAY_RULERS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
         const DOMAINS = { sun: 'Leadership, Health, Business Launching', moon: 'Emotional connection, Spiritual insight', mercury: 'Trading, Communication, Analysis', venus: 'Negotiations, Money, Relationships', mars: 'Action, Competition, Surgery', jupiter: 'Investments, Expansion, Wisdom', saturn: 'Planning, Clearing debts, Discipline' };
-        const ASPECTS = { conjunction: { angle: 0, orb: 8, symbol: '☌', score: 'noteworthy' }, sextile: { angle: 60, orb: 4, symbol: '⚹', score: 'beneficial' }, square: { angle: 90, orb: 6, symbol: '□', score: 'caution' }, trine: { angle: 120, orb: 6, symbol: '△', score: 'beneficial' }, opposition: { angle: 180, orb: 8, symbol: '☍', score: 'caution' } };
+        
+        const ASPECTS = { 
+            conjunction: { angle: 0, orb: 8, symbol: '☌', score: 'noteworthy', label: 'Conjunction' }, 
+            sextile: { angle: 60, orb: 4, symbol: '⚹', score: 'beneficial', label: 'Sextile' }, 
+            square: { angle: 90, orb: 6, symbol: '□', score: 'caution', label: 'Square' }, 
+            trine: { angle: 120, orb: 6, symbol: '△', score: 'beneficial', label: 'Trine' }, 
+            opposition: { angle: 180, orb: 8, symbol: '☍', score: 'caution', label: 'Opposition' } 
+        };
 
         let natalChart = {}; let transitDataByDay = {}; 
 
+        // --- STORAGE ---
         function getFeedbackStore() { return JSON.parse(localStorage.getItem('chronograph_feedback') || '{}'); }
         function saveFeedback(timeKey, rating, note) { const store = getFeedbackStore(); store[timeKey] = { rating, note }; localStorage.setItem('chronograph_feedback', JSON.stringify(store)); }
         function saveNatal(dob, tob) { localStorage.setItem('chronograph_natal', JSON.stringify({ dob, tob })); }
@@ -109,6 +121,30 @@
             }
         }
 
+        // --- CORE ASTRONOMY ENGINE ---
+        function getZodiacData(lon, isSidereal = false) {
+            // Apply approximate Lahiri Ayanamsa (subtract ~24 degrees for Vedic)
+            const adjustedLon = isSidereal ? (lon - 24 + 360) % 360 : lon;
+            const signIndex = Math.floor(adjustedLon / 30);
+            const degInSign = adjustedLon % 30;
+            
+            // Nakshatra (27 divisions of 13.333 degrees)
+            const nakIndex = Math.floor(adjustedLon / (360 / 27));
+            
+            // Lunar Mansion (28 divisions of 12.857 degrees)
+            const mansionIndex = Math.floor(adjustedLon / (360 / 28));
+            
+            return { adjustedLon, signIndex, degInSign, nakIndex, mansionIndex };
+        }
+
+        function getAscendant(date) {
+            // Approximation of Local Sidereal Time for Ascendant
+            // In a full production app, this uses the user's latitude/longitude
+            const jd = date.getTime() / 86400000 + 2440587.5;
+            const gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)) % 360;
+            return gmst; // Placeholder: uses GMST as a proxy for ASC
+        }
+
         function initEngine() {
             const dob = document.getElementById('dob').value;
             const tob = document.getElementById('tob').value || '12:00';
@@ -116,6 +152,8 @@
             saveNatal(dob, tob);
             
             const birthDate = new Date(dob + 'T' + tob + ':00Z');
+            
+            // Calculate Natal Chart
             natalChart = {
                 sun: Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Sun, birthDate, true)).elon,
                 moon: Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, birthDate, true)).elon,
@@ -124,7 +162,7 @@
                 mars: Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Mars, birthDate, true)).elon,
                 jupiter: Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Jupiter, birthDate, true)).elon,
                 saturn: Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Saturn, birthDate, true)).elon,
-                ascendant: (Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Sun, birthDate, true)).elon + 90) % 360 
+                ascendant: getAscendant(birthDate)
             };
             scanAndRenderCalendar();
         }
@@ -132,21 +170,29 @@
         function scanAndRenderCalendar() {
             const today = new Date(); today.setHours(0,0,0,0); transitDataByDay = {};
             const transitingPlanets = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
+            
             for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
                 const checkDate = new Date(today); checkDate.setDate(today.getDate() + dayOffset);
                 const dateKey = checkDate.toISOString().split('T')[0];
-                transitDataByDay[dateKey] = { transits: [], moonPhase: null, moonSign: null, moonLon: 0 };
+                transitDataByDay[dateKey] = { transits: [], moonPhase: null, moonSign: null, moonLon: 0, moonData: null };
+                
+                // Lunar Data
                 const moonEcl = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, checkDate, true));
                 const phaseAngle = Astronomy.MoonPhase(checkDate);
                 const phaseIndex = Math.floor(((phaseAngle + 22.5) % 360) / 45);
+                
                 transitDataByDay[dateKey].moonPhase = PHASE_SYMBOLS[phaseIndex];
                 transitDataByDay[dateKey].moonPhaseName = PHASE_NAMES[phaseIndex];
                 transitDataByDay[dateKey].moonSign = SIGNS[Math.floor(moonEcl.elon / 30)];
                 transitDataByDay[dateKey].moonLon = moonEcl.elon;
+                transitDataByDay[dateKey].moonData = getZodiacData(moonEcl.elon, false); // Tropical Moon data
+
+                // Transits
                 transitingPlanets.forEach(tPlanet => {
                     const tLon = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body[tPlanet.charAt(0).toUpperCase() + tPlanet.slice(1)], checkDate, true)).elon;
                     Object.keys(natalChart).forEach(nPlanet => {
                         const nLon = natalChart[nPlanet]; let diff = Math.abs(tLon - nLon); if (diff > 180) diff = 360 - diff;
+                        
                         Object.entries(ASPECTS).forEach(([aspName, aspData]) => {
                             const orb = Math.abs(diff - aspData.angle);
                             if (orb <= aspData.orb) {
@@ -165,11 +211,19 @@
         function renderCalendarGrid() {
             const grid = document.getElementById('calendar-grid'); document.getElementById('calendar-section').classList.remove('hidden'); grid.innerHTML = '';
             const today = new Date(); document.getElementById('month-year').innerText = today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+            
             const startDayOfWeek = today.getDay(); for (let i = 0; i < startDayOfWeek; i++) grid.innerHTML += `<div class="cal-cell opacity-0"></div>`;
+            
             for (let i = 0; i < 30; i++) {
                 const d = new Date(today); d.setDate(today.getDate() + i); const dateKey = d.toISOString().split('T')[0]; const dayData = transitDataByDay[dateKey];
-                let scoreClass = 'day-neutral'; let beneficialCount = dayData.transits.filter(t => t.score === 'beneficial').length; let cautionCount = dayData.transits.filter(t => t.score === 'caution').length;
-                if (beneficialCount > cautionCount) scoreClass = 'day-beneficial'; else if (cautionCount > beneficialCount) scoreClass = 'day-caution'; else if (dayData.transits.length > 0) scoreClass = 'day-noteworthy';
+                let scoreClass = 'day-neutral'; 
+                let beneficialCount = dayData.transits.filter(t => t.score === 'beneficial').length; 
+                let cautionCount = dayData.transits.filter(t => t.score === 'caution').length;
+                
+                if (beneficialCount > cautionCount) scoreClass = 'day-beneficial'; 
+                else if (cautionCount > beneficialCount) scoreClass = 'day-caution'; 
+                else if (dayData.transits.length > 0) scoreClass = 'day-noteworthy';
+                
                 const isToday = i === 0 ? 'day-today' : '';
                 grid.innerHTML += `<div class="cal-cell ${scoreClass} ${isToday}" data-date="${dateKey}" onclick="openDayDetail(this.getAttribute('data-date'))"><span class="text-[10px] font-bold text-slate-200 absolute top-1 left-1">${d.getDate()}</span><span class="text-lg mt-2">${dayData.moonPhase}</span><span class="text-[10px] text-slate-400">${dayData.moonSign}</span></div>`;
             }
@@ -177,45 +231,179 @@
 
         function openDayDetail(dateKey) {
             const dateObj = new Date(dateKey + 'T12:00:00Z'); const dayData = transitDataByDay[dateKey];
-            const moonSignIndex = Math.floor(dayData.moonLon / 30); const siderealLon = (dayData.moonLon - 24 + 360) % 360; const nakshatraIndex = Math.floor(siderealLon / (360/27));
-            const ascSignIndex = Math.floor(natalChart.ascendant / 30); const lunarHouse = ((moonSignIndex - ascSignIndex + 12) % 12) + 1;
+            
+            // Lunar Multi-Layer Data
+            const tropicalData = getZodiacData(dayData.moonLon, false);
+            const vedicData = getZodiacData(dayData.moonLon, true);
+            
+            const ascSignIndex = Math.floor(natalChart.ascendant / 30);
+            const lunarHouse = ((tropicalData.signIndex - ascSignIndex + 12) % 12) + 1;
+            
             const houseMeanings = { 1: 'Self, physical body, new beginnings', 2: 'Money, values, possessions', 3: 'Communication, short trips', 4: 'Home, family, roots', 5: 'Creativity, romance, children', 6: 'Health, daily routines, service', 7: 'Partnerships, marriage, contracts', 8: 'Transformation, shared resources', 9: 'Travel, philosophy, higher learning', 10: 'Career, public standing', 11: 'Networks, goals, friends', 12: 'Spirituality, rest, hidden matters' };
+            
             let phaseAdvice = ''; const phaseIdx = PHASE_NAMES.indexOf(dayData.moonPhaseName);
-            if (phaseIdx === 0) phaseAdvice = 'Yesod is empty. Set intentions.'; else if (phaseIdx < 4) phaseAdvice = 'Yesod is building. Draw down light.'; else if (phaseIdx === 4) phaseAdvice = 'Yesod is fully illuminated. Peak manifestation.'; else phaseAdvice = 'Yesod is releasing light. Clear and rest.';
+            if (phaseIdx === 0) phaseAdvice = 'Yesod is empty. Set intentions.'; 
+            else if (phaseIdx < 4) phaseAdvice = 'Yesod is building. Draw down light.'; 
+            else if (phaseIdx === 4) phaseAdvice = 'Yesod is fully illuminated. Peak manifestation.'; 
+            else phaseAdvice = 'Yesod is releasing light. Clear and rest.';
+            
             document.getElementById('drawer-date').innerText = dateObj.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
             document.getElementById('drawer-lunar-header').innerText = `${dayData.moonPhase} ${dayData.moonPhaseName}`;
+            
             const timelineContainer = document.getElementById('hourly-timeline');
-            let lunarSummaryHTML = `<div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4"><h4 class="text-xs font-bold text-amber-500 uppercase tracking-widest mb-3 border-b border-slate-800 pb-2">Lunar Micro-Context</h4><div class="grid grid-cols-2 gap-3 mb-3"><div><span class="text-[10px] text-slate-500 block uppercase">Tropical Moon</span><span class="text-sm font-bold text-slate-200">${SIGN_NAMES[moonSignIndex]} ${SIGNS[moonSignIndex]} (${Math.round(dayData.moonLon % 30)}°)</span></div><div><span class="text-[10px] text-slate-500 block uppercase">Vedic Nakshatra</span><span class="text-sm font-bold text-slate-200">${NAKSHATRAS[nakshatraIndex]}</span></div><div><span class="text-[10px] text-slate-500 block uppercase">Natal House</span><span class="text-sm font-bold text-amber-400">${lunarHouse}th House</span></div><div><span class="text-[10px] text-slate-500 block uppercase">Phase Impact</span><span class="text-sm font-bold text-indigo-400">${phaseAdvice.split('.')[0]}</span></div></div><div class="bg-slate-950 p-3 rounded border border-slate-800"><p class="text-[11px] text-slate-300 leading-relaxed"><strong class="text-amber-400">Impact:</strong> Transiting Yesod (Moon) moves through your <strong>${lunarHouse}th House</strong> of <em>${houseMeanings[lunarHouse]}</em>.<br><br><span class="text-slate-400 italic">"${phaseAdvice}"</span></p></div></div>`;
+            
+            // --- MULTI-LAYER LUNAR SUMMARY ---
+            let lunarSummaryHTML = `
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4">
+                    <h4 class="text-xs font-bold text-amber-500 uppercase tracking-widest mb-3 border-b border-slate-800 pb-2">Multi-Layer Lunar Context</h4>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
+                            <span class="text-[10px] text-slate-500 uppercase">Tropical</span>
+                            <span class="text-sm font-bold text-slate-200">${SIGN_NAMES[tropicalData.signIndex]} <span class="astro-symbol">${SIGNS[tropicalData.signIndex]}</span> ${Math.round(tropicalData.degInSign)}°</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
+                            <span class="text-[10px] text-slate-500 uppercase">Vedic (Sidereal)</span>
+                            <span class="text-sm font-bold text-amber-400">${SIGN_NAMES[vedicData.signIndex]} (${NAKSHATRAS[vedicData.nakIndex]})</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
+                            <span class="text-[10px] text-slate-500 uppercase">Lunar Mansion</span>
+                            <span class="text-sm font-bold text-indigo-400">${LUNAR_MANSIONS[vedicData.mansionIndex]}</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
+                            <span class="text-[10px] text-slate-500 uppercase">Natal House</span>
+                            <span class="text-sm font-bold text-slate-200">${lunarHouse}th House</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 mt-3 rounded border border-slate-800">
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            <strong class="text-amber-400">Impact:</strong> Yesod moves through your <strong>${lunarHouse}th House</strong> of <em>${houseMeanings[lunarHouse]}</em>.<br><br>
+                            <span class="text-slate-400 italic">"${phaseAdvice}"</span>
+                        </p>
+                    </div>
+                </div>`;
+
+            // --- ACTIVE TRANSITS (SYMBOLS + MULTI-LAYER) ---
             let transitHTML = '';
             if (dayData.transits.length > 0) {
-                transitHTML = `<h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 mt-4 border-t border-slate-800 pt-3">Active Transits</h4>`;
-                dayData.transits.sort((a, b) => (a.score === 'caution' ? -1 : 1)).forEach(t => {
-                    let colorClass = t.score === 'beneficial' ? 'border-emerald-500 text-emerald-400' : t.score === 'caution' ? 'border-rose-500 text-rose-400' : 'border-amber-500 text-amber-400';
-                    transitHTML += `<div class="border-l-2 ${colorClass} pl-2 mb-2 bg-slate-900 p-2 rounded-r"><p class="text-xs font-bold text-slate-200 capitalize">${t.transiting} ${ASPECTS[t.aspect].symbol} Natal ${t.natal}</p><p class="text-[10px] text-slate-500">${t.score.toUpperCase()} • ${PLANET_TO_SEFIRAH[t.transiting]} aligns with ${PLANET_TO_SEFIRAH[t.natal]}</p></div>`;
-                });
+                const frictions = dayData.transits.filter(t => t.score === 'caution');
+                const flows = dayData.transits.filter(t => t.score === 'beneficial');
+                const shifts = dayData.transits.filter(t => t.score === 'noteworthy');
+
+                transitHTML = `<div class="mb-4"><h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Atmospheric Impact</h4>`;
+                
+                const renderTransitCard = (t, colorClass, zoneLabel) => {
+                    const tTropical = getZodiacData(Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body[t.transiting.charAt(0).toUpperCase() + t.transiting.slice(1)], new Date(dateKey + 'T12:00:00Z'), true)).elon, false);
+                    const nTropical = getZodiacData(natalChart[t.natal], false);
+                    
+                    return `
+                    <div class="text-[11px] text-slate-300 bg-slate-900/50 p-3 rounded border ${colorClass} mb-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <div class="flex items-center gap-1">
+                                <span class="font-bold capitalize text-slate-200">${t.transiting}</span>
+                                <span class="astro-symbol text-lg ${zoneLabel === 'Friction' ? 'text-rose-400' : zoneLabel === 'Flow' ? 'text-emerald-400' : 'text-amber-400'}">${ASPECTS[t.aspect].symbol}</span>
+                                <span class="font-bold capitalize text-slate-200">Natal ${t.natal}</span>
+                            </div>
+                            <span class="text-[9px] text-slate-500">${t.orb.toFixed(1)}° Orb</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-1 text-[9px] mb-2 bg-slate-950 p-2 rounded">
+                            <div><span class="text-slate-500 block">Tropical</span><span class="text-slate-300">${SIGN_NAMES[tTropical.signIndex]} ${SIGNS[tTropical.signIndex]} ${ASPECTS[t.aspect].symbol} ${SIGN_NAMES[nTropical.signIndex]} ${SIGNS[nTropical.signIndex]}</span></div>
+                            <div><span class="text-slate-500 block">Vedic</span><span class="text-amber-400">${VEDIC_PLANETS[t.transiting]} ${ASPECTS[t.aspect].symbol} ${VEDIC_PLANETS[t.natal]}</span></div>
+                            <div><span class="text-slate-500 block">Kabbalah</span><span class="text-indigo-400">${PLANET_TO_SEFIRAH[t.transiting]} ${ASPECTS[t.aspect].symbol} ${PLANET_TO_SEFIRAH[t.natal]}</span></div>
+                        </div>
+                        
+                        <p class="text-slate-400 text-[10px]">${ASPECTS[t.aspect].label}: ${zoneLabel === 'Friction' ? 'Friction between' : zoneLabel === 'Flow' ? 'Harmony between' : 'Merging of'} ${VEDIC_PLANETS[t.transiting]} and ${VEDIC_PLANETS[t.natal]}.</p>
+                    </div>`;
+                };
+
+                if (frictions.length > 0) {
+                    transitHTML += `<div class="bg-rose-950/30 border border-rose-900/50 rounded-lg p-3 mb-3"><h5 class="text-xs font-bold text-rose-400 mb-2 flex items-center gap-1">⚠️ Friction Zone</h5><div class="space-y-2">`;
+                    frictions.forEach(t => { transitHTML += renderTransitCard(t, 'border-rose-900/30', 'Friction'); });
+                    transitHTML += `</div></div>`;
+                }
+
+                if (flows.length > 0) {
+                    transitHTML += `<div class="bg-emerald-950/30 border border-emerald-900/50 rounded-lg p-3 mb-3"><h5 class="text-xs font-bold text-emerald-400 mb-2 flex items-center gap-1">✨ Flow Zone</h5><div class="space-y-2">`;
+                    flows.forEach(t => { transitHTML += renderTransitCard(t, 'border-emerald-900/30', 'Flow'); });
+                    transitHTML += `</div></div>`;
+                }
+
+                if (shifts.length > 0) {
+                    transitHTML += `<div class="bg-amber-950/30 border border-amber-900/50 rounded-lg p-3 mb-3"><h5 class="text-xs font-bold text-amber-400 mb-2 flex items-center gap-1">⚡ Shift Zone</h5><div class="space-y-2">`;
+                    shifts.forEach(t => { transitHTML += renderTransitCard(t, 'border-amber-900/30', 'Shift'); });
+                    transitHTML += `</div></div>`;
+                }
+                transitHTML += `</div>`;
             }
+
+            // --- HOURLY RULERS & FEEDBACK ---
             let hourlyHTML = `<h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 mt-4 border-t border-slate-800 pt-3">Hourly Rulers</h4>`;
             const dayOfWeek = dateObj.getDay(); let currentIndex = PLANETS.indexOf(DAY_RULERS[dayOfWeek]); let startHour = 6; const feedbackStore = getFeedbackStore();
+            
             for (let i = 0; i < 24; i++) {
                 const hourPlanet = PLANETS[(currentIndex + i) % 7]; const isDaytime = i < 12; const displayHour = (startHour + i) % 24; const timeStr = displayHour.toString().padStart(2, '0') + ':00'; const timeKey = `${dateKey}T${timeStr}`;
                 const saved = feedbackStore[timeKey] || { rating: 0, note: '' };
                 const upClass = saved.rating === 1 ? 'active-up' : 'bg-slate-900 border-slate-700 text-slate-400'; const downClass = saved.rating === -1 ? 'active-down' : 'bg-slate-900 border-slate-700 text-slate-400';
-                hourlyHTML += `<div class="p-3 rounded-r-lg planet-${hourPlanet} hour-band mb-4"><div class="flex justify-between items-start mb-1"><div class="flex items-center gap-2"><span class="text-xs font-bold text-slate-400 font-mono w-10">${timeStr}</span><p class="font-bold text-slate-200 capitalize text-sm">${hourPlanet} Hour</p></div><span class="text-[9px] text-slate-400 bg-slate-950 px-1 rounded border border-slate-800">${isDaytime ? 'Day' : 'Night'}</span></div><div class="grid grid-cols-3 gap-1 text-[10px] mt-2 mb-2 bg-slate-950/50 p-2 rounded"><div><span class="text-slate-500 block">Tropical</span><span class="text-slate-300 capitalize">${hourPlanet}</span></div><div><span class="text-slate-500 block">Vedic</span><span class="text-amber-400">${VEDIC_PLANETS[hourPlanet]}</span></div><div><span class="text-slate-500 block">Kabbalah</span><span class="text-indigo-400">${PLANET_TO_SEFIRAH[hourPlanet]}</span></div></div><p class="text-[10px] text-slate-400 italic mb-3"><strong class="text-slate-300">Best for:</strong> ${DOMAINS[hourPlanet]}</p><div class="flex gap-2 mt-2 pt-2 border-t border-slate-800/50"><div class="flex gap-1"><button data-key="${timeKey}" data-val="1" class="btn-feedback w-8 h-8 flex items-center justify-center rounded border ${upClass}">👍</button><button data-key="${timeKey}" data-val="-1" class="btn-feedback w-8 h-8 flex items-center justify-center rounded border ${downClass}">👎</button></div><input type="text" id="note-${timeKey}" value="${saved.note}" placeholder="Add note..." data-key="${timeKey}" class="note-input flex-1 bg-slate-950 border border-slate-800 rounded px-2 text-[11px] text-slate-300 focus:outline-none focus:border-amber-500/50"></div></div>`;
+                
+                hourlyHTML += `
+                <div class="p-3 rounded-r-lg planet-${hourPlanet} hour-band mb-4">
+                    <div class="flex justify-between items-start mb-1">
+                        <div class="flex items-center gap-2"><span class="text-xs font-bold text-slate-400 font-mono w-10">${timeStr}</span><p class="font-bold text-slate-200 capitalize text-sm">${hourPlanet} Hour</p></div>
+                        <span class="text-[9px] text-slate-400 bg-slate-950 px-1 rounded border border-slate-800">${isDaytime ? 'Day' : 'Night'}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1 text-[10px] mt-2 mb-2 bg-slate-950/50 p-2 rounded">
+                        <div><span class="text-slate-500 block">Tropical</span><span class="text-slate-300 capitalize">${hourPlanet}</span></div>
+                        <div><span class="text-slate-500 block">Vedic</span><span class="text-amber-400">${VEDIC_PLANETS[hourPlanet]}</span></div>
+                        <div><span class="text-slate-500 block">Kabbalah</span><span class="text-indigo-400">${PLANET_TO_SEFIRAH[hourPlanet]}</span></div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 italic mb-3"><strong class="text-slate-300">Best for:</strong> ${DOMAINS[hourPlanet]}</p>
+                    
+                    <div class="flex gap-2 mt-2 pt-2 border-t border-slate-800/50 items-center">
+                        <div class="flex gap-1">
+                            <button data-key="${timeKey}" data-val="1" class="btn-feedback w-8 h-8 flex items-center justify-center rounded border ${upClass}">👍</button>
+                            <button data-key="${timeKey}" data-val="-1" class="btn-feedback w-8 h-8 flex items-center justify-center rounded border ${downClass}">👎</button>
+                        </div>
+                        <input type="text" id="note-${timeKey}" value="${saved.note}" placeholder="Add note..." data-key="${timeKey}" class="note-input flex-1 bg-slate-950 border border-slate-800 rounded px-2 text-[11px] text-slate-300 focus:outline-none focus:border-amber-500/50">
+                        <button data-key="${timeKey}" class="save-note-btn bg-slate-800 border border-slate-700 text-slate-300 px-2 h-8 rounded text-[10px] active:bg-slate-700">Save</button>
+                    </div>
+                </div>`;
                 currentIndex = (currentIndex + 1) % 7;
             }
+            
             timelineContainer.innerHTML = lunarSummaryHTML + transitHTML + hourlyHTML;
+            
+            // Attach events
             document.querySelectorAll('.btn-feedback').forEach(btn => { btn.addEventListener('click', function() { recordFeedback(this.getAttribute('data-key'), parseInt(this.getAttribute('data-val'))); }); });
-            document.querySelectorAll('.note-input').forEach(input => { input.addEventListener('blur', function() { saveNote(this.getAttribute('data-key'), this.value); }); });
+            
+            document.querySelectorAll('.save-note-btn').forEach(btn => { 
+                btn.addEventListener('click', function() { 
+                    const key = this.getAttribute('data-key');
+                    const input = document.getElementById(`note-${key}`);
+                    saveNote(key, input.value);
+                    this.innerText = 'Saved ✓';
+                    this.classList.add('bg-emerald-900', 'border-emerald-700', 'text-emerald-300');
+                    setTimeout(() => { this.innerText = 'Save'; this.classList.remove('bg-emerald-900', 'border-emerald-700', 'text-emerald-300'); }, 2000);
+                }); 
+            });
+            
             document.getElementById('drawer').classList.remove('translate-y-full');
         }
 
         function recordFeedback(timeKey, rating) {
             const store = getFeedbackStore(); const existing = store[timeKey] || { rating: 0, note: '' }; const newRating = existing.rating === rating ? 0 : rating;
             saveFeedback(timeKey, newRating, existing.note);
-            const buttons = document.querySelectorAll(`button[data-key="${timeKey}"]`);
+            const buttons = document.querySelectorAll(`button[data-key="${timeKey}"][data-val]`);
             buttons.forEach(btn => { const val = parseInt(btn.getAttribute('data-val')); btn.className = `btn-feedback w-8 h-8 flex items-center justify-center rounded border bg-slate-900 border-slate-700 text-slate-400`; if (val === newRating) btn.className += val === 1 ? ' active-up' : ' active-down'; });
         }
-        function saveNote(timeKey, value) { const store = getFeedbackStore(); const existing = store[timeKey] || { rating: 0, note: '' }; saveFeedback(timeKey, existing.rating, value); }
+        
+        function saveNote(timeKey, value) { 
+            const store = getFeedbackStore(); 
+            const existing = store[timeKey] || { rating: 0, note: '' }; 
+            saveFeedback(timeKey, existing.rating, value); 
+        }
+        
         function closeDrawer() { document.getElementById('drawer').classList.add('translate-y-full'); }
         
         window.onload = loadNatal;
