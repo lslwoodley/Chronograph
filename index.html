@@ -6,24 +6,47 @@
     <meta name="theme-color" content="#020617">
     <title>Chronograph</title>
     <link rel="manifest" href="manifest.json">
+    
+    <!-- Leaflet (Open Source, NO API KEY REQUIRED) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+    
     <style>
-        body { background-color: #020617; color: #f8fafc; font-family: system-ui, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
-        .cal-cell { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #1e293b; position: relative; cursor: pointer; transition: transform 0.1s; }
-        .cal-cell:active { transform: scale(0.95); }
-        .day-beneficial { background: linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(6,78,59,0.4) 100%); border-color: #059669; }
-        .day-caution { background: linear-gradient(135deg, rgba(244,63,94,0.15) 0%, rgba(76,5,25,0.4) 100%); border-color: #e11d48; }
-        .day-noteworthy { background: linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(69,26,3,0.4) 100%); border-color: #d97706; }
+        body {
+            background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 70%);
+            color: #f8fafc;
+            font-family: system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .glass {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+        }
+        .cal-cell {
+            aspect-ratio: 1 / 1;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 10px; border: 1px solid #1e293b; position: relative; cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+        .cal-cell:active { transform: scale(0.94); }
+        .day-beneficial { background: linear-gradient(135deg, rgba(16,185,129,0.22) 0%, rgba(6,78,59,0.45) 100%); border-color: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.15); }
+        .day-caution { background: linear-gradient(135deg, rgba(244,63,94,0.22) 0%, rgba(76,5,25,0.45) 100%); border-color: #f43f5e; box-shadow: 0 0 8px rgba(244,63,94,0.15); }
+        .day-noteworthy { background: linear-gradient(135deg, rgba(245,158,11,0.22) 0%, rgba(69,26,3,0.45) 100%); border-color: #f59e0b; }
         .day-neutral { background-color: #0f172a; }
-        .day-today { border: 2px solid #f8fafc; box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .day-today { border: 2px solid #f8fafc; box-shadow: 0 0 12px rgba(255,255,255,0.35); }
         
         .radial-slice { cursor: pointer; transition: all 0.2s; }
-        .radial-slice.active { stroke: #fbbf24; stroke-width: 3; filter: drop-shadow(0 0 8px #fbbf24); z-index: 10; }
+        .radial-slice.active { stroke: #fbbf24; stroke-width: 3.5; filter: drop-shadow(0 0 8px #fbbf24); z-index: 10; }
         
         .btn-feedback { transition: all 0.2s; }
-        .btn-feedback.active-up { background-color: rgba(16,185,129,0.3); border-color: #10b981; color: #34d399; }
-        .btn-feedback.active-down { background-color: rgba(244,63,94,0.3); border-color: #f43f5e; color: #fb7185; }
+        .btn-feedback.active-up { background-color: rgba(16,185,129,0.35); border-color: #10b981; color: #34d399; }
+        .btn-feedback.active-down { background-color: rgba(244,63,94,0.35); border-color: #f43f5e; color: #fb7185; }
         .astro-symbol { font-family: 'Segoe UI Symbol', 'Apple Symbols', sans-serif; font-size: 1.1em; line-height: 1; vertical-align: middle; }
         
         details > summary { list-style: none; cursor: pointer; }
@@ -31,71 +54,137 @@
         details[open] .chevron { transform: rotate(180deg); }
         .chevron { transition: transform 0.2s; }
 
-        .world-svg { touch-action: none; user-select: none; width: 100%; height: auto; display: block; }
+        .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(90%) saturate(80%);
+        }
+        .leaflet-container {
+            background: #020617;
+            font-family: system-ui, sans-serif;
+        }
+        .leaflet-control-attribution {
+            background: rgba(2,6,23,0.7) !important;
+            color: #64748b !important;
+            font-size: 9px !important;
+        }
+        .leaflet-control-attribution a { color: #94a3b8 !important; }
+
+        .amber-pin {
+            width: 28px; height: 28px;
+            background: radial-gradient(circle, #fbbf24 0%, #d97706 70%);
+            border: 2px solid #fef3c7;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            box-shadow: 0 0 15px #f59e0b;
+            position: relative;
+        }
+        .amber-pin::after {
+            content: '';
+            width: 8px; height: 8px;
+            background: #020617;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
     </style>
 </head>
 <body class="pb-24">
 
-    <header class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur border-b border-slate-800 p-4">
-        <div class="flex justify-between items-center">
-            <h1 class="text-xl font-bold text-amber-400 tracking-widest">CHRONOGRAPH</h1>
-            <span class="text-xs bg-slate-800 px-2 py-1 rounded text-slate-300">Journal Active</span>
+    <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur border-b border-slate-800/80 p-4">
+        <div class="flex justify-between items-center max-w-md mx-auto">
+            <div>
+                <h1 class="text-xl font-bold text-amber-400 tracking-widest">CHRONOGRAPH</h1>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest">Tri-System Celestial Instrument</p>
+            </div>
+            <span class="text-xs bg-amber-950/60 border border-amber-700/50 px-2 py-1 rounded text-amber-300">Active</span>
         </div>
     </header>
 
     <main class="p-4 space-y-6 max-w-md mx-auto">
-        <section class="bg-slate-900 rounded-xl p-4 border border-slate-800 shadow-lg">
-            <h2 class="text-sm font-semibold text-slate-200 mb-3 uppercase tracking-wider">Natal Foundation (Birth Data)</h2>
-            <div class="space-y-2 mb-3">
-                <input type="date" id="dob" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                <input type="time" id="tob" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200">
+        <!-- 1. NATAL FOUNDATION -->
+        <section class="glass rounded-xl p-4 shadow-xl">
+            <h2 class="text-sm font-bold text-amber-400 mb-3 uppercase tracking-wider">1. Natal Foundation</h2>
+            <div class="space-y-2.5 mb-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase block mb-1">Birth Date</label>
+                        <input type="date" id="dob" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-slate-200">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase block mb-1">Birth Time</label>
+                        <input type="time" id="tob" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-slate-200">
+                    </div>
+                </div>
                 
                 <!-- BIRTH LOCATION: MANUAL ONLY -->
-                <div class="bg-slate-950 p-3 rounded border border-slate-800 mt-2">
+                <div class="bg-slate-950/90 p-3 rounded-lg border border-amber-900/40 mt-2">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] text-amber-500 font-bold uppercase tracking-wider">1. Birth Location (Manual Only)</span>
-                        <span id="loc-display" class="text-xs text-amber-400 font-mono">Not Set</span>
+                        <span class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">Birth Location (Manual)</span>
+                        <span id="loc-display" class="text-xs text-amber-300 font-mono">Not Set</span>
                     </div>
-                    <p class="text-[10px] text-slate-500 mb-2">Fixed at birth. Used ONLY for your Natal Chart &amp; Transits.</p>
-                    <button onclick="openMapModal('birth')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2 rounded text-xs font-bold transition flex items-center justify-center gap-2">
-                        🗺️ Select Birth Location on World Map
+                    <p class="text-[10px] text-slate-500 mb-2">Fixed at birth. Grounds your Natal Chart only.</p>
+                    <button onclick="openMapModal('birth')" class="w-full bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-600/50 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
+                        🗺️ Select Birth Location on Map
                     </button>
                     <input type="hidden" id="lat" value="">
                     <input type="hidden" id="lon" value="">
                 </div>
 
                 <!-- CURRENT LOCATION: AUTO OR MANUAL -->
-                <div class="bg-slate-950 p-3 rounded border border-slate-800 mt-2">
+                <div class="bg-slate-950/90 p-3 rounded-lg border border-slate-800 mt-2">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">2. Current Location (Daily Hours)</span>
-                        <span id="current-loc-display" class="text-xs text-emerald-400 font-mono">Same as Birth</span>
+                        <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Current Location (Daily Hours)</span>
+                        <span id="current-loc-display" class="text-xs text-emerald-400 font-mono">Using Birth</span>
                     </div>
-                    <p class="text-[10px] text-slate-500 mb-2">Used ONLY for today's sunrise/sunset Planetary Hours.</p>
+                    <p class="text-[10px] text-slate-500 mb-2">Used for today's sunrise/sunset Planetary Hours.</p>
                     <div class="flex gap-2">
-                        <button onclick="autoDetectCurrent()" id="gps-btn" class="flex-1 bg-emerald-900/40 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-800 py-2 rounded text-xs font-bold transition">
-                            📡 Auto-Detect GPS/IP
+                        <button onclick="autoDetectCurrent()" id="gps-btn" class="flex-1 bg-emerald-900/30 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-800/50 py-2 rounded-lg text-xs font-bold transition">
+                            📡 Auto GPS/IP
                         </button>
-                        <button onclick="openMapModal('current')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2 rounded text-xs font-bold transition">
+                        <button onclick="openMapModal('current')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-2 rounded-lg text-xs font-bold transition">
                             🗺️ Manual Map
                         </button>
                     </div>
                     <input type="hidden" id="cur-lat" value="">
                     <input type="hidden" id="cur-lon" value="">
-                    <p id="cur-loc-status" class="text-[10px] text-slate-500 mt-1 text-center">Optional — defaults to Birth Location if unset.</p>
+                    <p id="cur-loc-status" class="text-[10px] text-slate-500 mt-1 text-center">Optional — defaults to Birth Location.</p>
                 </div>
             </div>
-            <button onclick="initEngine()" class="w-full bg-amber-600 text-slate-950 font-bold py-2 rounded-lg text-sm mt-4">Generate Natal Chart &amp; Calendar</button>
+            <button onclick="initEngine()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-2.5 rounded-lg text-sm shadow-lg shadow-amber-900/30 transition mt-4">
+                ✨ Generate Natal Chart &amp; Lunar Calendar
+            </button>
         </section>
 
+        <!-- 2. NATAL BLUEPRINT CARD -->
+        <section id="natal-blueprint-section" class="hidden glass rounded-xl p-4 shadow-xl">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-sm font-bold text-amber-400 uppercase tracking-wider">Natal Chart Blueprint</h2>
+                <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">Tri-System</span>
+            </div>
+            <div id="natal-wheel-container" class="w-full max-w-[280px] mx-auto my-2"></div>
+            <div id="natal-summary-pills" class="grid grid-cols-3 gap-2 text-center text-[10px] mt-3"></div>
+        </section>
+
+        <!-- 3. CURRENT LUNAR LENS BAR -->
+        <section id="lunar-lens-section" class="hidden glass rounded-xl p-4 shadow-xl border border-indigo-900/50">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-sm font-bold text-indigo-400 uppercase tracking-wider">🌙 Today's Lunar Lenses</h2>
+                <span id="today-phase-badge" class="text-xs font-bold text-amber-300"></span>
+            </div>
+            <div id="today-lunar-lenses" class="grid grid-cols-2 gap-2 text-[10px]"></div>
+        </section>
+
+        <!-- 4. 30-DAY CALENDAR WITH DYNAMIC PHASES -->
         <section id="calendar-section" class="hidden">
             <div class="flex justify-between items-end mb-3">
-                <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Calendar</h2>
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">30-Day Celestial Outlook</h2>
                 <span id="month-year" class="text-xs text-slate-400 font-bold"></span>
             </div>
-            <div class="flex gap-3 text-[10px] text-slate-400 mb-2 px-1">
+            <div class="flex flex-wrap gap-2 text-[10px] text-slate-400 mb-2 px-1">
                 <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Flow</span>
                 <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Friction</span>
                 <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Shift</span>
+                <span class="flex items-center gap-1 ml-auto text-amber-300">🌑→🌕 Phase</span>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center">
                 <div class="text-[10px] text-slate-500 font-bold mb-1">S</div><div class="text-[10px] text-slate-500 font-bold mb-1">M</div>
@@ -107,94 +196,49 @@
         </section>
     </main>
 
-    <!-- SELF-CONTAINED WORLD MAP MODAL -->
+    <!-- MAP MODAL -->
     <div id="map-modal" class="fixed inset-0 bg-slate-950 z-50 flex flex-col transform translate-y-full transition-transform duration-300">
         <div class="p-4 bg-slate-900 border-b border-slate-800 flex justify-between items-center z-20">
-            <h3 id="map-modal-title" class="text-lg font-bold text-slate-100">Select Location</h3>
+            <div>
+                <h3 id="map-modal-title" class="text-lg font-bold text-slate-100">Select Location</h3>
+                <p class="text-[10px] text-slate-400">OpenStreetMap • No API Key Required</p>
+            </div>
             <button onclick="closeMapModal()" class="text-slate-400 text-2xl leading-none bg-slate-800 w-8 h-8 rounded-full flex items-center justify-center">&times;</button>
         </div>
         
         <div class="p-2 bg-slate-900 z-20 flex gap-2 border-b border-slate-800">
-            <input type="text" id="map-search" placeholder="Search city (online)..." class="flex-1 bg-slate-950 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
-            <button onclick="searchLocation()" class="bg-amber-600 text-slate-950 font-bold px-4 rounded text-sm">Search</button>
+            <input type="text" id="map-search" placeholder="Type city, country, or address..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
+            <button onclick="searchLocation()" class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-4 rounded-lg text-sm transition">Search</button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-3 space-y-3 bg-slate-950">
-            <div>
-                <p class="text-[10px] text-slate-500 uppercase mb-1">Quick Select Cities</p>
-                <div class="flex flex-wrap gap-1">
-                    <button onclick="setMapPin(18.0179,-76.8099,'Kingston')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Kingston</button>
-                    <button onclick="setMapPin(40.7128,-74.0060,'New York')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">New York</button>
-                    <button onclick="setMapPin(51.5074,-0.1278,'London')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">London</button>
-                    <button onclick="setMapPin(6.5244,3.3792,'Lagos')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Lagos</button>
-                    <button onclick="setMapPin(-26.2041,28.0473,'Johannesburg')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Johannesburg</button>
-                    <button onclick="setMapPin(25.2048,55.2708,'Dubai')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Dubai</button>
-                    <button onclick="setMapPin(19.0760,72.8777,'Mumbai')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Mumbai</button>
-                    <button onclick="setMapPin(1.3521,103.8198,'Singapore')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Singapore</button>
-                    <button onclick="setMapPin(-33.8688,151.2093,'Sydney')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Sydney</button>
-                    <button onclick="setMapPin(34.0522,-118.2437,'Los Angeles')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Los Angeles</button>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-                <p class="text-[10px] text-slate-400 mb-1">Tap anywhere on the world map to drop a pin:</p>
-                <svg id="world-map-svg" viewBox="0 0 1000 500" class="world-svg rounded">
-                    <rect x="0" y="0" width="1000" height="500" fill="#0b1220" />
-                    <g stroke="#1e293b" stroke-width="1">
-                        <line x1="0" y1="83.3" x2="1000" y2="83.3" />
-                        <line x1="0" y1="166.7" x2="1000" y2="166.7" />
-                        <line x1="0" y1="250" x2="1000" y2="250" stroke="#334155" stroke-dasharray="4 4" />
-                        <line x1="0" y1="333.3" x2="1000" y2="333.3" />
-                        <line x1="0" y1="416.7" x2="1000" y2="416.7" />
-                        <line x1="166.7" y1="0" x2="166.7" y2="500" />
-                        <line x1="333.3" y1="0" x2="333.3" y2="500" />
-                        <line x1="500" y1="0" x2="500" y2="500" stroke="#334155" stroke-dasharray="4 4" />
-                        <line x1="666.7" y1="0" x2="666.7" y2="500" />
-                        <line x1="833.3" y1="0" x2="833.3" y2="500" />
-                    </g>
-                    <g fill="#1e293b" stroke="#334155" stroke-width="1.5">
-                        <path d="M 120,80 L 280,70 L 320,110 L 290,160 L 250,190 L 230,230 L 200,220 L 170,180 L 110,140 L 90,100 Z" />
-                        <path d="M 330,40 L 400,35 L 410,80 L 360,95 L 320,70 Z" />
-                        <path d="M 240,240 L 300,230 L 340,270 L 330,340 L 290,430 L 260,460 L 245,390 L 235,320 Z" />
-                        <path d="M 450,90 L 530,80 L 550,120 L 520,160 L 470,155 L 440,130 Z" />
-                        <path d="M 450,170 L 530,160 L 580,200 L 590,260 L 550,350 L 510,390 L 480,340 L 460,260 L 430,220 Z" />
-                        <path d="M 530,80 L 700,60 L 850,80 L 910,120 L 880,180 L 800,210 L 720,220 L 650,190 L 590,170 L 550,140 Z" />
-                        <path d="M 680,200 L 730,200 L 720,270 L 690,260 Z" />
-                        <path d="M 760,240 L 830,260 L 860,290 L 810,300 L 770,270 Z" />
-                        <path d="M 810,330 L 900,320 L 930,380 L 880,420 L 820,400 L 800,360 Z" />
-                        <path d="M 100,475 L 900,475 L 900,500 L 100,500 Z" />
-                    </g>
-                    <g fill="#64748b" font-size="14" font-weight="bold" pointer-events="none">
-                        <text x="200" y="150">N. AMERICA</text>
-                        <text x="270" y="340">S. AMERICA</text>
-                        <text x="470" y="125">EUROPE</text>
-                        <text x="490" y="270">AFRICA</text>
-                        <text x="730" y="140">ASIA</text>
-                        <text x="840" y="370">AUSTRALIA</text>
-                    </g>
-                    <g id="map-pin-group" style="display:none;">
-                        <circle id="map-pin-ring" cx="0" cy="0" r="14" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="2" />
-                        <circle id="map-pin-dot" cx="0" cy="0" r="5" fill="#fbbf24" />
-                    </g>
-                </svg>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="text-[10px] text-slate-500 uppercase">Latitude (-90 to 90)</label>
-                    <input type="number" id="map-lat-input" step="0.0001" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                </div>
-                <div>
-                    <label class="text-[10px] text-slate-500 uppercase">Longitude (-180 to 180)</label>
-                    <input type="number" id="map-lon-input" step="0.0001" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
+        <div class="flex-1 relative">
+            <div id="map" class="w-full h-full"></div>
+            <div class="pointer-events-none absolute inset-0 flex items-center justify-center z-[400]">
+                <div class="w-6 h-6 border border-amber-400/40 rounded-full flex items-center justify-center">
+                    <div class="w-1 h-1 bg-amber-400 rounded-full"></div>
                 </div>
             </div>
         </div>
 
-        <div class="p-4 bg-slate-900 border-t border-slate-800 z-20">
-            <p id="map-selected-text" class="text-xs text-slate-400 mb-2 font-mono">Tap map, pick a city, or enter Lat/Lon.</p>
-            <button onclick="confirmMapLocation()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg text-sm transition">
-                Confirm Location
+        <div class="p-3 bg-slate-900 border-t border-slate-800 z-20">
+            <div class="flex flex-wrap gap-1 mb-2">
+                <button onclick="setMapPin(18.0179,-76.8099,'Kingston')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Kingston</button>
+                <button onclick="setMapPin(40.7128,-74.0060,'New York')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">New York</button>
+                <button onclick="setMapPin(51.5074,-0.1278,'London')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">London</button>
+                <button onclick="setMapPin(6.5244,3.3792,'Lagos')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Lagos</button>
+                <button onclick="setMapPin(-26.2041,28.0473,'Johannesburg')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Joburg</button>
+                <button onclick="setMapPin(25.2048,55.2708,'Dubai')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Dubai</button>
+                <button onclick="setMapPin(19.0760,72.8777,'Mumbai')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Mumbai</button>
+                <button onclick="setMapPin(1.3521,103.8198,'Singapore')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Singapore</button>
+                <button onclick="setMapPin(-33.8688,151.2093,'Sydney')" class="text-[10px] bg-slate-800 border border-slate-700 px-2 py-1 rounded text-slate-300">Sydney</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <input type="number" id="map-lat-input" step="0.0001" placeholder="Lat" class="bg-slate-950 border border-slate-700 rounded p-1.5 text-xs text-slate-200">
+                <input type="number" id="map-lon-input" step="0.0001" placeholder="Lon" class="bg-slate-950 border border-slate-700 rounded p-1.5 text-xs text-slate-200">
+            </div>
+            <p id="map-selected-text" class="text-xs text-amber-300 mb-2 font-mono">Tap the map or search for a city.</p>
+            <button onclick="confirmMapLocation()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-lg text-sm transition shadow-lg">
+                ✓ Confirm Selected Location
             </button>
         </div>
     </div>
@@ -204,7 +248,7 @@
         <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900 sticky top-0 z-10 rounded-t-2xl">
             <div>
                 <h3 id="drawer-date" class="text-lg font-bold text-slate-100">Date</h3>
-                <p id="drawer-lunar-header" class="text-xs text-amber-500 font-bold uppercase tracking-wider">Moon Phase</p>
+                <p id="drawer-lunar-header" class="text-xs text-amber-400 font-bold uppercase tracking-wider">Moon Phase</p>
             </div>
             <button onclick="closeDrawer()" class="text-slate-400 text-2xl leading-none bg-slate-800 w-8 h-8 rounded-full flex items-center justify-center">&times;</button>
         </div>
@@ -213,11 +257,15 @@
 
     <script>
         // ==========================================
-        // 1. EXPERT MATH ENGINE
+        // 1. SAFE EPHEMERIS MATH
         // ==========================================
         function normalizeDeg(deg) { return ((deg % 360) + 360) % 360; }
         function angularOffsetDeg(targetDeg, originDeg) { return normalizeDeg(targetDeg - originDeg); }
         
+        function getEclipticLon(body, date) {
+            return normalizeDeg(Astronomy.Ecliptic(Astronomy.GeoVector(body, date, true)).elon);
+        }
+
         function getAscendantOffsetSector(moonLonDeg, ascendantLonDeg) {
             const offset = angularOffsetDeg(moonLonDeg, ascendantLonDeg);
             return Math.floor(offset / 30) + 1;
@@ -228,67 +276,59 @@
         function getLunarMansion(moonLonDeg) {
             const lon = normalizeDeg(moonLonDeg);
             const index = Math.floor(lon / (360 / 28)) % ARABIC_MANSIONS.length;
-            return { index, name: ARABIC_MANSIONS[index] };
+            return { index, number: index + 1, name: ARABIC_MANSIONS[index] };
         }
+
+        const PHASE_SYMBOLS = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+        const PHASE_NAMES = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
 
         function getLunarPhase(sunLonDeg, moonLonDeg) {
             const elongation = angularOffsetDeg(moonLonDeg, sunLonDeg);
             const isWaxing = elongation > 0 && elongation < 180;
-            let name = "New Moon";
-            if (elongation >= 337.5 || elongation < 22.5) name = "New Moon";
-            else if (elongation < 67.5) name = "Waxing Crescent";
-            else if (elongation < 112.5) name = "First Quarter";
-            else if (elongation < 157.5) name = "Waxing Gibbous";
-            else if (elongation < 202.5) name = "Full Moon";
-            else if (elongation < 247.5) name = "Waning Gibbous";
-            else if (elongation < 292.5) name = "Third Quarter";
-            else name = "Waning Crescent";
-            return { elongation, isWaxing, name };
+            let index = 0;
+            if (elongation >= 337.5 || elongation < 22.5) index = 0;
+            else if (elongation < 67.5) index = 1;
+            else if (elongation < 112.5) index = 2;
+            else if (elongation < 157.5) index = 3;
+            else if (elongation < 202.5) index = 4;
+            else if (elongation < 247.5) index = 5;
+            else if (elongation < 292.5) index = 6;
+            else index = 7;
+
+            const illumination = ((1 - Math.cos(elongation * Math.PI / 180)) / 2) * 100;
+            const ageDays = (elongation / 360) * 29.530588853;
+            return {
+                elongation,
+                isWaxing,
+                direction: elongation === 0 ? 'stationary' : isWaxing ? 'waxing' : 'waning',
+                index,
+                name: PHASE_NAMES[index],
+                symbol: PHASE_SYMBOLS[index],
+                illumination,
+                ageDays
+            };
         }
 
         const CHALDEAN_ORDER = ["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"];
         const DAY_RULER_INDEX = { 0: 3, 1: 6, 2: 2, 3: 5, 4: 1, 5: 4, 6: 0 };
 
-        function getPlanetaryHour({ now, sunrise, sunset, nextSunrise, dayOfWeek }) {
-            const t = now.getTime(); const r0 = sunrise.getTime(); const s0 = sunset.getTime(); const r1 = nextSunrise.getTime();
-            let period, hourInPeriod, progress;
-            if (t >= r0 && t < s0) {
-                period = "day"; const spanMs = (s0 - r0) / 12;
-                hourInPeriod = Math.min(Math.max(Math.floor((t - r0) / spanMs), 0), 11);
-                progress = ((t - r0) % spanMs) / spanMs;
-            } else {
-                period = "night"; const spanMs = (r1 - s0) / 12;
-                const adjustedT = t < r0 ? t + 86400000 : t;
-                hourInPeriod = Math.min(Math.max(Math.floor((adjustedT - s0) / spanMs), 0), 11);
-                progress = ((adjustedT - s0) % spanMs) / spanMs;
-            }
-            const totalHourIndex = period === "day" ? hourInPeriod : 12 + hourInPeriod;
-            const startIndex = DAY_RULER_INDEX[dayOfWeek];
-            const rulerIndex = (startIndex + totalHourIndex) % 7;
-            return { planet: CHALDEAN_ORDER[rulerIndex], period, hourNumber: hourInPeriod + 1, totalHourIndex, progress };
-        }
-
-        // True Ascendant calculation from UTC date + birth lat/lon
         function calculateAscendant(utcDate, latDeg, lonDeg) {
             const jd = utcDate.getTime() / 86400000 + 2440587.5;
             const gmstDeg = normalizeDeg(280.46061837 + 360.98564736629 * (jd - 2451545.0));
             const ramcDeg = normalizeDeg(gmstDeg + lonDeg);
             const ramc = ramcDeg * Math.PI / 180;
-            const eps = 23.4392911 * Math.PI / 180; // Obliquity of ecliptic
+            const eps = 23.4392911 * Math.PI / 180;
             const latRad = latDeg * Math.PI / 180;
-
-            // Ascendant ecliptic longitude formula
             const y = Math.cos(ramc);
             const x = -(Math.sin(ramc) * Math.cos(eps) + Math.tan(latRad) * Math.sin(eps));
-            let ascDeg = Math.atan2(y, x) * 180 / Math.PI;
-            return normalizeDeg(ascDeg);
+            return normalizeDeg(Math.atan2(y, x) * 180 / Math.PI);
         }
 
         // ==========================================
         // 2. CONSTANTS & DICTIONARIES
         // ==========================================
-        const PLANET_TO_SEFIRAH = { saturn: 'Binah', jupiter: 'Chessed', mars: 'Gevurah', sun: 'Tiferet', venus: 'Netzach', mercury: 'Hod', moon: 'Yesod' };
-        const VEDIC_PLANETS = { saturn: 'Shani', jupiter: 'Guru', mars: 'Mangal', sun: 'Surya', venus: 'Shukra', mercury: 'Budha', moon: 'Chandra' };
+        const PLANET_TO_SEFIRAH = { saturn: 'Binah', jupiter: 'Chessed', mars: 'Gevurah', sun: 'Tiferet', venus: 'Netzach', mercury: 'Hod', moon: 'Yesod', ascendant: 'Malchut' };
+        const VEDIC_PLANETS = { saturn: 'Shani', jupiter: 'Guru', mars: 'Mangal', sun: 'Surya', venus: 'Shukra', mercury: 'Budha', moon: 'Chandra', ascendant: 'Lagna' };
         const PLANET_SYMBOLS = { saturn: '♄', jupiter: '♃', mars: '♂', sun: '☉', venus: '♀', mercury: '☿', moon: '☽' };
         const PLANET_COLORS = { saturn: '#818cf8', jupiter: '#34d399', mars: '#fb7185', sun: '#fbbf24', venus: '#a78bfa', mercury: '#2dd4bf', moon: '#94a3b8' };
         const SIGN_NAMES = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
@@ -302,20 +342,50 @@
 
         let natalChart = {}; let transitDataByDay = {}; let birthObserver = null; let dailyObserver = null;
         let mapTargetField = 'birth';
+        let leafletMap = null; let leafletMarker = null;
 
         // ==========================================
-        // 3. SELF-CONTAINED WORLD MAP LOGIC
+        // 3. MAP LOGIC (Leaflet + OpenStreetMap, No Key)
         // ==========================================
-        function latLonToSvg(lat, lon) {
-            const x = ((lon + 180) / 360) * 1000;
-            const y = ((90 - lat) / 180) * 500;
-            return { x, y };
-        }
+        function initLeafletMap() {
+            if (leafletMap) {
+                leafletMap.invalidateSize();
+                return;
+            }
+            if (typeof L === 'undefined') {
+                alert("Map library failed to load. Check internet connection.");
+                return;
+            }
 
-        function svgToLatLon(x, y) {
-            const lon = (x / 1000) * 360 - 180;
-            const lat = 90 - (y / 500) * 180;
-            return { lat: Math.max(-90, Math.min(90, lat)), lon: Math.max(-180, Math.min(180, lon)) };
+            const saved = JSON.parse(localStorage.getItem('chronograph_natal') || '{}');
+            const initLat = parseFloat(document.getElementById('map-lat-input').value) || saved.lat || 20;
+            const initLon = parseFloat(document.getElementById('map-lon-input').value) || saved.lon || 0;
+
+            leafletMap = L.map('map', {
+                center: [initLat, initLon],
+                zoom: saved.lat ? 6 : 2,
+                zoomControl: true
+            });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(leafletMap);
+
+            const pinIcon = L.divIcon({
+                className: '',
+                html: '<div class="amber-pin"></div>',
+                iconSize: [28, 28],
+                iconAnchor: [14, 28]
+            });
+
+            if (saved.lat && saved.lon && mapTargetField === 'birth') {
+                leafletMarker = L.marker([saved.lat, saved.lon], { icon: pinIcon }).addTo(leafletMap);
+            }
+
+            leafletMap.on('click', function(e) {
+                setMapPin(e.latlng.lat, e.latlng.lng);
+            });
         }
 
         function openMapModal(target) {
@@ -325,61 +395,62 @@
 
             const latEl = target === 'birth' ? document.getElementById('lat') : document.getElementById('cur-lat');
             const lonEl = target === 'birth' ? document.getElementById('lon') : document.getElementById('cur-lon');
-            if (latEl.value && lonEl.value) setMapPin(parseFloat(latEl.value), parseFloat(lonEl.value));
+
+            setTimeout(() => {
+                initLeafletMap();
+                if (latEl.value && lonEl.value) {
+                    const lat = parseFloat(latEl.value);
+                    const lon = parseFloat(lonEl.value);
+                    setMapPin(lat, lon);
+                    if (leafletMap) leafletMap.setView([lat, lon], 7);
+                }
+            }, 350);
         }
 
         function closeMapModal() { document.getElementById('map-modal').classList.add('translate-y-full'); }
 
         function setMapPin(lat, lon, label = '') {
-            const { x, y } = latLonToSvg(lat, lon);
-            const pinGroup = document.getElementById('map-pin-group');
-            pinGroup.style.display = 'block';
-            document.getElementById('map-pin-ring').setAttribute('cx', x);
-            document.getElementById('map-pin-ring').setAttribute('cy', y);
-            document.getElementById('map-pin-dot').setAttribute('cx', x);
-            document.getElementById('map-pin-dot').setAttribute('cy', y);
-
             document.getElementById('map-lat-input').value = lat.toFixed(4);
             document.getElementById('map-lon-input').value = lon.toFixed(4);
-            document.getElementById('map-selected-text').innerText = label ? `Selected: ${label} (${lat.toFixed(2)}, ${lon.toFixed(2)})` : `Selected: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            document.getElementById('map-selected-text').innerText = label ? `📍 ${label} (${lat.toFixed(2)}, ${lon.toFixed(2)})` : `📍 ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+
+            if (leafletMap) {
+                const pinIcon = L.divIcon({
+                    className: '',
+                    html: '<div class="amber-pin"></div>',
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 28]
+                });
+                if (leafletMarker) {
+                    leafletMarker.setLatLng([lat, lon]);
+                } else {
+                    leafletMarker = L.marker([lat, lon], { icon: pinIcon }).addTo(leafletMap);
+                }
+                leafletMap.setView([lat, lon], Math.max(leafletMap.getZoom(), 6));
+            }
         }
-
-        document.getElementById('world-map-svg').addEventListener('click', function(e) {
-            const svg = this;
-            const pt = svg.createSVGPoint();
-            pt.x = e.clientX; pt.y = e.clientY;
-            const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
-            const { lat, lon } = svgToLatLon(svgP.x, svgP.y);
-            setMapPin(lat, lon);
-        });
-
-        document.getElementById('map-lat-input').addEventListener('input', () => {
-            const lat = parseFloat(document.getElementById('map-lat-input').value);
-            const lon = parseFloat(document.getElementById('map-lon-input').value);
-            if (!isNaN(lat) && !isNaN(lon)) setMapPin(lat, lon);
-        });
-        document.getElementById('map-lon-input').addEventListener('input', () => {
-            const lat = parseFloat(document.getElementById('map-lat-input').value);
-            const lon = parseFloat(document.getElementById('map-lon-input').value);
-            if (!isNaN(lat) && !isNaN(lon)) setMapPin(lat, lon);
-        });
 
         async function searchLocation() {
             const query = document.getElementById('map-search').value;
             if (!query) return;
+            document.getElementById('map-selected-text').innerText = "Searching...";
             try {
                 const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
                 const data = await res.json();
                 if (data && data.length > 0) {
                     setMapPin(parseFloat(data[0].lat), parseFloat(data[0].lon), data[0].display_name.split(',')[0]);
-                } else alert("Location not found. Tap the map directly.");
-            } catch (err) { alert("Search unavailable offline. Tap the map directly."); }
+                } else {
+                    document.getElementById('map-selected-text').innerText = "Not found. Tap map directly.";
+                }
+            } catch (err) {
+                document.getElementById('map-selected-text').innerText = "Search error. Tap map directly.";
+            }
         }
 
         function confirmMapLocation() {
             const lat = parseFloat(document.getElementById('map-lat-input').value);
             const lon = parseFloat(document.getElementById('map-lon-input').value);
-            if (isNaN(lat) || isNaN(lon)) return alert("Select a location first.");
+            if (isNaN(lat) || isNaN(lon)) return alert("Select a location on the map first.");
 
             if (mapTargetField === 'birth') {
                 document.getElementById('lat').value = lat.toFixed(4);
@@ -395,20 +466,20 @@
         }
 
         // ==========================================
-        // 4. CURRENT LOCATION AUTO-DETECT (GPS/IP)
+        // 4. CURRENT LOCATION AUTO-DETECT
         // ==========================================
         function autoDetectCurrent() {
             const btn = document.getElementById('gps-btn');
             const status = document.getElementById('cur-loc-status');
             btn.innerText = '⏳ Detecting...';
-            status.innerText = 'Requesting device GPS...';
+            status.innerText = 'Requesting GPS...';
 
             const setCurrentCoords = (lat, lon, source) => {
                 document.getElementById('cur-lat').value = lat.toFixed(4);
                 document.getElementById('cur-lon').value = lon.toFixed(4);
                 document.getElementById('current-loc-display').innerText = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
                 status.innerText = `✅ Detected via ${source}`;
-                btn.innerText = '📡 Update Current Location';
+                btn.innerText = '📡 Update GPS/IP';
             };
 
             if (navigator.geolocation) {
@@ -428,12 +499,11 @@
                 );
             } else {
                 status.innerText = 'GPS unsupported. Use Manual Map.';
-                btn.innerText = '📡 Retry';
             }
         }
 
         // ==========================================
-        // 5. STORAGE & NATAL INIT
+        // 5. STORAGE & NATAL ENGINE
         // ==========================================
         function getFeedbackStore() { return JSON.parse(localStorage.getItem('chronograph_feedback') || '{}'); }
         function saveFeedback(timeKey, rating, note, snapshotData = null) { 
@@ -459,49 +529,155 @@
                 if (lat && lon) document.getElementById('loc-display').innerText = `${parseFloat(lat).toFixed(2)}, ${parseFloat(lon).toFixed(2)}`;
                 if (curLat && curLon) document.getElementById('current-loc-display').innerText = `${parseFloat(curLat).toFixed(2)}, ${parseFloat(curLon).toFixed(2)}`;
                 if (dob && lat && lon) initEngine(); 
+            } else {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dob').value = today;
+                document.getElementById('tob').value = '12:00';
             }
         }
 
-        function initEngine() {
-            const dob = document.getElementById('dob').value;
-            const tob = document.getElementById('tob').value || '12:00';
-            const birthLat = parseFloat(document.getElementById('lat').value);
-            const birthLon = parseFloat(document.getElementById('lon').value);
-            const curLat = parseFloat(document.getElementById('cur-lat').value) || birthLat;
-            const curLon = parseFloat(document.getElementById('cur-lon').value) || birthLon;
-            
-            if (!dob) return alert("Enter birth date.");
-            if (isNaN(birthLat) || isNaN(birthLon)) return alert("Please manually select your Birth Location on the map.");
-            
-            saveNatal(dob, tob, birthLat, birthLon, curLat, curLon);
-            
-            // Birth Observer for Natal Chart
-            birthObserver = new Astronomy.Observer(birthLat, birthLon, 0);
-            // Current Observer for Daily Sunrise/Sunset Planetary Hours
-            dailyObserver = new Astronomy.Observer(curLat, curLon, 0);
-            
-            // Treat entered birth time as local mean solar time at birth longitude
-            const [year, month, day] = dob.split('-').map(Number);
-            const [hour, minute] = tob.split(':').map(Number);
-            const tzOffsetHours = Math.round(birthLon / 15);
-            const birthDateUTC = new Date(Date.UTC(year, month - 1, day, hour - tzOffsetHours, minute, 0));
-            
-            natalChart = {
-                sun: Astronomy.EclipticLongitude(Astronomy.Body.Sun, birthDateUTC),
-                moon: Astronomy.EclipticLongitude(Astronomy.Body.Moon, birthDateUTC),
-                mercury: Astronomy.EclipticLongitude(Astronomy.Body.Mercury, birthDateUTC),
-                venus: Astronomy.EclipticLongitude(Astronomy.Body.Venus, birthDateUTC),
-                mars: Astronomy.EclipticLongitude(Astronomy.Body.Mars, birthDateUTC),
-                jupiter: Astronomy.EclipticLongitude(Astronomy.Body.Jupiter, birthDateUTC),
-                saturn: Astronomy.EclipticLongitude(Astronomy.Body.Saturn, birthDateUTC),
-                ascendant: calculateAscendant(birthDateUTC, birthLat, birthLon)
-            };
+        function getVedicData(lon) {
+            // Lahiri ayanamsa approx 24.2 degrees
+            const ayanamsa = 24.2;
+            const sidereal = normalizeDeg(lon - ayanamsa);
+            const signIdx = Math.floor(sidereal / 30);
+            const nakSpan = 360 / 27;
+            const nakIdx = Math.floor(sidereal / nakSpan) % 27;
+            const degInNak = sidereal - nakIdx * nakSpan;
+            const pada = Math.min(4, Math.floor(degInNak / (nakSpan / 4)) + 1);
+            return { sidereal, signIdx, signName: SIGN_NAMES[signIdx], nakshatra: NAKSHATRAS[nakIdx], pada };
+        }
 
-            scanAndRenderCalendar();
+        function initEngine() {
+            try {
+                const dob = document.getElementById('dob').value;
+                const tob = document.getElementById('tob').value || '12:00';
+                const birthLat = parseFloat(document.getElementById('lat').value);
+                const birthLon = parseFloat(document.getElementById('lon').value);
+                const curLat = parseFloat(document.getElementById('cur-lat').value) || birthLat;
+                const curLon = parseFloat(document.getElementById('cur-lon').value) || birthLon;
+                
+                if (!dob) return alert("Enter birth date.");
+                if (isNaN(birthLat) || isNaN(birthLon)) return alert("Please manually select your Birth Location on the map.");
+                
+                saveNatal(dob, tob, birthLat, birthLon, curLat, curLon);
+                
+                birthObserver = new Astronomy.Observer(birthLat, birthLon, 0);
+                dailyObserver = new Astronomy.Observer(curLat, curLon, 0);
+                
+                const [year, month, day] = dob.split('-').map(Number);
+                const [hour, minute] = tob.split(':').map(Number);
+                const tzOffsetHours = Math.round(birthLon / 15);
+                const birthDateUTC = new Date(Date.UTC(year, month - 1, day, hour - tzOffsetHours, minute, 0));
+                
+                natalChart = {
+                    sun: getEclipticLon(Astronomy.Body.Sun, birthDateUTC),
+                    moon: getEclipticLon(Astronomy.Body.Moon, birthDateUTC),
+                    mercury: getEclipticLon(Astronomy.Body.Mercury, birthDateUTC),
+                    venus: getEclipticLon(Astronomy.Body.Venus, birthDateUTC),
+                    mars: getEclipticLon(Astronomy.Body.Mars, birthDateUTC),
+                    jupiter: getEclipticLon(Astronomy.Body.Jupiter, birthDateUTC),
+                    saturn: getEclipticLon(Astronomy.Body.Saturn, birthDateUTC),
+                    ascendant: calculateAscendant(birthDateUTC, birthLat, birthLon)
+                };
+
+                renderNatalBlueprint();
+                scanAndRenderCalendar();
+            } catch (err) {
+                console.error(err);
+                alert("Chart generation error: " + err.message);
+            }
         }
 
         // ==========================================
-        // 6. CALENDAR & UI
+        // 5B. VISUAL NATAL BLUEPRINT WHEEL
+        // ==========================================
+        function renderNatalBlueprint() {
+            const sec = document.getElementById('natal-blueprint-section');
+            sec.classList.remove('hidden');
+
+            const asc = natalChart.ascendant;
+            const sunSignIdx = Math.floor(natalChart.sun / 30);
+            const moonSignIdx = Math.floor(natalChart.moon / 30);
+            const ascSignIdx = Math.floor(asc / 30);
+            const sunVedic = getVedicData(natalChart.sun);
+            const moonVedic = getVedicData(natalChart.moon);
+            const moonMansion = getLunarMansion(natalChart.moon);
+
+            document.getElementById('natal-summary-pills').innerHTML = `
+                <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                    <span class="text-slate-500 block text-[9px] uppercase">Sun (Tiferet)</span>
+                    <span class="font-bold text-amber-400">${SIGN_NAMES[sunSignIdx]} ${SIGNS[sunSignIdx]}</span>
+                    <span class="block text-[9px] text-slate-400 mt-0.5">${sunVedic.nakshatra}</span>
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                    <span class="text-slate-500 block text-[9px] uppercase">Moon (Yesod)</span>
+                    <span class="font-bold text-indigo-400">${SIGN_NAMES[moonSignIdx]} ${SIGNS[moonSignIdx]}</span>
+                    <span class="block text-[9px] text-slate-400 mt-0.5">${moonVedic.nakshatra} • ${moonMansion.name}</span>
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                    <span class="text-slate-500 block text-[9px] uppercase">Ascendant (Malchut)</span>
+                    <span class="font-bold text-emerald-400">${SIGN_NAMES[ascSignIdx]} ${SIGNS[ascSignIdx]}</span>
+                    <span class="block text-[9px] text-slate-400 mt-0.5">${Math.round(asc % 30)}°</span>
+                </div>
+            `;
+
+            const cx = 150, cy = 150;
+            let outerSigns = '';
+            let planetDots = '';
+
+            for (let i = 0; i < 12; i++) {
+                const startAng = (i * 30 - 90) * Math.PI / 180;
+                const endAng = ((i + 1) * 30 - 90) * Math.PI / 180;
+                const r1 = 135, r2 = 110;
+                const x1 = cx + r1 * Math.cos(startAng); const y1 = cy + r1 * Math.sin(startAng);
+                const x2 = cx + r2 * Math.cos(startAng); const y2 = cy + r2 * Math.sin(startAng);
+                const x3 = cx + r2 * Math.cos(endAng); const y3 = cy + r2 * Math.sin(endAng);
+                const x4 = cx + r1 * Math.cos(endAng); const y4 = cy + r1 * Math.sin(endAng);
+
+                const isAscSign = i === ascSignIdx ? 'fill-amber-900/40 stroke-amber-500' : 'fill-slate-900 stroke-slate-700';
+                outerSigns += `<path d="M ${x1} ${y1} L ${x2} ${y2} A ${r2} ${r2} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${r1} ${r1} 0 0 0 ${x1} ${y1} Z" class="${isAscSign}" stroke-width="1" />`;
+
+                const midAng = ((i + 0.5) * 30 - 90) * Math.PI / 180;
+                const tx = cx + 122 * Math.cos(midAng);
+                const ty = cy + 122 * Math.sin(midAng);
+                outerSigns += `<text x="${tx}" y="${ty}" fill="#cbd5e1" font-size="14" text-anchor="middle" dominant-baseline="middle">${SIGNS[i]}</text>`;
+            }
+
+            const bodies = ['sun','moon','mercury','venus','mars','jupiter','saturn'];
+            bodies.forEach(b => {
+                const lon = natalChart[b];
+                const ang = (lon - 90) * Math.PI / 180;
+                const r = 82;
+                const px = cx + r * Math.cos(ang);
+                const py = cy + r * Math.sin(ang);
+                planetDots += `
+                    <circle cx="${px}" cy="${py}" r="9" fill="#020617" stroke="${PLANET_COLORS[b]}" stroke-width="2" />
+                    <text x="${px}" y="${py + 1}" fill="${PLANET_COLORS[b]}" font-size="11" text-anchor="middle" dominant-baseline="middle">${PLANET_SYMBOLS[b]}</text>
+                `;
+            });
+
+            const ascRad = (asc - 90) * Math.PI / 180;
+            const ax1 = cx + 70 * Math.cos(ascRad); const ay1 = cy + 70 * Math.sin(ascRad);
+            const ax2 = cx + 135 * Math.cos(ascRad); const ay2 = cy + 135 * Math.sin(ascRad);
+
+            document.getElementById('natal-wheel-container').innerHTML = `
+                <svg viewBox="0 0 300 300" class="w-full h-full">
+                    <circle cx="150" cy="150" r="145" fill="#020617" stroke="#334155" stroke-width="2" />
+                    ${outerSigns}
+                    <circle cx="150" cy="150" r="105" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                    <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="#fbbf24" stroke-width="2.5" />
+                    <text x="${ax2}" y="${ay2}" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">ASC</text>
+                    <circle cx="150" cy="150" r="48" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+                    <text x="150" y="145" fill="#94a3b8" font-size="9" text-anchor="middle" font-weight="bold">NATAL</text>
+                    <text x="150" y="160" fill="#fbbf24" font-size="10" text-anchor="middle">${SIGN_NAMES[ascSignIdx]}</text>
+                    ${planetDots}
+                </svg>
+            `;
+        }
+
+        // ==========================================
+        // 6. 30-DAY CALENDAR SCANNER (WITH LUNAR LENSES)
         // ==========================================
         function scanAndRenderCalendar() {
             const today = new Date(); today.setHours(0,0,0,0); transitDataByDay = {};
@@ -512,12 +688,18 @@
                 const dateKey = checkDate.toISOString().split('T')[0];
                 transitDataByDay[dateKey] = { transits: [], moonPhase: null, moonSign: null, moonLon: 0, hourlyScores: Array(24).fill('neutral') };
                 
-                const sunLon = Astronomy.EclipticLongitude(Astronomy.Body.Sun, checkDate);
-                const moonLon = Astronomy.EclipticLongitude(Astronomy.Body.Moon, checkDate);
+                const sunLon = getEclipticLon(Astronomy.Body.Sun, checkDate);
+                const moonLon = getEclipticLon(Astronomy.Body.Moon, checkDate);
                 const phase = getLunarPhase(sunLon, moonLon);
+                const moonSignIdx = Math.floor(normalizeDeg(moonLon) / 30);
                 
+                transitDataByDay[dateKey].moonPhase = phase;
                 transitDataByDay[dateKey].moonPhaseName = phase.name;
-                transitDataByDay[dateKey].moonSign = SIGNS[Math.floor(normalizeDeg(moonLon) / 30)];
+                transitDataByDay[dateKey].moonPhaseSymbol = phase.symbol;
+                transitDataByDay[dateKey].moonIllumination = phase.illumination;
+                transitDataByDay[dateKey].moonAgeDays = phase.ageDays;
+                transitDataByDay[dateKey].moonSignIdx = moonSignIdx;
+                transitDataByDay[dateKey].moonSign = SIGNS[moonSignIdx];
                 transitDataByDay[dateKey].moonLon = moonLon;
 
                 transitingPlanets.forEach(tPlanet => {
@@ -527,7 +709,7 @@
                         
                         for (let h = 0; h < 24; h++) {
                             const testTime = new Date(checkDate); testTime.setHours(h);
-                            const tLon = Astronomy.EclipticLongitude(Astronomy.Body[tPlanet.charAt(0).toUpperCase() + tPlanet.slice(1)], testTime);
+                            const tLon = getEclipticLon(Astronomy.Body[tPlanet.charAt(0).toUpperCase() + tPlanet.slice(1)], testTime);
                             let diff = Math.abs(tLon - nLon); if (diff > 180) diff = 360 - diff;
                             
                             Object.entries(ASPECTS).forEach(([aspName, aspData]) => {
@@ -537,7 +719,7 @@
                         }
 
                         const noonTime = new Date(checkDate); noonTime.setHours(12);
-                        const tLonNoon = Astronomy.EclipticLongitude(Astronomy.Body[tPlanet.charAt(0).toUpperCase() + tPlanet.slice(1)], noonTime);
+                        const tLonNoon = getEclipticLon(Astronomy.Body[tPlanet.charAt(0).toUpperCase() + tPlanet.slice(1)], noonTime);
                         let diffNoon = Math.abs(tLonNoon - nLon); if (diffNoon > 180) diffNoon = 360 - diffNoon;
                         
                         Object.entries(ASPECTS).forEach(([aspName, aspData]) => {
@@ -558,17 +740,62 @@
                     });
                 });
             }
+            renderTodayLunarLens();
             renderCalendarGrid();
         }
 
+        function renderTodayLunarLens() {
+            const sec = document.getElementById('lunar-lens-section');
+            sec.classList.remove('hidden');
+            const todayKey = new Date().toISOString().split('T')[0];
+            const dayData = transitDataByDay[todayKey];
+            if (!dayData) return;
+
+            const phase = dayData.moonPhase;
+            const moonVedic = getVedicData(dayData.moonLon);
+            const mansion = getLunarMansion(dayData.moonLon);
+            const lunarHouse = getAscendantOffsetSector(dayData.moonLon, natalChart.ascendant);
+            const signIdx = dayData.moonSignIdx;
+
+            document.getElementById('today-phase-badge').innerHTML = `${phase.symbol} ${phase.name} • ${Math.round(phase.illumination)}%`;
+
+            document.getElementById('today-lunar-lenses').innerHTML = `
+                <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                    <span class="text-slate-500 block uppercase text-[9px]">Tropical Lens</span>
+                    <span class="font-bold text-slate-200">${SIGN_NAMES[signIdx]} ${SIGNS[signIdx]} ${Math.round(dayData.moonLon % 30)}°</span>
+                    <span class="block text-[9px] text-slate-400">Age ${phase.ageDays.toFixed(1)}d • ${phase.direction}</span>
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                    <span class="text-slate-500 block uppercase text-[9px]">Vedic Lens (Lahiri)</span>
+                    <span class="font-bold text-amber-400">${moonVedic.signName} • ${moonVedic.nakshatra} (Pada ${moonVedic.pada})</span>
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                    <span class="text-slate-500 block uppercase text-[9px]">Arabic Mansion #${mansion.number}</span>
+                    <span class="font-bold text-indigo-400">${mansion.name}</span>
+                    <span class="block text-[9px] text-slate-400">${MANSION_ADVICE[mansion.name] || ''}</span>
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                    <span class="text-slate-500 block uppercase text-[9px]">Natal House • Yesod</span>
+                    <span class="font-bold text-emerald-400">${lunarHouse}th House</span>
+                    <span class="block text-[9px] text-slate-400">${HOUSE_ADVICE[lunarHouse]}</span>
+                </div>
+            `;
+        }
+
         function renderCalendarGrid() {
-            const grid = document.getElementById('calendar-grid'); document.getElementById('calendar-section').classList.remove('hidden'); grid.innerHTML = '';
-            const today = new Date(); document.getElementById('month-year').innerText = today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+            const grid = document.getElementById('calendar-grid');
+            document.getElementById('calendar-section').classList.remove('hidden');
+            grid.innerHTML = '';
+            const today = new Date();
+            document.getElementById('month-year').innerText = today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
             
-            const startDayOfWeek = today.getDay(); for (let i = 0; i < startDayOfWeek; i++) grid.innerHTML += `<div class="cal-cell opacity-0"></div>`;
+            const startDayOfWeek = today.getDay();
+            for (let i = 0; i < startDayOfWeek; i++) grid.innerHTML += `<div class="cal-cell opacity-0"></div>`;
             
             for (let i = 0; i < 30; i++) {
-                const d = new Date(today); d.setDate(today.getDate() + i); const dateKey = d.toISOString().split('T')[0]; const dayData = transitDataByDay[dateKey];
+                const d = new Date(today); d.setDate(today.getDate() + i);
+                const dateKey = d.toISOString().split('T')[0];
+                const dayData = transitDataByDay[dateKey];
                 let scoreClass = 'day-neutral'; 
                 let beneficialCount = dayData.transits.filter(t => t.score === 'beneficial').length; 
                 let cautionCount = dayData.transits.filter(t => t.score === 'caution').length;
@@ -578,34 +805,99 @@
                 else if (dayData.transits.length > 0) scoreClass = 'day-noteworthy';
                 
                 const isToday = i === 0 ? 'day-today' : '';
-                grid.innerHTML += `<div class="cal-cell ${scoreClass} ${isToday}" data-date="${dateKey}" onclick="openDayDetail(this.getAttribute('data-date'))"><span class="text-[10px] font-bold text-slate-200 absolute top-1 left-1">${d.getDate()}</span><span class="text-lg mt-2">🌙</span><span class="text-[10px] text-slate-400">${dayData.moonSign}</span></div>`;
+                const phaseSym = dayData.moonPhaseSymbol || '🌙';
+                const moonSignGlyph = dayData.moonSign || '';
+                const illum = Math.round(dayData.moonIllumination || 0);
+
+                grid.innerHTML += `
+                    <div class="cal-cell ${scoreClass} ${isToday}" data-date="${dateKey}" onclick="openDayDetail(this.getAttribute('data-date'))">
+                        <span class="text-[10px] font-bold text-slate-200 absolute top-1 left-1">${d.getDate()}</span>
+                        <span class="text-[10px] font-bold text-amber-300 absolute top-1 right-1">${moonSignGlyph}</span>
+                        <span class="text-lg mt-2 leading-none">${phaseSym}</span>
+                        <span class="text-[8px] text-slate-300 mt-0.5">${illum}%</span>
+                    </div>
+                `;
             }
         }
 
+        // ==========================================
+        // 7. HOURLY DRAWER WITH ALWAYS-VISIBLE LUNAR LENSES
+        // ==========================================
         function openDayDetail(dateKey) {
-            const dateObj = new Date(dateKey + 'T12:00:00Z'); const dayData = transitDataByDay[dateKey];
+            const dateObj = new Date(dateKey + 'T12:00:00Z');
+            const dayData = transitDataByDay[dateKey];
             
             const dayStart = new Date(dateObj); dayStart.setHours(0,0,0,0);
             const nextDayStart = new Date(dayStart); nextDayStart.setDate(nextDayStart.getDate() + 1);
             
             const observer = dailyObserver || birthObserver;
-            const sunrise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, dayStart, 1)?.date || new Date(dayStart.getTime() + 6*3600000);
-            const sunset = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, dayStart, 1)?.date || new Date(dayStart.getTime() + 18*3600000);
-            const nextSunrise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, nextDayStart, 1)?.date || new Date(nextDayStart.getTime() + 6*3600000);
+            let sunrise = null, sunset = null, nextSunrise = null;
+            try {
+                sunrise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, dayStart, 1)?.date;
+                sunset = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, dayStart, 1)?.date;
+                nextSunrise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, nextDayStart, 1)?.date;
+            } catch(e) {}
+            if (!sunrise) sunrise = new Date(dayStart.getTime() + 6*3600000);
+            if (!sunset) sunset = new Date(dayStart.getTime() + 18*3600000);
+            if (!nextSunrise) nextSunrise = new Date(nextDayStart.getTime() + 6*3600000);
             
             const moonLon = dayData.moonLon;
             const mansion = getLunarMansion(moonLon);
             const lunarHouse = getAscendantOffsetSector(moonLon, natalChart.ascendant);
-            const phase = getLunarPhase(Astronomy.EclipticLongitude(Astronomy.Body.Sun, dateObj), moonLon);
+            const phase = dayData.moonPhase || getLunarPhase(getEclipticLon(Astronomy.Body.Sun, dateObj), moonLon);
+            const moonVedic = getVedicData(moonLon);
+            const moonSignIdx = dayData.moonSignIdx !== undefined ? dayData.moonSignIdx : Math.floor(normalizeDeg(moonLon)/30);
 
             document.getElementById('drawer-date').innerText = dateObj.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
-            document.getElementById('drawer-lunar-header').innerText = `${phase.name}`;
+            document.getElementById('drawer-lunar-header').innerText = `${phase.symbol} ${phase.name} • ${Math.round(phase.illumination)}%`;
             
             const timelineContainer = document.getElementById('hourly-timeline');
 
+            // ALWAYS-VISIBLE MULTI-LAYER LUNAR CARD
+            let lunarLensesHTML = `
+                <div class="bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-700/50 rounded-xl p-4 shadow-lg mb-4">
+                    <div class="flex justify-between items-center mb-3 border-b border-indigo-800/40 pb-2">
+                        <h4 class="text-xs font-bold text-indigo-300 uppercase tracking-widest">🌙 Multi-Layer Lunar Lenses</h4>
+                        <span class="text-sm">${phase.symbol}</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2.5 text-[11px] mb-3">
+                        <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-[9px] text-slate-500 uppercase block">Tropical Moon</span>
+                            <span class="font-bold text-slate-100">${SIGN_NAMES[moonSignIdx]} ${SIGNS[moonSignIdx]} ${Math.round(normalizeDeg(moonLon)%30)}°</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-[9px] text-slate-500 uppercase block">Phase & Illumination</span>
+                            <span class="font-bold text-amber-300">${phase.name} (${Math.round(phase.illumination)}%)</span>
+                            <span class="block text-[9px] text-slate-400">Age: ${phase.ageDays.toFixed(1)} days • ${phase.direction}</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-[9px] text-slate-500 uppercase block">Vedic (Sidereal Lahiri)</span>
+                            <span class="font-bold text-amber-400">${moonVedic.signName}</span>
+                            <span class="block text-[10px] text-slate-200">${moonVedic.nakshatra} • Pada ${moonVedic.pada}</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
+                            <span class="text-[9px] text-slate-500 uppercase block">Arabic Mansion #${mansion.number}</span>
+                            <span class="font-bold text-indigo-300">${mansion.name}</span>
+                            <span class="block text-[9px] text-slate-400">${MANSION_ADVICE[mansion.name] || ''}</span>
+                        </div>
+                        <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 col-span-2">
+                            <span class="text-[9px] text-slate-500 uppercase block">Natal House (Ascendant Sector) • Yesod</span>
+                            <span class="font-bold text-emerald-400">${lunarHouse}th House — ${HOUSE_ADVICE[lunarHouse]}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/90 p-3 rounded-lg border border-indigo-900/50">
+                        <p class="text-[11px] text-indigo-100 leading-relaxed">
+                            <strong class="text-indigo-400">Lunar Impact:</strong> Yesod moves through your <strong>${lunarHouse}th House</strong> of ${HOUSE_ADVICE[lunarHouse]}. The Arabic Mansion <strong>${mansion.name}</strong> (#${mansion.number}) favors ${MANSION_ADVICE[mansion.name] || 'cosmic alignment'}. During the <strong>${phase.name}</strong> (${phase.direction}), ${PHASE_ADVICE[phase.name]}
+                        </p>
+                    </div>
+                </div>`;
+
+            // 24-HOUR HORIZON WHEEL
             let slices = ''; let labels = ''; let hourList = [];
-            const dayMs = sunset.getTime() - sunrise.getTime();
-            const nightMs = nextSunrise.getTime() - sunset.getTime();
+            const dayMs = Math.max(1000, sunset.getTime() - sunrise.getTime());
+            const nightMs = Math.max(1000, nextSunrise.getTime() - sunset.getTime());
             const totalMs = dayMs + nightMs;
             
             let currentAngle = Math.PI; 
@@ -660,6 +952,7 @@
 
             let wheelHTML = `
                 <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4">
+                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-widest mb-2">24-Hour Horizon Wheel</h4>
                     <div class="relative w-full max-w-[320px] mx-auto aspect-square flex items-center justify-center">
                         <svg viewBox="0 0 300 300" class="w-full h-full">
                             <line x1="10" y1="150" x2="290" y2="150" stroke="#475569" stroke-width="2" />
@@ -677,25 +970,8 @@
                     <div id="hour-detail-card" class="w-full mt-2 hidden bg-slate-950 p-3 rounded-lg border border-slate-800"></div>
                 </div>`;
 
-            let detailsHTML = `
-                <div class="space-y-2 mb-4">
-                    <details class="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden text-sm">
-                        <summary class="px-4 py-3 flex justify-between items-center font-bold text-slate-200 bg-slate-800/50">
-                            <span class="flex items-center gap-2">🌙 Lunar Context</span>
-                            <span class="text-xs text-slate-400 flex items-center gap-1">View <svg class="w-4 h-4 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span>
-                        </summary>
-                        <div class="p-4 border-t border-slate-800">
-                            <div class="grid grid-cols-2 gap-3 mb-3">
-                                <div><span class="text-[10px] text-slate-500 block uppercase">Tropical Moon</span><span class="text-sm font-bold text-slate-200">${SIGN_NAMES[Math.floor(normalizeDeg(moonLon)/30)]} ${SIGNS[Math.floor(normalizeDeg(moonLon)/30)]}</span></div>
-                                <div><span class="text-[10px] text-slate-500 block uppercase">Vedic Moon</span><span class="text-sm font-bold text-amber-400">${SIGN_NAMES[Math.floor(normalizeDeg(moonLon-24)/30)]}</span></div>
-                                <div><span class="text-[10px] text-slate-500 block uppercase">Nakshatra</span><span class="text-sm font-bold text-slate-200">${NAKSHATRAS[Math.floor(normalizeDeg(moonLon-24)/(360/27))]}</span></div>
-                                <div><span class="text-[10px] text-slate-500 block uppercase">Lunar Mansion</span><span class="text-sm font-bold text-indigo-400">${mansion.name}</span></div>
-                                <div><span class="text-[10px] text-slate-500 block uppercase">Natal House</span><span class="text-sm font-bold text-slate-200">${lunarHouse}th</span></div>
-                            </div>
-                        </div>
-                    </details>
-            `;
-
+            // ATMOSPHERIC IMPACTS ACCORDION (OPEN BY DEFAULT IF TRANSITS)
+            let detailsHTML = '';
             if (dayData.transits.length > 0) {
                 let transitsListHTML = '';
                 const renderTransitRow = (t, colorClass, icon) => {
@@ -710,11 +986,10 @@
                 if (flows.length > 0) { transitsListHTML += `<div class="mb-3"><h5 class="text-[10px] font-bold text-emerald-400 uppercase mb-1">✨ Flow</h5>` + flows.map(t => renderTransitRow(t, 'border-emerald-500', '✨')).join('') + `</div>`; }
                 if (shifts.length > 0) { transitsListHTML += `<div class="mb-3"><h5 class="text-[10px] font-bold text-amber-400 uppercase mb-1">⚡ Shift</h5>` + shifts.map(t => renderTransitRow(t, 'border-amber-500', '⚡')).join('') + `</div>`; }
 
-                detailsHTML += `<details class="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden text-sm"><summary class="px-4 py-3 flex justify-between items-center font-bold text-slate-200 bg-slate-800/50"><span class="flex items-center gap-2">🌌 Atmospheric Impacts (${dayData.transits.length})</span><span class="text-xs text-slate-400 flex items-center gap-1">View <svg class="w-4 h-4 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span></summary><div class="p-3 border-t border-slate-800 max-h-64 overflow-y-auto">${transitsListHTML}</div></details>`;
+                detailsHTML += `<details open class="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden text-sm"><summary class="px-4 py-3 flex justify-between items-center font-bold text-slate-200 bg-slate-800/50"><span class="flex items-center gap-2">🌌 Atmospheric Impacts (${dayData.transits.length})</span><span class="text-xs text-slate-400 flex items-center gap-1">Toggle <svg class="w-4 h-4 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span></summary><div class="p-3 border-t border-slate-800 max-h-64 overflow-y-auto">${transitsListHTML}</div></details>`;
             }
-            detailsHTML += `</div>`;
 
-            timelineContainer.innerHTML = wheelHTML + detailsHTML;
+            timelineContainer.innerHTML = lunarLensesHTML + wheelHTML + detailsHTML;
             
             window.currentHourList = hourList;
             window.currentDateKey = dateKey;
@@ -742,7 +1017,17 @@
             const timeStr = `${hourData.displayHour.toString().padStart(2, '0')}:${hourData.displayMin}`;
             document.getElementById('clock-center-time').innerText = timeStr;
             document.getElementById('clock-center-planet').innerText = hourData.hourPlanet.toUpperCase();
-            document.getElementById('clock-center-lunar').innerText = window.currentMansion.name;
+
+            // Recalculate lunar position for this specific hour
+            const hourDate = hourData.start;
+            const sunLonHour = getEclipticLon(Astronomy.Body.Sun, hourDate);
+            const moonLonHour = getEclipticLon(Astronomy.Body.Moon, hourDate);
+            const phaseHour = getLunarPhase(sunLonHour, moonLonHour);
+            const mansionHour = getLunarMansion(moonLonHour);
+            const vedicHour = getVedicData(moonLonHour);
+            const lunarHouseHour = getAscendantOffsetSector(moonLonHour, natalChart.ascendant);
+
+            document.getElementById('clock-center-lunar').innerText = `${mansionHour.name}`;
             
             const feedbackStore = getFeedbackStore();
             const timeKey = `${dateKey}T${timeStr}`;
@@ -762,13 +1047,12 @@
                 peakHTML += `</div>`;
             }
 
-            const lunarHouse = getAscendantOffsetSector(dayData.moonLon, natalChart.ascendant);
-            const houseFocus = HOUSE_ADVICE[lunarHouse];
-            const mansionFocus = MANSION_ADVICE[window.currentMansion.name] || 'aligning with cosmic rhythms';
-            const phaseFocus = PHASE_ADVICE[window.currentPhase.name];
+            const houseFocus = HOUSE_ADVICE[lunarHouseHour];
+            const mansionFocus = MANSION_ADVICE[mansionHour.name] || 'aligning with cosmic rhythms';
+            const phaseFocus = PHASE_ADVICE[phaseHour.name];
             const sefirah = PLANET_TO_SEFIRAH[hourData.hourPlanet];
             
-            const dynamicAdvice = `During the ${hourData.hourPlanet.toUpperCase()} hour (${sefirah}), the ${window.currentPhase.isWaxing ? 'waxing' : 'waning'} Moon in your ${lunarHouse}th House activates ${houseFocus}. The Arabic Mansion ${window.currentMansion.name} suggests ${mansionFocus}. As the Moon is in a ${window.currentPhase.name}, this is a karmic window to: <strong>${phaseFocus}</strong> Leverage this union by focusing your intent on ${houseFocus} guided by ${sefirah}.`;
+            const dynamicAdvice = `During the ${hourData.hourPlanet.toUpperCase()} hour (${sefirah}), the ${phaseHour.direction} Moon in your ${lunarHouseHour}th House activates ${houseFocus}. The Arabic Mansion ${mansionHour.name} (#${mansionHour.number}) suggests ${mansionFocus}. As the Moon is in ${phaseHour.name}, this is a karmic window to: <strong>${phaseFocus}</strong> Leverage this union by focusing your intent on ${houseFocus} guided by ${sefirah}.`;
 
             const detailCard = document.getElementById('hour-detail-card');
             detailCard.classList.remove('hidden');
@@ -794,9 +1078,14 @@
                     <div><span class="text-slate-500 block">Kabbalah</span><span class="text-indigo-400">${sefirah}</span></div>
                 </div>
                 
-                <div class="grid grid-cols-2 gap-1 text-[10px] mb-2 bg-slate-900 p-2 rounded">
-                    <div><span class="text-slate-500 block">Lunar House</span><span class="text-slate-300">${lunarHouse}th House</span></div>
-                    <div><span class="text-slate-500 block">Arabic Mansion</span><span class="text-indigo-400">${window.currentMansion.name}</span></div>
+                <div class="grid grid-cols-3 gap-1 text-[10px] mb-2 bg-slate-900 p-2 rounded">
+                    <div><span class="text-slate-500 block">Moon Phase</span><span class="text-amber-300">${phaseHour.symbol} ${Math.round(phaseHour.illumination)}%</span></div>
+                    <div><span class="text-slate-500 block">Lunar House</span><span class="text-slate-300">${lunarHouseHour}th</span></div>
+                    <div><span class="text-slate-500 block">Vedic Nak.</span><span class="text-amber-400">${vedicHour.nakshatra}</span></div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-1 text-[10px] mb-2 bg-slate-900 p-2 rounded">
+                    <div><span class="text-slate-500 block">Arabic Mansion</span><span class="text-indigo-300">#${mansionHour.number} ${mansionHour.name}</span></div>
                 </div>
 
                 <div class="bg-indigo-950/20 border border-indigo-900/50 p-2 rounded mb-3">
@@ -816,7 +1105,7 @@
             `;
 
             detailCard.querySelectorAll('.btn-feedback').forEach(btn => { 
-                btn.addEventListener('click', function() { recordFeedback(this.getAttribute('data-key'), parseInt(this.getAttribute('data-val')), hourData, peakTransits); }); 
+                btn.addEventListener('click', function() { recordFeedback(this.getAttribute('data-key'), parseInt(this.getAttribute('data-val')), hourData, peakTransits, phaseHour, mansionHour, lunarHouseHour, vedicHour); }); 
             });
             detailCard.querySelectorAll('.save-note-btn').forEach(btn => { 
                 btn.addEventListener('click', function() { 
@@ -828,7 +1117,10 @@
                         dateKey: dateKey,
                         time: timeStr,
                         hourPlanet: hourData.hourPlanet,
-                        moon: window.currentMansion.name,
+                        phase: `${phaseHour.symbol} ${phaseHour.name} ${Math.round(phaseHour.illumination)}%`,
+                        vedic: `${vedicHour.signName} / ${vedicHour.nakshatra} Pada ${vedicHour.pada}`,
+                        mansion: `${mansionHour.name} (#${mansionHour.number})`,
+                        lunarHouse: `${lunarHouseHour}th House`,
                         sefirah: sefirah,
                         transitPeaks: peakTransits.map(t => `${t.transiting} ${ASPECTS[t.aspect].symbol} ${t.natal}`)
                     };
@@ -850,7 +1142,7 @@
             });
         }
 
-        function recordFeedback(timeKey, rating, hourData, peakTransits) {
+        function recordFeedback(timeKey, rating, hourData, peakTransits, phaseHour, mansionHour, lunarHouseHour, vedicHour) {
             const store = getFeedbackStore(); 
             const existing = store[timeKey] || { rating: 0, note: '', snapshot: null }; 
             const newRating = existing.rating === rating ? 0 : rating;
@@ -862,7 +1154,10 @@
                     dateKey: window.currentDateKey,
                     time: `${hourData.displayHour.toString().padStart(2, '0')}:${hourData.displayMin}`,
                     hourPlanet: hourData.hourPlanet,
-                    moon: window.currentMansion.name,
+                    phase: phaseHour ? `${phaseHour.symbol} ${phaseHour.name} ${Math.round(phaseHour.illumination)}%` : '',
+                    vedic: vedicHour ? `${vedicHour.signName} / ${vedicHour.nakshatra} Pada ${vedicHour.pada}` : '',
+                    mansion: mansionHour ? `${mansionHour.name} (#${mansionHour.number})` : '',
+                    lunarHouse: `${lunarHouseHour}th House`,
                     sefirah: PLANET_TO_SEFIRAH[hourData.hourPlanet],
                     transitPeaks: peakTransits.map(t => `${t.transiting} ${ASPECTS[t.aspect].symbol} ${t.natal}`)
                 };
