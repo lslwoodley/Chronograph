@@ -5,13 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#020617">
     <title>Chronograph</title>
-    <!-- PWA Manifest (makes it installable) -->
     <link rel="manifest" href="manifest.json">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Ephemeris Library -->
     <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-    
     <style>
         body { background-color: #020617; color: #f8fafc; font-family: system-ui, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
         .cal-cell { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #1e293b; position: relative; cursor: pointer; transition: transform 0.1s; }
@@ -32,7 +28,6 @@
         .btn-feedback { transition: all 0.2s; }
         .btn-feedback.active-up { background-color: rgba(16,185,129,0.3); border-color: #10b981; color: #34d399; }
         .btn-feedback.active-down { background-color: rgba(244,63,94,0.3); border-color: #f43f5e; color: #fb7185; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body class="pb-24">
@@ -86,7 +81,6 @@
     </div>
 
     <script>
-        // --- ALL THE JS FROM THE PREVIOUS CODEPEN GOES HERE ---
         const PLANET_TO_SEFIRAH = { saturn: 'Binah', jupiter: 'Chessed', mars: 'Gevurah', sun: 'Tiferet', venus: 'Netzach', mercury: 'Hod', moon: 'Yesod' };
         const VEDIC_PLANETS = { sun: 'Surya', moon: 'Chandra', mars: 'Mangal', mercury: 'Budha', jupiter: 'Guru', venus: 'Shukra', saturn: 'Shani' };
         const SIGN_NAMES = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
@@ -103,18 +97,15 @@
 
         function getFeedbackStore() { return JSON.parse(localStorage.getItem('chronograph_feedback') || '{}'); }
         function saveFeedback(timeKey, rating, note) { const store = getFeedbackStore(); store[timeKey] = { rating, note }; localStorage.setItem('chronograph_feedback', JSON.stringify(store)); }
-
-        // Persistence for Natal Chart
-        function saveNatal(dob, tob) {
-            localStorage.setItem('chronograph_natal', JSON.stringify({ dob, tob }));
-        }
+        function saveNatal(dob, tob) { localStorage.setItem('chronograph_natal', JSON.stringify({ dob, tob })); }
+        
         function loadNatal() {
             const saved = localStorage.getItem('chronograph_natal');
             if (saved) {
                 const { dob, tob } = JSON.parse(saved);
                 document.getElementById('dob').value = dob;
                 document.getElementById('tob').value = tob;
-                initEngine(); // Auto-run on load!
+                initEngine(); 
             }
         }
 
@@ -227,7 +218,6 @@
         function saveNote(timeKey, value) { const store = getFeedbackStore(); const existing = store[timeKey] || { rating: 0, note: '' }; saveFeedback(timeKey, existing.rating, value); }
         function closeDrawer() { document.getElementById('drawer').classList.add('translate-y-full'); }
         
-        // Load on startup
         window.onload = loadNatal;
     </script>
 </body>
