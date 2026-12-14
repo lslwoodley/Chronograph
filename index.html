@@ -18,19 +18,14 @@
         .day-neutral { background-color: #0f172a; }
         .day-today { border: 2px solid #f8fafc; box-shadow: 0 0 10px rgba(255,255,255,0.3); }
         
-        /* Radial Clock Styles */
         .radial-slice { cursor: pointer; transition: all 0.2s; }
         .radial-slice:hover { opacity: 0.8; }
-        .radial-slice.active { stroke: #fbbf24; stroke-width: 3; filter: drop-shadow(0 0 4px #fbbf24); }
+        .radial-slice.active { stroke: #fbbf24; stroke-width: 3; filter: drop-shadow(0 0 6px #fbbf24); }
         
         .btn-feedback { transition: all 0.2s; }
         .btn-feedback.active-up { background-color: rgba(16,185,129,0.3); border-color: #10b981; color: #34d399; }
         .btn-feedback.active-down { background-color: rgba(244,63,94,0.3); border-color: #f43f5e; color: #fb7185; }
         .astro-symbol { font-family: 'Segoe UI Symbol', 'Apple Symbols', sans-serif; font-size: 1.1em; line-height: 1; vertical-align: middle; }
-        
-        /* Highlight pulse for current hour */
-        @keyframes pulse-border { 0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); } 70% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); } 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); } }
-        .current-hour { animation: pulse-border 2s infinite; border-color: #fbbf24 !important; }
     </style>
 </head>
 <body class="pb-24">
@@ -86,6 +81,7 @@
     <script>
         const PLANET_TO_SEFIRAH = { saturn: 'Binah', jupiter: 'Chessed', mars: 'Gevurah', sun: 'Tiferet', venus: 'Netzach', mercury: 'Hod', moon: 'Yesod', ascendant: 'Malchut', midheaven: 'Tiferet' };
         const VEDIC_PLANETS = { sun: 'Surya', moon: 'Chandra', mars: 'Mangal', mercury: 'Budha', jupiter: 'Guru', venus: 'Shukra', saturn: 'Shani', ascendant: 'Lagna' };
+        const PLANET_SYMBOLS = { sun: '☉', moon: '☽', mars: '♂', mercury: '☿', jupiter: '♃', venus: '♀', saturn: '♄' };
         const SIGN_NAMES = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
         const SIGNS = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
         const PHASE_SYMBOLS = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
@@ -334,16 +330,21 @@
                 transitHTML += `</div>`;
             }
 
-            // 3. THE RADIAL PLANETARY CLOCK
+            // 3. THE RADIAL PLANETARY CLOCK (HORIZON LOCKED)
             const dayOfWeek = dateObj.getDay(); 
             let currentIndex = PLANETS.indexOf(DAY_RULERS[dayOfWeek]); 
-            let startHour = 6; 
+            let startHour = 6; // 6 AM is the start of the day wheel
             
             const isToday = dateKey === new Date().toISOString().split('T')[0];
             const currentHour = new Date().getHours();
-            const activeHourIndex = isToday ? (currentHour >= 6 ? currentHour - 6 : currentHour + 18) : -1;
+            // Active index calculation: if it's 6 AM, index 0. If it's 5 AM, it's hour 23.
+            let activeHourIndex = -1;
+            if (isToday) {
+                activeHourIndex = currentHour >= 6 ? currentHour - 6 : currentHour + 18;
+            }
 
             let slices = '';
+            let labels = '';
             let hourList = [];
             
             for (let i = 0; i < 24; i++) {
@@ -351,8 +352,9 @@
                 const displayHour = (startHour + i) % 24;
                 hourList.push({ hourPlanet, displayHour, index: i });
                 
-                const startAngle = (i / 24) * 2 * Math.PI - Math.PI / 2;
-                const endAngle = ((i + 1) / 24) * 2 * Math.PI - Math.PI / 2;
+                // Math to lock 6 AM to the left (9 o'clock position) and 6 PM to the right (3 o'clock position)
+                const startAngle = (i / 24) * 2 * Math.PI + Math.PI; 
+                const endAngle = ((i + 1) / 24) * 2 * Math.PI + Math.PI;
                 
                 const rInner = 80;
                 const rOuter = 140;
@@ -368,61 +370,86 @@
                 
                 const isActive = (i === activeHourIndex) ? 'active' : '';
                 const color = PLANET_COLORS[hourPlanet];
+                const sym = PLANET_SYMBOLS[hourPlanet];
                 
+                // Slice
                 slices += `<path d="M ${x1} ${y1} L ${x2} ${y2} A ${rOuter} ${rOuter} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${rInner} ${rInner} 0 0 0 ${x1} ${y1} Z" fill="${color}" opacity="0.3" stroke="#0f172a" stroke-width="1" class="radial-slice ${isActive}" data-hour="${i}" onclick="selectHour(${i})" />`;
+                
+                // Text Label (Symbol & Time)
+                const midAngle = startAngle + (endAngle - startAngle) / 2;
+                const tx = 150 + ((rInner + rOuter) / 2) * Math.cos(midAngle);
+                const ty = 150 + ((rInner + rOuter) / 2) * Math.sin(midAngle);
+                
+                labels += `<text x="${tx}" y="${ty}" fill="#f8fafc" font-size="12" text-anchor="middle" dominant-baseline="middle" class="pointer-events-none" transform="rotate(${midAngle * 180 / Math.PI + 90} ${tx} ${ty})">
+                    <tspan x="${tx}" dy="-4" font-size="10" opacity="0.8">${displayHour}:00</tspan>
+                    <tspan x="${tx}" dy="12" font-size="14" fill="${color}">${sym}</tspan>
+                </text>`;
             }
 
             let radialHTML = `
-                <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4 flex flex-col items-center relative">
-                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 self-start">24-Hour Planetary Clock</h4>
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4 flex flex-col items-center relative overflow-hidden">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 self-start">24-Hour Horizon Clock</h4>
+                    
+                    <div class="w-full flex justify-between text-[10px] text-slate-500 font-bold mb-1 px-4">
+                        <span>↑ ASC (6 AM)</span>
+                        <span>DSC (6 PM) ↓</span>
+                    </div>
+
                     <div class="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
-                        <svg viewBox="0 0 300 300" class="w-full h-full transform -rotate-0">
+                        <svg viewBox="0 0 300 300" class="w-full h-full">
+                            <!-- Horizon Lines -->
+                            <line x1="10" y1="150" x2="290" y2="150" stroke="#334155" stroke-width="1" stroke-dasharray="4 4" />
+                            <text x="20" y="145" fill="#64748b" font-size="8" font-weight="bold">ASCENDANT</text>
+                            <text x="280" y="145" fill="#64748b" font-size="8" font-weight="bold" text-anchor="end">DESCENDANT</text>
+
                             ${slices}
-                            <!-- Center Text -->
+                            ${labels}
+                            
+                            <!-- Center Info -->
                             <circle cx="150" cy="150" r="75" fill="#020617" stroke="#1e293b" stroke-width="2"/>
-                            <text id="clock-center-time" x="150" y="145" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">--:--</text>
-                            <text id="clock-center-planet" x="150" y="165" text-anchor="middle" fill="#fbbf24" font-size="16" font-weight="bold">Select</text>
+                            <text id="clock-center-time" x="150" y="140" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">--:--</text>
+                            <text id="clock-center-planet" x="150" y="160" text-anchor="middle" fill="#fbbf24" font-size="16" font-weight="bold">Select</text>
+                            <text id="clock-center-lunar" x="150" y="180" text-anchor="middle" fill="#818cf8" font-size="10">Lunar</text>
                         </svg>
                     </div>
                     <div id="hour-detail-card" class="w-full mt-4 hidden bg-slate-950 p-3 rounded border border-slate-800"></div>
                 </div>`;
 
-            // 4. SELECTED HOUR DETAIL CARD
-            // We attach this logic to the global function selectHour()
-            
             timelineContainer.innerHTML = lunarSummaryHTML + transitHTML + radialHTML;
             
-            // Render clock hands and active state on load
+            window.currentHourList = hourList;
+            window.currentDateKey = dateKey;
+            window.currentDayData = dayData;
+            
             if (activeHourIndex >= 0) {
-                selectHour(activeHourIndex);
-                // Auto-scroll to clock (since it's further down)
+                window.selectHour(activeHourIndex);
                 setTimeout(() => {
                     document.getElementById('drawer').scrollTo({ top: 0, behavior: 'smooth' });
                 }, 100);
             }
 
-            // Store hour list globally for the click handler
-            window.currentHourList = hourList;
-            window.currentDateKey = dateKey;
-            window.currentDayData = dayData;
-            
             document.getElementById('drawer').classList.remove('translate-y-full');
         }
 
-        // GLOBAL HANDLER FOR CLOCK CLICKS
         window.selectHour = function(index) {
             const hourData = window.currentHourList[index];
             const dateKey = window.currentDateKey;
             const dayData = window.currentDayData;
             
-            // Update clock visuals
             document.querySelectorAll('.radial-slice').forEach((s, i) => { if (i === index) s.classList.add('active'); else s.classList.remove('active'); });
             
             const timeStr = hourData.displayHour.toString().padStart(2, '0') + ':00';
             document.getElementById('clock-center-time').innerText = timeStr;
             document.getElementById('clock-center-planet').innerText = hourData.hourPlanet.toUpperCase();
             
-            // Render detail card
+            // Lunar data for this specific hour
+            const dateObj = new Date(dateKey + 'T' + timeStr + ':00Z');
+            const moonEcl = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, dateObj, true));
+            const tropicalData = getZodiacData(moonEcl.elon, false);
+            const vedicData = getZodiacData(moonEcl.elon, true);
+            
+            document.getElementById('clock-center-lunar').innerText = `${LUNAR_MANSIONS[vedicData.mansionIndex]}`;
+            
             const feedbackStore = getFeedbackStore();
             const timeKey = `${dateKey}T${timeStr}`;
             const saved = feedbackStore[timeKey] || { rating: 0, note: '' };
@@ -430,7 +457,6 @@
             const upClass = saved.rating === 1 ? 'active-up' : 'bg-slate-900 border-slate-700 text-slate-400'; 
             const downClass = saved.rating === -1 ? 'active-down' : 'bg-slate-900 border-slate-700 text-slate-400';
             
-            // Check for transits peaking this hour
             const peakTransits = dayData.transits.filter(t => t.peakHour === hourData.displayHour);
             let peakHTML = '';
             if (peakTransits.length > 0) {
@@ -461,6 +487,11 @@
                     <div><span class="text-slate-500 block">Kabbalah</span><span class="text-indigo-400">${PLANET_TO_SEFIRAH[hourData.hourPlanet]}</span></div>
                 </div>
                 
+                <div class="grid grid-cols-2 gap-1 text-[10px] mb-2 bg-slate-900 p-2 rounded">
+                    <div><span class="text-slate-500 block">Lunar House</span><span class="text-slate-300">${((tropicalData.signIndex - Math.floor(natalChart.ascendant / 30) + 12) % 12) + 1}th House</span></div>
+                    <div><span class="text-slate-500 block">Arabic Mansion</span><span class="text-indigo-400">${LUNAR_MANSIONS[vedicData.mansionIndex]}</span></div>
+                </div>
+
                 <p class="text-[10px] text-slate-400 italic mb-3"><strong class="text-slate-300">Best for:</strong> ${DOMAINS[hourData.hourPlanet]}</p>
                 
                 <div class="flex gap-2 mt-2 pt-2 border-t border-slate-800/50 items-center">
@@ -473,7 +504,6 @@
                 </div>
             `;
 
-            // Re-attach feedback listeners for the new card
             detailCard.querySelectorAll('.btn-feedback').forEach(btn => { 
                 btn.addEventListener('click', function() { recordFeedback(this.getAttribute('data-key'), parseInt(this.getAttribute('data-val'))); }); 
             });
@@ -493,7 +523,6 @@
             const store = getFeedbackStore(); const existing = store[timeKey] || { rating: 0, note: '' }; const newRating = existing.rating === rating ? 0 : rating;
             saveFeedback(timeKey, newRating, existing.note);
             
-            // Update only the buttons in the active card
             const detailCard = document.getElementById('hour-detail-card');
             detailCard.querySelectorAll(`button[data-key="${timeKey}"][data-val]`).forEach(btn => { 
                 const val = parseInt(btn.getAttribute('data-val')); 
