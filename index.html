@@ -19,13 +19,18 @@
         .day-today { border: 2px solid #f8fafc; box-shadow: 0 0 10px rgba(255,255,255,0.3); }
         
         .radial-slice { cursor: pointer; transition: all 0.2s; }
-        .radial-slice:hover { opacity: 0.8; }
-        .radial-slice.active { stroke: #fbbf24; stroke-width: 3; filter: drop-shadow(0 0 6px #fbbf24); }
+        .radial-slice.active { stroke: #fbbf24; stroke-width: 3; filter: drop-shadow(0 0 8px #fbbf24); z-index: 10; }
         
         .btn-feedback { transition: all 0.2s; }
         .btn-feedback.active-up { background-color: rgba(16,185,129,0.3); border-color: #10b981; color: #34d399; }
         .btn-feedback.active-down { background-color: rgba(244,63,94,0.3); border-color: #f43f5e; color: #fb7185; }
         .astro-symbol { font-family: 'Segoe UI Symbol', 'Apple Symbols', sans-serif; font-size: 1.1em; line-height: 1; vertical-align: middle; }
+        
+        /* Smooth Accordion */
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] .chevron { transform: rotate(180deg); }
+        .chevron { transition: transform 0.2s; }
     </style>
 </head>
 <body class="pb-24">
@@ -75,7 +80,7 @@
             </div>
             <button onclick="closeDrawer()" class="text-slate-400 text-2xl leading-none bg-slate-800 w-8 h-8 rounded-full flex items-center justify-center">&times;</button>
         </div>
-        <div class="p-4 overflow-y-auto flex-1 space-y-6" id="hourly-timeline"></div>
+        <div class="p-4 overflow-y-auto flex-1 space-y-4" id="hourly-timeline"></div>
     </div>
 
     <script>
@@ -105,7 +110,20 @@
         let natalChart = {}; let transitDataByDay = {}; 
 
         function getFeedbackStore() { return JSON.parse(localStorage.getItem('chronograph_feedback') || '{}'); }
-        function saveFeedback(timeKey, rating, note) { const store = getFeedbackStore(); store[timeKey] = { rating, note }; localStorage.setItem('chronograph_feedback', JSON.stringify(store)); }
+        
+        // UPDATED: Save Snapshot with Note
+        function saveFeedback(timeKey, rating, note, snapshotData = null) { 
+            const store = getFeedbackStore(); 
+            const existing = store[timeKey] || {};
+            const finalSnapshot = snapshotData || existing.snapshot || null;
+            store[timeKey] = { 
+                rating: rating !== null ? rating : (existing.rating || 0), 
+                note: note !== null ? note : (existing.note || ''), 
+                snapshot: finalSnapshot 
+            }; 
+            localStorage.setItem('chronograph_feedback', JSON.stringify(store)); 
+        }
+        
         function saveNatal(dob, tob) { localStorage.setItem('chronograph_natal', JSON.stringify({ dob, tob })); }
         
         function loadNatal() {
@@ -159,7 +177,7 @@
             for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
                 const checkDate = new Date(today); checkDate.setDate(today.getDate() + dayOffset);
                 const dateKey = checkDate.toISOString().split('T')[0];
-                transitDataByDay[dateKey] = { transits: [], moonPhase: null, moonSign: null, moonLon: 0 };
+                transitDataByDay[dateKey] = { transits: [], moonPhase: null, moonSign: null, moonLon: 0, hourlyScores: Array(24).fill('neutral') };
                 
                 const moonEcl = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, checkDate, true));
                 const phaseAngle = Astronomy.MoonPhase(checkDate);
@@ -198,6 +216,11 @@
                                     transitDataByDay[dateKey].transits.push({ 
                                         id: transitId, transiting: tPlanet, aspect: aspName, natal: nPlanet, orb: orb, score: aspData.score, peakHour: bestHour
                                     });
+                                    
+                                    // Mark the hour's dominant energy for the wheel
+                                    if (aspData.score === 'caution') transitDataByDay[dateKey].hourlyScores[bestHour] = 'caution';
+                                    else if (aspData.score === 'beneficial' && transitDataByDay[dateKey].hourlyScores[bestHour] !== 'caution') transitDataByDay[dateKey].hourlyScores[bestHour] = 'beneficial';
+                                    else if (aspData.score === 'noteworthy' && transitDataByDay[dateKey].hourlyScores[bestHour] === 'neutral') transitDataByDay[dateKey].hourlyScores[bestHour] = 'noteworthy';
                                 }
                             }
                         });
@@ -248,103 +271,20 @@
             document.getElementById('drawer-lunar-header').innerText = `${dayData.moonPhase} ${dayData.moonPhaseName}`;
             
             const timelineContainer = document.getElementById('hourly-timeline');
-            
-            // 1. LUNAR SUMMARY
-            let lunarSummaryHTML = `
-                <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4">
-                    <h4 class="text-xs font-bold text-amber-500 uppercase tracking-widest mb-3 border-b border-slate-800 pb-2">Multi-Layer Lunar Context</h4>
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
-                            <span class="text-[10px] text-slate-500 uppercase">Tropical</span>
-                            <span class="text-sm font-bold text-slate-200">${SIGN_NAMES[tropicalData.signIndex]} <span class="astro-symbol">${SIGNS[tropicalData.signIndex]}</span> ${Math.round(tropicalData.degInSign)}°</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
-                            <span class="text-[10px] text-slate-500 uppercase">Vedic (Sidereal)</span>
-                            <span class="text-sm font-bold text-amber-400">${SIGN_NAMES[vedicData.signIndex]} (${NAKSHATRAS[vedicData.nakIndex]})</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
-                            <span class="text-[10px] text-slate-500 uppercase">Lunar Mansion</span>
-                            <span class="text-sm font-bold text-indigo-400">${LUNAR_MANSIONS[vedicData.mansionIndex]}</span>
-                        </div>
-                        <div class="flex justify-between items-center bg-slate-950 p-2 rounded">
-                            <span class="text-[10px] text-slate-500 uppercase">Natal House</span>
-                            <span class="text-sm font-bold text-slate-200">${lunarHouse}th House</span>
-                        </div>
-                    </div>
-                    <div class="bg-slate-950 p-3 mt-3 rounded border border-slate-800">
-                        <p class="text-[11px] text-slate-300 leading-relaxed">
-                            <strong class="text-amber-400">Impact:</strong> Yesod moves through your <strong>${lunarHouse}th House</strong> of <em>${houseMeanings[lunarHouse]}</em>.<br><br>
-                            <span class="text-slate-400 italic">"${phaseAdvice}"</span>
-                        </p>
-                    </div>
-                </div>`;
 
-            // 2. ACTIVE TRANSITS
-            let transitHTML = '';
-            if (dayData.transits.length > 0) {
-                const frictions = dayData.transits.filter(t => t.score === 'caution');
-                const flows = dayData.transits.filter(t => t.score === 'beneficial');
-                const shifts = dayData.transits.filter(t => t.score === 'noteworthy');
-
-                transitHTML = `<div><h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Atmospheric Impact</h4>`;
-                
-                const renderTransitCard = (t, colorClass, zoneLabel) => {
-                    const tTropical = getZodiacData(Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body[t.transiting.charAt(0).toUpperCase() + t.transiting.slice(1)], new Date(dateKey + 'T12:00:00Z'), true)).elon, false);
-                    const nTropical = getZodiacData(natalChart[t.natal], false);
-                    const peakTimeStr = t.peakHour.toString().padStart(2, '0') + ':00';
-                    
-                    return `
-                    <div class="text-[11px] text-slate-300 bg-slate-900/50 p-3 rounded border ${colorClass} mb-2">
-                        <div class="flex items-center justify-between mb-1">
-                            <div class="flex items-center gap-1">
-                                <span class="font-bold capitalize text-slate-200">${t.transiting}</span>
-                                <span class="astro-symbol text-lg ${zoneLabel === 'Friction' ? 'text-rose-400' : zoneLabel === 'Flow' ? 'text-emerald-400' : 'text-amber-400'}">${ASPECTS[t.aspect].symbol}</span>
-                                <span class="font-bold capitalize text-slate-200">Natal ${t.natal}</span>
-                            </div>
-                            <span class="text-[9px] text-slate-500 bg-slate-800 px-1 rounded">Peak: ${peakTimeStr}</span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-1 text-[9px] mb-2 bg-slate-950 p-2 rounded">
-                            <div><span class="text-slate-500 block">Tropical</span><span class="text-slate-300">${SIGN_NAMES[tTropical.signIndex]} ${SIGNS[tTropical.signIndex]} ${ASPECTS[t.aspect].symbol} ${SIGN_NAMES[nTropical.signIndex]} ${SIGNS[nTropical.signIndex]}</span></div>
-                            <div><span class="text-slate-500 block">Vedic</span><span class="text-amber-400">${VEDIC_PLANETS[t.transiting]} ${ASPECTS[t.aspect].symbol} ${VEDIC_PLANETS[t.natal]}</span></div>
-                            <div><span class="text-slate-500 block">Kabbalah</span><span class="text-indigo-400">${PLANET_TO_SEFIRAH[t.transiting]} ${ASPECTS[t.aspect].symbol} ${PLANET_TO_SEFIRAH[t.natal]}</span></div>
-                        </div>
-                        <p class="text-slate-400 text-[10px]">${ASPECTS[t.aspect].label}: ${zoneLabel === 'Friction' ? 'Friction between' : zoneLabel === 'Flow' ? 'Harmony between' : 'Merging of'} ${VEDIC_PLANETS[t.transiting]} and ${VEDIC_PLANETS[t.natal]}.</p>
-                    </div>`;
-                };
-
-                if (frictions.length > 0) {
-                    transitHTML += `<div class="bg-rose-950/30 border border-rose-900/50 rounded-lg p-3 mb-3"><h5 class="text-xs font-bold text-rose-400 mb-2 flex items-center gap-1">⚠️ Friction Zone</h5><div class="space-y-2">`;
-                    frictions.forEach(t => { transitHTML += renderTransitCard(t, 'border-rose-900/30', 'Friction'); });
-                    transitHTML += `</div></div>`;
-                }
-                if (flows.length > 0) {
-                    transitHTML += `<div class="bg-emerald-950/30 border border-emerald-900/50 rounded-lg p-3 mb-3"><h5 class="text-xs font-bold text-emerald-400 mb-2 flex items-center gap-1">✨ Flow Zone</h5><div class="space-y-2">`;
-                    flows.forEach(t => { transitHTML += renderTransitCard(t, 'border-emerald-900/30', 'Flow'); });
-                    transitHTML += `</div></div>`;
-                }
-                if (shifts.length > 0) {
-                    transitHTML += `<div class="bg-amber-950/30 border border-amber-900/50 rounded-lg p-3 mb-3"><h5 class="text-xs font-bold text-amber-400 mb-2 flex items-center gap-1">⚡ Shift Zone</h5><div class="space-y-2">`;
-                    shifts.forEach(t => { transitHTML += renderTransitCard(t, 'border-amber-900/30', 'Shift'); });
-                    transitHTML += `</div></div>`;
-                }
-                transitHTML += `</div>`;
-            }
-
-            // 3. THE RADIAL PLANETARY CLOCK (HORIZON LOCKED)
+            // 1. THE RADIAL WHEEL (TOP)
             const dayOfWeek = dateObj.getDay(); 
             let currentIndex = PLANETS.indexOf(DAY_RULERS[dayOfWeek]); 
-            let startHour = 6; // 6 AM is the start of the day wheel
+            let startHour = 6; 
             
             const isToday = dateKey === new Date().toISOString().split('T')[0];
             const currentHour = new Date().getHours();
-            // Active index calculation: if it's 6 AM, index 0. If it's 5 AM, it's hour 23.
             let activeHourIndex = -1;
-            if (isToday) {
-                activeHourIndex = currentHour >= 6 ? currentHour - 6 : currentHour + 18;
-            }
+            if (isToday) { activeHourIndex = currentHour >= 6 ? currentHour - 6 : currentHour + 18; }
 
             let slices = '';
             let labels = '';
+            let peaks = '';
             let hourList = [];
             
             for (let i = 0; i < 24; i++) {
@@ -352,11 +292,10 @@
                 const displayHour = (startHour + i) % 24;
                 hourList.push({ hourPlanet, displayHour, index: i });
                 
-                // Math to lock 6 AM to the left (9 o'clock position) and 6 PM to the right (3 o'clock position)
                 const startAngle = (i / 24) * 2 * Math.PI + Math.PI; 
                 const endAngle = ((i + 1) / 24) * 2 * Math.PI + Math.PI;
                 
-                const rInner = 80;
+                const rInner = 75;
                 const rOuter = 140;
                 
                 const x1 = 150 + rInner * Math.cos(startAngle);
@@ -369,53 +308,124 @@
                 const y4 = 150 + rInner * Math.sin(endAngle);
                 
                 const isActive = (i === activeHourIndex) ? 'active' : '';
-                const color = PLANET_COLORS[hourPlanet];
-                const sym = PLANET_SYMBOLS[hourPlanet];
                 
-                // Slice
-                slices += `<path d="M ${x1} ${y1} L ${x2} ${y2} A ${rOuter} ${rOuter} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${rInner} ${rInner} 0 0 0 ${x1} ${y1} Z" fill="${color}" opacity="0.3" stroke="#0f172a" stroke-width="1" class="radial-slice ${isActive}" data-hour="${i}" onclick="selectHour(${i})" />`;
+                // Color the slice based on transit energy
+                let sliceColor = PLANET_COLORS[hourPlanet];
+                if (dayData.hourlyScores[i] === 'caution') sliceColor = '#f43f5e';
+                else if (dayData.hourlyScores[i] === 'beneficial') sliceColor = '#10b981';
+                else if (dayData.hourlyScores[i] === 'noteworthy') sliceColor = '#f59e0b';
+
+                slices += `<path d="M ${x1} ${y1} L ${x2} ${y2} A ${rOuter} ${rOuter} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${rInner} ${rInner} 0 0 0 ${x1} ${y1} Z" fill="${sliceColor}" opacity="0.3" stroke="#0f172a" stroke-width="1" class="radial-slice ${isActive}" data-hour="${i}" onclick="selectHour(${i})" />`;
                 
-                // Text Label (Symbol & Time)
                 const midAngle = startAngle + (endAngle - startAngle) / 2;
                 const tx = 150 + ((rInner + rOuter) / 2) * Math.cos(midAngle);
                 const ty = 150 + ((rInner + rOuter) / 2) * Math.sin(midAngle);
+                const sym = PLANET_SYMBOLS[hourPlanet];
                 
                 labels += `<text x="${tx}" y="${ty}" fill="#f8fafc" font-size="12" text-anchor="middle" dominant-baseline="middle" class="pointer-events-none" transform="rotate(${midAngle * 180 / Math.PI + 90} ${tx} ${ty})">
                     <tspan x="${tx}" dy="-4" font-size="10" opacity="0.8">${displayHour}:00</tspan>
-                    <tspan x="${tx}" dy="12" font-size="14" fill="${color}">${sym}</tspan>
+                    <tspan x="${tx}" dy="12" font-size="14" fill="${sliceColor === PLANET_COLORS[hourPlanet] ? '#fff' : sliceColor}">${sym}</tspan>
                 </text>`;
+
+                // Draw Peak Dots
+                if (dayData.transits.some(t => t.peakHour === displayHour)) {
+                    const px = 150 + (rOuter + 8) * Math.cos(midAngle);
+                    const py = 150 + (rOuter + 8) * Math.sin(midAngle);
+                    peaks += `<circle cx="${px}" cy="${py}" r="4" fill="#fff" filter="drop-shadow(0 0 4px #fff)" />`;
+                }
             }
 
-            let radialHTML = `
-                <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4 flex flex-col items-center relative overflow-hidden">
-                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 self-start">24-Hour Horizon Clock</h4>
-                    
-                    <div class="w-full flex justify-between text-[10px] text-slate-500 font-bold mb-1 px-4">
-                        <span>↑ ASC (6 AM)</span>
-                        <span>DSC (6 PM) ↓</span>
-                    </div>
-
-                    <div class="relative w-full max-w-[300px] aspect-square flex items-center justify-center">
+            let wheelHTML = `
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-lg mb-4">
+                    <div class="relative w-full max-w-[320px] mx-auto aspect-square flex items-center justify-center">
                         <svg viewBox="0 0 300 300" class="w-full h-full">
-                            <!-- Horizon Lines -->
-                            <line x1="10" y1="150" x2="290" y2="150" stroke="#334155" stroke-width="1" stroke-dasharray="4 4" />
-                            <text x="20" y="145" fill="#64748b" font-size="8" font-weight="bold">ASCENDANT</text>
-                            <text x="280" y="145" fill="#64748b" font-size="8" font-weight="bold" text-anchor="end">DESCENDANT</text>
+                            <!-- Horizon Line -->
+                            <line x1="10" y1="150" x2="290" y2="150" stroke="#475569" stroke-width="2" />
+                            <polygon points="150,145 145,155 155,155" fill="#475569" />
+                            <text x="15" y="140" fill="#94a3b8" font-size="10" font-weight="bold" letter-spacing="1">6 AM (ASC)</text>
+                            <text x="285" y="140" fill="#94a3b8" font-size="10" font-weight="bold" letter-spacing="1" text-anchor="end">6 PM (DSC)</text>
 
                             ${slices}
                             ${labels}
+                            ${peaks}
                             
-                            <!-- Center Info -->
-                            <circle cx="150" cy="150" r="75" fill="#020617" stroke="#1e293b" stroke-width="2"/>
-                            <text id="clock-center-time" x="150" y="140" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">--:--</text>
-                            <text id="clock-center-planet" x="150" y="160" text-anchor="middle" fill="#fbbf24" font-size="16" font-weight="bold">Select</text>
-                            <text id="clock-center-lunar" x="150" y="180" text-anchor="middle" fill="#818cf8" font-size="10">Lunar</text>
+                            <!-- Center Dial -->
+                            <circle cx="150" cy="150" r="70" fill="#020617" stroke="#1e293b" stroke-width="4"/>
+                            <text x="150" y="120" text-anchor="middle" fill="#64748b" font-size="10" font-weight="bold">${dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>
+                            
+                            <text id="clock-center-time" x="150" y="145" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="bold" font-family="monospace">--:--</text>
+                            <text id="clock-center-planet" x="150" y="165" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">SELECT</text>
+                            <text id="clock-center-lunar" x="150" y="185" text-anchor="middle" fill="#818cf8" font-size="10">Lunar</text>
                         </svg>
                     </div>
-                    <div id="hour-detail-card" class="w-full mt-4 hidden bg-slate-950 p-3 rounded border border-slate-800"></div>
+                    <div id="hour-detail-card" class="w-full mt-2 hidden bg-slate-950 p-3 rounded-lg border border-slate-800"></div>
                 </div>`;
 
-            timelineContainer.innerHTML = lunarSummaryHTML + transitHTML + radialHTML;
+            // 2. COLLAPSED ACCORDIONS FOR LUNAR & TRANSITS
+            let detailsHTML = `
+                <div class="space-y-2 mb-4">
+                    <!-- Lunar Context -->
+                    <details class="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden text-sm">
+                        <summary class="px-4 py-3 flex justify-between items-center font-bold text-slate-200 bg-slate-800/50">
+                            <span class="flex items-center gap-2">🌙 Lunar Context</span>
+                            <span class="text-xs text-slate-400 flex items-center gap-1">View Details <svg class="w-4 h-4 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span>
+                        </summary>
+                        <div class="p-4 border-t border-slate-800">
+                            <div class="grid grid-cols-2 gap-3 mb-3">
+                                <div><span class="text-[10px] text-slate-500 block uppercase">Tropical Moon</span><span class="text-sm font-bold text-slate-200">${SIGN_NAMES[tropicalData.signIndex]} <span class="astro-symbol">${SIGNS[tropicalData.signIndex]}</span></span></div>
+                                <div><span class="text-[10px] text-slate-500 block uppercase">Vedic Moon</span><span class="text-sm font-bold text-amber-400">${SIGN_NAMES[vedicData.signIndex]}</span></div>
+                                <div><span class="text-[10px] text-slate-500 block uppercase">Nakshatra</span><span class="text-sm font-bold text-slate-200">${NAKSHATRAS[vedicData.nakIndex]}</span></div>
+                                <div><span class="text-[10px] text-slate-500 block uppercase">Lunar Mansion</span><span class="text-sm font-bold text-indigo-400">${LUNAR_MANSIONS[vedicData.mansionIndex]}</span></div>
+                                <div><span class="text-[10px] text-slate-500 block uppercase">Natal House</span><span class="text-sm font-bold text-slate-200">${lunarHouse}th</span></div>
+                            </div>
+                            <p class="text-xs text-slate-300 italic bg-slate-950 p-2 rounded">"${phaseAdvice}"</p>
+                        </div>
+                    </details>
+            `;
+
+            // Atmospheric Impacts
+            if (dayData.transits.length > 0) {
+                let transitsListHTML = '';
+                
+                const renderTransitRow = (t, colorClass, icon) => {
+                    const peakTimeStr = t.peakHour.toString().padStart(2, '0') + ':00';
+                    return `
+                    <div class="flex justify-between items-center bg-slate-950 p-2 rounded mb-1 border-l-2 ${colorClass}">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-300">${icon}</span>
+                            <div>
+                                <div class="text-[11px] font-bold text-slate-200 capitalize">${t.transiting} ${ASPECTS[t.aspect].symbol} Natal ${t.natal}</div>
+                                <div class="text-[9px] text-slate-500">${PLANET_TO_SEFIRAH[t.transiting]} ${ASPECTS[t.aspect].symbol} ${PLANET_TO_SEFIRAH[t.natal]}</div>
+                            </div>
+                        </div>
+                        <span class="text-[9px] bg-slate-800 text-slate-400 px-1 rounded">Peak ${peakTimeStr}</span>
+                    </div>`;
+                };
+
+                const frictions = dayData.transits.filter(t => t.score === 'caution');
+                const flows = dayData.transits.filter(t => t.score === 'beneficial');
+                const shifts = dayData.transits.filter(t => t.score === 'noteworthy');
+
+                if (frictions.length > 0) { transitsListHTML += `<div class="mb-3"><h5 class="text-[10px] font-bold text-rose-400 uppercase mb-1">⚠️ Friction</h5>` + frictions.map(t => renderTransitRow(t, 'border-rose-500', '⚠️')).join('') + `</div>`; }
+                if (flows.length > 0) { transitsListHTML += `<div class="mb-3"><h5 class="text-[10px] font-bold text-emerald-400 uppercase mb-1">✨ Flow</h5>` + flows.map(t => renderTransitRow(t, 'border-emerald-500', '✨')).join('') + `</div>`; }
+                if (shifts.length > 0) { transitsListHTML += `<div class="mb-3"><h5 class="text-[10px] font-bold text-amber-400 uppercase mb-1">⚡ Shift</h5>` + shifts.map(t => renderTransitRow(t, 'border-amber-500', '⚡')).join('') + `</div>`; }
+
+                detailsHTML += `
+                    <details class="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden text-sm">
+                        <summary class="px-4 py-3 flex justify-between items-center font-bold text-slate-200 bg-slate-800/50">
+                            <span class="flex items-center gap-2">🌌 Atmospheric Impacts (${dayData.transits.length})</span>
+                            <span class="text-xs text-slate-400 flex items-center gap-1">View Details <svg class="w-4 h-4 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></span>
+                        </summary>
+                        <div class="p-3 border-t border-slate-800 max-h-64 overflow-y-auto">
+                            ${transitsListHTML}
+                        </div>
+                    </details>
+                `;
+            }
+
+            detailsHTML += `</div>`;
+
+            timelineContainer.innerHTML = wheelHTML + detailsHTML;
             
             window.currentHourList = hourList;
             window.currentDateKey = dateKey;
@@ -423,9 +433,6 @@
             
             if (activeHourIndex >= 0) {
                 window.selectHour(activeHourIndex);
-                setTimeout(() => {
-                    document.getElementById('drawer').scrollTo({ top: 0, behavior: 'smooth' });
-                }, 100);
             }
 
             document.getElementById('drawer').classList.remove('translate-y-full');
@@ -442,7 +449,6 @@
             document.getElementById('clock-center-time').innerText = timeStr;
             document.getElementById('clock-center-planet').innerText = hourData.hourPlanet.toUpperCase();
             
-            // Lunar data for this specific hour
             const dateObj = new Date(dateKey + 'T' + timeStr + ':00Z');
             const moonEcl = Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body.Moon, dateObj, true));
             const tropicalData = getZodiacData(moonEcl.elon, false);
@@ -452,7 +458,7 @@
             
             const feedbackStore = getFeedbackStore();
             const timeKey = `${dateKey}T${timeStr}`;
-            const saved = feedbackStore[timeKey] || { rating: 0, note: '' };
+            const saved = feedbackStore[timeKey] || { rating: 0, note: '', snapshot: null };
             
             const upClass = saved.rating === 1 ? 'active-up' : 'bg-slate-900 border-slate-700 text-slate-400'; 
             const downClass = saved.rating === -1 ? 'active-down' : 'bg-slate-900 border-slate-700 text-slate-400';
@@ -460,16 +466,21 @@
             const peakTransits = dayData.transits.filter(t => t.peakHour === hourData.displayHour);
             let peakHTML = '';
             if (peakTransits.length > 0) {
-                peakHTML = `<div class="mt-2 flex flex-wrap gap-1">`;
+                peakHTML = `<div class="mt-2 mb-2 flex flex-wrap gap-1">`;
                 peakTransits.forEach(t => {
                     let badgeColor = t.score === 'caution' ? 'bg-rose-900/50 text-rose-300 border-rose-700/50' : t.score === 'beneficial' ? 'bg-emerald-900/50 text-emerald-300 border-emerald-700/50' : 'bg-amber-900/50 text-amber-300 border-amber-700/50';
-                    peakHTML += `<span class="text-[9px] px-2 py-1 rounded border ${badgeColor}">⚡ ${t.transiting.toUpperCase()} ${ASPECTS[t.aspect].symbol} NATAL ${t.natal.toUpperCase()} PEAK</span>`;
+                    peakHTML += `<span class="text-[9px] px-1.5 py-0.5 rounded border ${badgeColor}">⚡ ${t.transiting.toUpperCase()} ${ASPECTS[t.aspect].symbol} ${t.natal.toUpperCase()} PEAK</span>`;
                 });
                 peakHTML += `</div>`;
             }
 
             const detailCard = document.getElementById('hour-detail-card');
             detailCard.classList.remove('hidden');
+            
+            // Snapshot Save Button Label Logic
+            const saveBtnLabel = saved.snapshot ? 'Update Note' : 'Save Note';
+            const snapshotBadge = saved.snapshot ? `<div class="bg-amber-900/20 text-amber-500 text-[9px] px-2 py-1 rounded border border-amber-800/30 mb-2 flex justify-between"><span>📸 Snapshot archived</span><span>${new Date(saved.snapshot.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span></div>` : '';
+
             detailCard.innerHTML = `
                 <div class="flex justify-between items-center mb-2 border-b border-slate-800 pb-2">
                     <div class="flex items-center gap-2">
@@ -480,6 +491,7 @@
                 </div>
                 
                 ${peakHTML}
+                ${snapshotBadge}
 
                 <div class="grid grid-cols-3 gap-1 text-[10px] mt-2 mb-2 bg-slate-900 p-2 rounded">
                     <div><span class="text-slate-500 block">Tropical</span><span class="text-slate-300 capitalize">${hourData.hourPlanet}</span></div>
@@ -500,28 +512,73 @@
                         <button data-key="${timeKey}" data-val="-1" class="btn-feedback w-8 h-8 flex items-center justify-center rounded border ${downClass}">👎</button>
                     </div>
                     <input type="text" id="note-${timeKey}" value="${saved.note}" placeholder="Add note..." data-key="${timeKey}" class="note-input flex-1 bg-slate-950 border border-slate-800 rounded px-2 text-[11px] text-slate-300 focus:outline-none focus:border-amber-500/50">
-                    <button data-key="${timeKey}" class="save-note-btn bg-slate-800 border border-slate-700 text-slate-300 px-2 h-8 rounded text-[10px] active:bg-slate-700">Save</button>
+                    <button data-key="${timeKey}" class="save-note-btn bg-slate-800 border border-slate-700 text-slate-300 px-2 h-8 rounded text-[10px] active:bg-slate-700 whitespace-nowrap">${saveBtnLabel}</button>
                 </div>
             `;
 
             detailCard.querySelectorAll('.btn-feedback').forEach(btn => { 
-                btn.addEventListener('click', function() { recordFeedback(this.getAttribute('data-key'), parseInt(this.getAttribute('data-val'))); }); 
+                btn.addEventListener('click', function() { recordFeedback(this.getAttribute('data-key'), parseInt(this.getAttribute('data-val')), hourData, tropicalData, vedicData, peakTransits); }); 
             });
             detailCard.querySelectorAll('.save-note-btn').forEach(btn => { 
                 btn.addEventListener('click', function() { 
                     const key = this.getAttribute('data-key');
                     const input = document.getElementById(`note-${key}`);
-                    saveNote(key, input.value);
+                    
+                    // Build the snapshot
+                    const snapshot = {
+                        timestamp: new Date().toISOString(),
+                        dateKey: dateKey,
+                        time: timeStr,
+                        hourPlanet: hourData.hourPlanet,
+                        tropical: `${SIGN_NAMES[tropicalData.signIndex]} ${Math.round(tropicalData.degInSign)}°`,
+                        vedic: SIGN_NAMES[vedicData.signIndex],
+                        nakshatra: NAKSHATRAS[vedicData.nakIndex],
+                        mansion: LUNAR_MANSIONS[vedicData.mansionIndex],
+                        sefirah: PLANET_TO_SEFIRAH[hourData.hourPlanet],
+                        transitPeaks: peakTransits.map(t => `${t.transiting} ${ASPECTS[t.aspect].symbol} ${t.natal}`)
+                    };
+
+                    saveFeedback(key, null, input.value, snapshot);
+                    
                     this.innerText = 'Saved ✓';
                     this.classList.add('bg-emerald-900', 'border-emerald-700', 'text-emerald-300');
-                    setTimeout(() => { this.innerText = 'Save'; this.classList.remove('bg-emerald-900', 'border-emerald-700', 'text-emerald-300'); }, 2000);
+                    setTimeout(() => { this.innerText = 'Update Note'; this.classList.remove('bg-emerald-900', 'border-emerald-700', 'text-emerald-300'); }, 2000);
+                    
+                    // Add visual snapshot badge to UI
+                    if (!document.querySelector('.snapshot-badge-placeholder')) {
+                         const badgeDiv = document.createElement('div');
+                         badgeDiv.className = 'snapshot-badge-placeholder bg-amber-900/20 text-amber-500 text-[9px] px-2 py-1 rounded border border-amber-800/30 mb-2 flex justify-between';
+                         badgeDiv.innerHTML = `<span>📸 Snapshot archived</span><span>Just now</span>`;
+                         const peakContainer = detailCard.querySelector('.flex.justify-between.items-center.mb-2.border-b');
+                         peakContainer.after(badgeDiv);
+                    }
                 }); 
             });
         }
 
-        function recordFeedback(timeKey, rating) {
-            const store = getFeedbackStore(); const existing = store[timeKey] || { rating: 0, note: '' }; const newRating = existing.rating === rating ? 0 : rating;
-            saveFeedback(timeKey, newRating, existing.note);
+        function recordFeedback(timeKey, rating, hourData, tropicalData, vedicData, peakTransits) {
+            const store = getFeedbackStore(); 
+            const existing = store[timeKey] || { rating: 0, note: '', snapshot: null }; 
+            const newRating = existing.rating === rating ? 0 : rating;
+            
+            // If rating is updated without a snapshot, create one now
+            let newSnapshot = existing.snapshot;
+            if (!newSnapshot) {
+                newSnapshot = {
+                    timestamp: new Date().toISOString(),
+                    dateKey: window.currentDateKey,
+                    time: hourData.displayHour.toString().padStart(2, '0') + ':00',
+                    hourPlanet: hourData.hourPlanet,
+                    tropical: `${SIGN_NAMES[tropicalData.signIndex]} ${Math.round(tropicalData.degInSign)}°`,
+                    vedic: SIGN_NAMES[vedicData.signIndex],
+                    nakshatra: NAKSHATRAS[vedicData.nakIndex],
+                    mansion: LUNAR_MANSIONS[vedicData.mansionIndex],
+                    sefirah: PLANET_TO_SEFIRAH[hourData.hourPlanet],
+                    transitPeaks: peakTransits.map(t => `${t.transiting} ${ASPECTS[t.aspect].symbol} ${t.natal}`)
+                };
+            }
+
+            saveFeedback(timeKey, newRating, existing.note, newSnapshot);
             
             const detailCard = document.getElementById('hour-detail-card');
             detailCard.querySelectorAll(`button[data-key="${timeKey}"][data-val]`).forEach(btn => { 
@@ -529,12 +586,6 @@
                 btn.className = `btn-feedback w-8 h-8 flex items-center justify-center rounded border bg-slate-900 border-slate-700 text-slate-400`; 
                 if (val === newRating) btn.className += val === 1 ? ' active-up' : ' active-down'; 
             });
-        }
-        
-        function saveNote(timeKey, value) { 
-            const store = getFeedbackStore(); 
-            const existing = store[timeKey] || { rating: 0, note: '' }; 
-            saveFeedback(timeKey, existing.rating, value); 
         }
         
         function closeDrawer() { document.getElementById('drawer').classList.add('translate-y-full'); }
