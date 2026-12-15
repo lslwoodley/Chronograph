@@ -46,10 +46,16 @@
       color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.is-active {
+      display: block;
     }
     .tab-btn {
-      min-height: 48px;
+      min-height: 50px;
     }
     .tap-target {
       min-height: 44px;
@@ -60,7 +66,7 @@
       transition: opacity 140ms ease, filter 140ms ease;
     }
     .wheel-slice:hover, .wheel-slice:focus-visible {
-      opacity: 0.95;
+      opacity: 0.96;
       filter: brightness(1.2);
       outline: none;
     }
@@ -86,7 +92,7 @@
 <body class="min-h-screen antialiased selection:bg-amber-400/30 selection:text-amber-200">
 
   <!-- Top App Bar -->
-  <header class="sticky top-0 z-30 bg-void/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+  <header class="sticky top-0 z-30 bg-void/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-base">☉</span>
@@ -106,15 +112,18 @@
     <div id="engine-status" role="status" aria-live="polite" class="hidden max-w-lg mx-auto mt-2 px-3 py-2 rounded-lg text-xs border"></div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="max-w-lg mx-auto px-3.5 pt-4 space-y-5">
+  <!-- Main Tabbed Workspace -->
+  <main class="max-w-lg mx-auto px-3.5 pt-4">
 
-    <!-- ==================== TAB 1: NOW ==================== -->
-    <section id="view-now" class="space-y-4" aria-label="Now Horizon Wheel">
-      <!-- Sun & Observer Bar -->
+    <!-- ==================== TAB 1: NOW (Horizon Wheel First) ==================== -->
+    <section id="view-now" class="tab-panel is-active space-y-4" aria-label="Now Horizon Wheel">
+      <!-- Inline 24-Hour Horizon Wheel Mount -->
+      <div id="now-wheel-root" class="space-y-4"></div>
+
+      <!-- Sunrise / Solar Noon / Sunset Strip -->
       <div class="bg-panel border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between text-xs">
         <div>
-          <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Sunrise</span>
+          <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Sunrise (9h)</span>
           <span id="now-sunrise" class="font-semibold text-amber-300 text-sm">--:--</span>
         </div>
         <div class="text-center">
@@ -122,15 +131,12 @@
           <span id="now-solarnoon" class="font-medium text-slate-200 text-sm">--:--</span>
         </div>
         <div class="text-right">
-          <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Sunset</span>
+          <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Sunset (3h)</span>
           <span id="now-sunset" class="font-semibold text-indigo-300 text-sm">--:--</span>
         </div>
       </div>
 
-      <!-- Inline 24-Hour Horizon Wheel Mount -->
-      <div id="now-wheel-root" class="space-y-4"></div>
-
-      <!-- Daily Lunar & Tri-System Lenses (intentional quick-scan below wheel) -->
+      <!-- Daily Lunar & Tri-System Lenses -->
       <div id="now-lunar-lenses" class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today’s Lunar &amp; Tri-System Field</h2>
@@ -140,22 +146,25 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: FORECAST ==================== -->
-    <section id="view-forecast" class="hidden space-y-4" aria-label="30-Day Forecast">
-      <!-- 30-Day Calendar Grid (Landing View) -->
+    <!-- ==================== TAB 2: FORECAST (Calendar Landing View) ==================== -->
+    <section id="view-forecast" class="tab-panel space-y-4" aria-label="30-Day Forecast Calendar">
+      <!-- Calendar Landing View -->
       <div class="bg-panel border border-slate-800 rounded-2xl p-3.5 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-100">30-Day Transit &amp; Lunar Calendar</h2>
+            <h2 id="calendar-heading" class="text-sm font-semibold text-slate-100">Forecast Calendar</h2>
             <p class="text-[11px] text-slate-400">Tap any day to inspect its 24-hour Horizon Wheel</p>
           </div>
-          <div class="flex items-center gap-2 text-[10px]">
+          <div class="flex items-center gap-2 text-[10px] shrink-0">
             <span class="inline-flex items-center gap-1 text-emerald-400"><i class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></i>Flow</span>
             <span class="inline-flex items-center gap-1 text-rose-400"><i class="w-2 h-2 rounded-full bg-rose-400 inline-block"></i>Friction</span>
             <span class="inline-flex items-center gap-1 text-violet-400"><i class="w-2 h-2 rounded-full bg-violet-400 inline-block"></i>Shift</span>
           </div>
         </div>
-        <div id="calendar-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-2" role="grid" aria-label="30-day astrological forecast calendar"></div>
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500 pt-1">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5" role="grid" aria-label="Monthly astrological forecast calendar"></div>
       </div>
 
       <!-- Collapsed Scored Window Forecaster -->
@@ -184,7 +193,7 @@
     </section>
 
     <!-- ==================== TAB 3: JOURNAL ==================== -->
-    <section id="view-journal" class="hidden space-y-4" aria-label="Event Journal">
+    <section id="view-journal" class="tab-panel space-y-4" aria-label="Event Journal">
       <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -198,7 +207,7 @@
     </section>
 
     <!-- ==================== TAB 4: CHART ==================== -->
-    <section id="view-chart" class="hidden space-y-4" aria-label="Natal Chart Foundation">
+    <section id="view-chart" class="tab-panel space-y-4" aria-label="Natal Chart Foundation">
       <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-4">
         <div>
           <h2 class="text-sm font-semibold text-slate-100">Natal Chart Foundation</h2>
@@ -228,11 +237,11 @@
               <option value="-7">UTC-7 (MST)</option>
               <option value="-6">UTC-6 (CST)</option>
               <option value="-5">UTC-5 (EST)</option>
-              <option value="-4">UTC-4 (AST)</option>
+              <option value="-4" selected>UTC-4 (AST)</option>
               <option value="-3">UTC-3 (BRT)</option>
               <option value="-2">UTC-2</option>
               <option value="-1">UTC-1</option>
-              <option value="0" selected>UTC+0 (GMT/UTC)</option>
+              <option value="0">UTC+0 (GMT/UTC)</option>
               <option value="1">UTC+1 (CET)</option>
               <option value="2">UTC+2 (EET)</option>
               <option value="3">UTC+3 (MSK)</option>
@@ -253,9 +262,9 @@
             <div class="flex items-center justify-between">
               <span class="text-xs text-slate-300">Birth Coordinates (Tap Map or Enter)</span>
               <div class="flex gap-1">
+                <button type="button" data-city="10.1667,-61.4667,-4" class="quick-city px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Penal</button>
                 <button type="button" data-city="40.7128,-74.0060,-5" class="quick-city px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">NYC</button>
                 <button type="button" data-city="51.5074,-0.1278,0" class="quick-city px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">London</button>
-                <button type="button" data-city="28.6139,77.2090,5" class="quick-city px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Delhi</button>
                 <button type="button" data-city="35.6762,139.6503,9" class="quick-city px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Tokyo</button>
               </div>
             </div>
@@ -263,11 +272,11 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label for="input-birth-lat" class="block text-[11px] text-slate-400 mb-1">Birth Latitude</label>
-                <input id="input-birth-lat" type="number" step="0.0001" min="-89.9" max="89.9" required placeholder="41.6000" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100" />
+                <input id="input-birth-lat" type="number" step="0.0001" min="-89.9" max="89.9" required placeholder="10.1667" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100" />
               </div>
               <div>
                 <label for="input-birth-lon" class="block text-[11px] text-slate-400 mb-1">Birth Longitude</label>
-                <input id="input-birth-lon" type="number" step="0.0001" min="-180" max="180" required placeholder="-73.9000" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100" />
+                <input id="input-birth-lon" type="number" step="0.0001" min="-180" max="180" required placeholder="-61.4667" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100" />
               </div>
             </div>
           </div>
@@ -323,19 +332,19 @@
   <!-- Bottom Tab Navigation -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-void/95 backdrop-blur-md border-t border-slate-800" aria-label="Primary Navigation">
     <div class="max-w-lg mx-auto grid grid-cols-4">
-      <button type="button" data-tab="now" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-amber-300" aria-current="page">
+      <button type="button" data-tab="now" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-amber-300 bg-amber-400/5 border-t-2 border-amber-400" aria-current="page">
         <span class="text-base">🌙</span>
         <span>Now</span>
       </button>
-      <button type="button" data-tab="forecast" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-slate-400 hover:text-slate-200">
+      <button type="button" data-tab="forecast" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-slate-400 hover:text-slate-200 border-t-2 border-transparent">
         <span class="text-base">⚡</span>
         <span>Forecast</span>
       </button>
-      <button type="button" data-tab="journal" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-slate-400 hover:text-slate-200">
+      <button type="button" data-tab="journal" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-slate-400 hover:text-slate-200 border-t-2 border-transparent">
         <span class="text-base">📓</span>
         <span>Journal</span>
       </button>
-      <button type="button" data-tab="chart" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-slate-400 hover:text-slate-200">
+      <button type="button" data-tab="chart" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-slate-400 hover:text-slate-200 border-t-2 border-transparent">
         <span class="text-base">📐</span>
         <span>Chart</span>
       </button>
@@ -347,13 +356,17 @@
       'use strict';
 
       /* =====================================================================
-       * GLOBAL ERROR & DIAGNOSTIC REPORTING (Permanent, non-monkey-patched)
+       * GLOBAL ERROR & DIAGNOSTIC REPORTING
        * ===================================================================== */
       function showEngineStatus(message, type = 'error') {
         const el = document.getElementById('engine-status');
         if (!el) return;
         el.textContent = message;
-        el.classList.remove('hidden', 'bg-rose-950/90', 'border-rose-500/50', 'text-rose-200', 'bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-200');
+        el.classList.remove(
+          'hidden',
+          'bg-rose-950/90', 'border-rose-500/50', 'text-rose-200',
+          'bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-200'
+        );
         if (type === 'error') {
           el.classList.add('bg-rose-950/90', 'border-rose-500/50', 'text-rose-200');
         } else {
@@ -383,7 +396,7 @@
         toJSDate(val) {
           if (!val) return null;
           if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
-          if (val.date instanceof Date) return Number.isNaN(val.date.getTime()) ? null : val.date;
+          if (val.date instanceof Date) return Number.isNaN(val.date.getTime()) ? null : val;
           if (typeof val.ut === 'number') {
             const ms = Date.UTC(2000, 0, 1, 12, 0, 0) + val.ut * 86400000;
             const d = new Date(ms);
@@ -747,7 +760,6 @@
           };
         },
 
-        /* Dynamic Sun Rise, Solar Noon & Sunset with AstroTime -> Date conversion */
         getDynamicSunData(localDayDate, lat, lon) {
           const dayStart = DateUtil.startOfLocalDay(localDayDate);
           const observer = new Astronomy.Observer(Number(lat), Number(lon), 0);
@@ -868,7 +880,6 @@
           general:  { 1: 0.6, 5: 0.5, 9: 0.6, 10: 0.6, 11: 0.5, 12: -0.3 }
         },
 
-        /* Critical Math #6: Hierarchical Shrinkage Bias */
         computePersonalBias(events, domain, hourPlanet, natalHouse) {
           const tiers = [
             {
@@ -912,7 +923,6 @@
           return { bias: 0, tier: 'none', n: 0, sum: 0 };
         },
 
-        /* Critical Math #7 & #8: Hourly Score with Contiguous Sub-Window Transits */
         scoreHour(hourObj, dayData, natalChart, events, domain = 'work') {
           let score = 5.0;
           const reasons = [];
@@ -1100,7 +1110,7 @@
         map: null,
         marker: null,
 
-        init(initialLat = 41.6, initialLon = -73.9) {
+        init(initialLat = 10.1667, initialLon = -61.4667) {
           const el = document.getElementById('birth-map');
           if (!el || typeof L === 'undefined') return;
           if (this.map) {
@@ -1144,6 +1154,7 @@
        * SHARED APPLICATION STATE
        * ===================================================================== */
       const AppState = {
+        activeTab: 'now',
         natalChart: null,
         birthDateUTC: null,
         forecast: null,
@@ -1166,40 +1177,50 @@
       };
 
       /* =====================================================================
-       * MODULE 6: ChronographUI (DOM rendering, Horizon Wheel SVG, events)
+       * MODULE 6: ChronographUI (Strict Tabbed Views + Horizon Wheel + Calendar)
        * ===================================================================== */
       const ChronographUI = {
         switchTab(tabName) {
           const tabs = ['now', 'forecast', 'journal', 'chart'];
           const target = tabs.includes(tabName) ? tabName : 'now';
+          AppState.activeTab = target;
           StorageModule.saveActiveTab(target);
 
           for (const t of tabs) {
             const view = document.getElementById(`view-${t}`);
             const btn = document.querySelector(`.tab-btn[data-tab="${t}"]`);
-            if (view) view.classList.toggle('hidden', t !== target);
+            if (view) {
+              view.classList.toggle('is-active', t === target);
+            }
             if (btn) {
               if (t === target) {
-                btn.classList.remove('text-slate-400');
-                btn.classList.add('text-amber-300');
+                btn.classList.remove('text-slate-400', 'border-transparent');
+                btn.classList.add('text-amber-300', 'bg-amber-400/5', 'border-amber-400');
                 btn.setAttribute('aria-current', 'page');
               } else {
-                btn.classList.add('text-slate-400');
-                btn.classList.remove('text-amber-300');
+                btn.classList.add('text-slate-400', 'border-transparent');
+                btn.classList.remove('text-amber-300', 'bg-amber-400/5', 'border-amber-400');
                 btn.removeAttribute('aria-current');
               }
             }
           }
 
-          if (target === 'chart') {
-            MapController.init(
-              AppState.birthObserver?.lat ?? 41.6,
-              AppState.birthObserver?.lon ?? -73.9
-            );
-          } else if (target === 'now' && AppState.forecast && AppState.drawer.mode === 'inline') {
-            this.mountTodayInlineWheel();
+          if (target === 'now') {
+            if (AppState.forecast && AppState.drawer.mode === 'inline') {
+              this.mountTodayInlineWheel();
+            }
+          } else if (target === 'forecast') {
+            if (AppState.forecast) {
+              this.renderCalendar();
+              this.renderForecaster();
+            }
           } else if (target === 'journal') {
             this.renderJournal();
+          } else if (target === 'chart') {
+            MapController.init(
+              AppState.birthObserver?.lat ?? 10.1667,
+              AppState.birthObserver?.lon ?? -61.4667
+            );
           }
         },
 
@@ -1305,7 +1326,9 @@
 
           AppState.drawer.mode = 'inline';
           AppState.drawer.userSelectedManual = false;
-          this.mountTodayInlineWheel();
+          if (AppState.activeTab === 'now') {
+            this.mountTodayInlineWheel();
+          }
 
           if (AppState.lastTriggerEl && typeof AppState.lastTriggerEl.focus === 'function') {
             AppState.lastTriggerEl.focus();
@@ -1594,13 +1617,30 @@
 
         renderCalendar() {
           const grid = document.getElementById('calendar-grid');
-          if (!grid || !AppState.forecast) return;
+          const heading = document.getElementById('calendar-heading');
+          if (!grid || !AppState.forecast || !AppState.forecast.days.length) return;
+
+          const firstDay = AppState.forecast.days[0].dateObj;
+          const lastDay = AppState.forecast.days[AppState.forecast.days.length - 1].dateObj;
+          const startLabel = firstDay.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+          const endLabel = lastDay.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+          if (heading) {
+            heading.textContent = startLabel === endLabel
+              ? `${startLabel} Forecast Calendar`
+              : `${startLabel} – ${endLabel} Forecast`;
+          }
 
           const todayKey = DateUtil.toLocalDateKey(new Date());
-          grid.innerHTML = AppState.forecast.days.map((d) => {
+          const leadingBlanks = firstDay.getDay();
+
+          let cellsHTML = '';
+          for (let i = 0; i < leadingBlanks; i++) {
+            cellsHTML += `<div class="rounded-xl bg-slate-950/30 border border-slate-900/60 min-h-[58px]" aria-hidden="true"></div>`;
+          }
+
+          cellsHTML += AppState.forecast.days.map((d) => {
             const isToday = d.dateKey === todayKey;
-            const dayNum = d.dateKey.slice(8, 10);
-            const monthShort = d.dateObj.toLocaleString('en-US', { month: 'short' });
+            const dayNum = Number(d.dateKey.slice(8, 10));
 
             const regimeStyle = d.regime === 'flow'
               ? 'border-emerald-500/40 bg-emerald-950/25'
@@ -1615,14 +1655,18 @@
                 : 'bg-violet-400';
 
             return `
-              <button type="button" data-date-key="${d.dateKey}" class="cal-day-btn tap-target rounded-xl border ${regimeStyle} ${isToday ? 'ring-2 ring-amber-400' : ''} p-2 flex flex-col items-center justify-between text-center hover:brightness-110 transition" aria-label="${d.dateKey}, ${d.moon.phaseName}, ${d.moon.vedicSign} Moon, ${d.regime}">
-                <span class="text-[10px] text-slate-400">${monthShort} ${dayNum}</span>
-                <span class="text-base my-0.5">${d.moon.phaseSymbol}</span>
-                <span class="text-[10px] font-medium text-slate-200 truncate w-full">${d.moon.vedicSign.slice(0, 3)}</span>
-                <span class="mt-1 w-2 h-2 rounded-full ${dotColor}"></span>
+              <button type="button" data-date-key="${d.dateKey}" class="cal-day-btn tap-target min-h-[58px] rounded-xl border ${regimeStyle} ${isToday ? 'ring-2 ring-amber-400' : ''} p-1.5 flex flex-col items-center justify-between text-center hover:brightness-110 transition" aria-label="${d.dateKey}, ${d.moon.phaseName}, ${d.moon.vedicSign} Moon, ${d.regime}">
+                <span class="text-[11px] font-semibold text-slate-200 leading-none">${dayNum}</span>
+                <span class="text-sm leading-none my-0.5">${d.moon.phaseSymbol}</span>
+                <div class="flex items-center gap-1 leading-none">
+                  <span class="text-[9px] text-slate-400">${d.moon.vedicSign.slice(0, 3)}</span>
+                  <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                </div>
               </button>
             `;
           }).join('');
+
+          grid.innerHTML = cellsHTML;
 
           grid.querySelectorAll('.cal-day-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -1739,7 +1783,7 @@
                 StorageModule.deleteEvent(id);
                 this.renderJournal();
                 this.renderForecaster();
-                if (AppState.forecast && AppState.drawer.mode === 'inline') {
+                if (AppState.forecast && AppState.drawer.mode === 'inline' && AppState.activeTab === 'now') {
                   this.mountTodayInlineWheel();
                 }
               }
@@ -1930,8 +1974,8 @@
         });
 
         document.getElementById('btn-detect-loc').addEventListener('click', async () => {
-          const fallbackLat = AppState.birthObserver?.lat ?? 41.6;
-          const fallbackLon = AppState.birthObserver?.lon ?? -73.9;
+          const fallbackLat = AppState.birthObserver?.lat ?? 10.1667;
+          const fallbackLon = AppState.birthObserver?.lon ?? -61.4667;
           await detectCurrentObserver(fallbackLat, fallbackLon);
           const savedNatal = StorageModule.loadNatal();
           if (savedNatal) {
@@ -2000,7 +2044,7 @@
       function populateNatalForm(n) {
         document.getElementById('input-dob').value = n.dob || '';
         document.getElementById('input-tob').value = n.tob || '';
-        document.getElementById('input-tz').value = String(n.tzOffsetHours ?? 0);
+        document.getElementById('input-tz').value = String(n.tzOffsetHours ?? -4);
         document.getElementById('input-birth-lat').value = n.birthLat ?? '';
         document.getElementById('input-birth-lon').value = n.birthLon ?? '';
       }
@@ -2014,4 +2058,3 @@
   </script>
 </body>
 </html>
-
