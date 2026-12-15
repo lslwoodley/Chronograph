@@ -121,9 +121,15 @@
         </div>
         <div id="monthly-arc-body" class="space-y-2 text-xs text-slate-200"></div>
       </div>
-      <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Week-in-Review</h3>
-        <div id="week-review-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Weekly Operational Workbook</h3>
+            <p class="text-[11px] text-slate-400">Structured rulebooks &amp; event-logging checklists per week</p>
+          </div>
+          <button id="btn-copy-all-workbooks" type="button" class="tap-target px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-amber-300 shrink-0">📋 Copy 4-Week</button>
+        </div>
+        <div id="week-review-grid" class="space-y-3 text-xs"></div>
       </div>
       <details id="forecaster-details" class="bg-panel border border-slate-800 rounded-2xl overflow-hidden">
         <summary class="tap-target px-4 py-3.5 cursor-pointer flex items-center justify-between text-sm font-semibold text-slate-100 select-none hover:bg-slate-800/50">
@@ -283,18 +289,28 @@
       };
 
       const HOUSE_TOPICS = {
-        1:  { name: 'Self & Vitality',          karmic: 'how you show up, your body, your first impulse' },
-        2:  { name: 'Money & Values',           karmic: 'income, possessions, self-worth, what you call yours' },
-        3:  { name: 'Communication & Movement', karmic: 'writing, siblings, short trips, learning, your hands' },
-        4:  { name: 'Home & Roots',             karmic: 'family, the base you return to, emotional memory' },
-        5:  { name: 'Creativity & Joy',         karmic: 'children, romance, self-expression through creation' },
-        6:  { name: 'Health & Service',         karmic: 'daily work, body maintenance, routine, discipline' },
-        7:  { name: 'Partnership',              karmic: 'marriage, contracts, one-on-one, projection' },
-        8:  { name: 'Shared & Transformation',  karmic: "other people's resources, intimacy, death and rebirth" },
-        9:  { name: 'Higher Learning & Travel', karmic: 'philosophy, long journeys, teachers, belief' },
-        10: { name: 'Career & Standing',        karmic: 'public role, reputation, what you build' },
-        11: { name: 'Community & Goals',        karmic: 'friends, networks, future vision, allies' },
-        12: { name: 'Release & Rest',           karmic: 'solitude, hidden matters, endings, release' }
+        1:  { name: 'Self & Vitality',          karmic: 'how you show up, your body, your first impulse',             deliverable: 'a clear personal decision, posture reset, or solo sprint' },
+        2:  { name: 'Money & Values',           karmic: 'income, possessions, self-worth, what you call yours',       deliverable: 'a verified ledger update, pricing check, or resource allocation' },
+        3:  { name: 'Communication & Movement', karmic: 'writing, siblings, short trips, learning, your hands',       deliverable: 'a finished draft, verified study note, tested build step, or completed errand' },
+        4:  { name: 'Home & Roots',             karmic: 'family, the base you return to, emotional memory',           deliverable: 'an organized workspace, domestic fix, or grounded family check-in' },
+        5:  { name: 'Creativity & Joy',         karmic: 'children, romance, self-expression through creation',        deliverable: 'a completed creative artifact, prototype, or deliberate play block' },
+        6:  { name: 'Health & Service',         karmic: 'daily work, body maintenance, routine, discipline',          deliverable: 'a completed maintenance checklist, workout, or clean workflow handoff' },
+        7:  { name: 'Partnership',              karmic: 'marriage, contracts, one-on-one, projection',                deliverable: 'a clear written agreement, aligned sync, or balanced negotiation step' },
+        8:  { name: 'Shared & Transformation',  karmic: "other people's resources, intimacy, death and rebirth",    deliverable: 'a closed liability, deep audit, or clean structural cut' },
+        9:  { name: 'Higher Learning & Travel', karmic: 'philosophy, long journeys, teachers, belief',                deliverable: 'a synthesized doctrine note, curriculum milestone, or route plan' },
+        10: { name: 'Career & Standing',        karmic: 'public role, reputation, what you build',                    deliverable: 'a published milestone, executive deliverable, or documented accountability check' },
+        11: { name: 'Community & Goals',        karmic: 'friends, networks, future vision, allies',                   deliverable: 'a crisp network update, shared spec, or long-horizon milestone check' },
+        12: { name: 'Release & Rest',           karmic: 'solitude, hidden matters, endings, release',                 deliverable: 'an archived loose end, quiet review, or deliberate recovery block' }
+      };
+
+      const PLANET_PACING = {
+        sun:     { mode: 'Solar Clarity',      rule: 'Lead with one visible priority; keep intent unmistakable and avoid scattered delegation.' },
+        moon:    { mode: 'Lunar Cadence',      rule: 'Work in steady, responsive rhythms; protect focus from emotional reactivity and abrupt pivots.' },
+        mars:    { mode: 'Martian Precision',  rule: 'Execute one decisive cut or build step at a time; channel heat into clean completion, not debate.' },
+        mercury: { mode: 'Mercurial Structure',rule: 'Verify facts, names, and numbers before sending; keep notes concise and test every logic step.' },
+        jupiter: { mode: 'Jovian Synthesis',   rule: 'Anchor expansion in concrete proof; state principles clearly without overpromising scope.' },
+        venus:   { mode: 'Venusian Cohesion',  rule: 'Refine alignment, presentation, and mutual value; resolve rough edges cleanly before sign-off.' },
+        saturn:  { mode: 'Saturn Pacing',      rule: 'Set one concrete deliverable or checkpoint before starting. Prioritize accuracy, clean structure, and reputation-safe execution over speed.' }
       };
 
       const HOUSE_RULER_WEIGHTS = {
@@ -415,6 +431,22 @@
         return `${num}th`;
       };
 
+      const getHouseInfo = (h) => {
+        const raw = Number(h);
+        const num = Number.isInteger(raw) && raw >= 1 && raw <= 12 ? raw : 1;
+        const topic = HOUSE_TOPICS[num] || HOUSE_TOPICS[1];
+        return { num, ord: ordinalHouse(num), ...topic };
+      };
+
+      const readJSON = (key, fallback) => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      };
+
       const renderOptions = (items, selectedVal) => items.map(({ value, label }) => (
         `<option value="${esc(value)}"${String(value) === String(selectedVal) ? ' selected' : ''}>${esc(label)}</option>`
       )).join('');
@@ -425,6 +457,13 @@
           `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5"><span class="text-slate-400 block">${esc(label)}</span><span class="text-slate-100 font-medium">${esc(value)}</span></div>`
         ).join('')}</div>`;
       };
+
+      const formatLunarHouseGrid = (moon) => renderKVGrid([
+        { label: 'Vedic Sidereal Moon', value: `${moon.vedicSymbol || '☽'} ${moon.vedicSign || '—'}` },
+        { label: 'Moon Natal House', value: `${getHouseInfo(moon.natalHouse).ord} House • ${getHouseInfo(moon.natalHouse).name}` },
+        { label: 'Nakshatra & Pada', value: `${moon.nakshatra || '—'} • Pada ${moon.pada || 1}` },
+        { label: 'Arabic Mansion', value: `#${moon.mansionNumber || 1} ${moon.mansionName || '—'}` }
+      ]);
 
       const copyText = async (text) => {
         if (navigator.clipboard?.writeText) {
@@ -448,6 +487,7 @@
         birthDateUTC: null,
         forecast: null,
         scopeHouseOverride: 'auto',
+        workbookChecks: {},
         lastTriggerEl: null,
         statusTimer: null,
         drawer: {
@@ -480,9 +520,8 @@
       window.addEventListener('error', (e) => showEngineStatus(`Engine Error: ${e?.error?.message || e?.message || 'Unknown'}`, 'error', 0));
       window.addEventListener('unhandledrejection', (e) => showEngineStatus(`Async Error: ${e?.reason?.message || String(e?.reason)}`, 'error', 0));
 
-      /* ==================== DATE UTIL (FIXED) ==================== */
+      /* ==================== DATE UTIL ==================== */
       const DateUtil = {
-        // FIXED: val.date branch returns val.date (the wrapped Date), not AstroTime wrapper.
         toJSDate(val) {
           if (!val) return null;
           if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
@@ -498,6 +537,11 @@
           const d = this.toJSDate(dateInput);
           if (!d) return '';
           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        },
+        fmtLongDate(dateInput) {
+          const d = this.toJSDate(dateInput);
+          if (!d) return '';
+          return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         },
         fmtHHMM(dateInput) {
           const d = this.toJSDate(dateInput);
@@ -532,6 +576,7 @@
           NATAL: 'chronograph_natal_v1',
           EVENTS: 'chronograph_events_v2',
           TAB: 'chronograph_active_tab',
+          WORKBOOK: 'chronograph_workbook_checks_v1',
           LEGACY_NATAL: 'chronograph_natal',
           LEGACY_FB_V0: 'chronograph_feedback',
           LEGACY_FB_V1: 'chronograph_feedback_v1'
@@ -601,16 +646,12 @@
           };
         },
         loadNatal() {
-          try {
-            let raw = localStorage.getItem(this.KEYS.NATAL);
-            if (!raw) {
-              raw = localStorage.getItem(this.KEYS.LEGACY_NATAL);
-              if (raw) localStorage.setItem(this.KEYS.NATAL, raw);
-            }
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            return this.validateNatalShape(parsed) ? parsed : null;
-          } catch (_) { return null; }
+          let parsed = readJSON(this.KEYS.NATAL, null);
+          if (!parsed) {
+            parsed = readJSON(this.KEYS.LEGACY_NATAL, null);
+            if (parsed) this.saveNatal(parsed);
+          }
+          return this.validateNatalShape(parsed) ? parsed : null;
         },
         validateNatalShape(obj) {
           if (!obj || typeof obj !== 'object') return false;
@@ -622,23 +663,17 @@
         },
         saveNatal(natalObj) { localStorage.setItem(this.KEYS.NATAL, JSON.stringify(natalObj)); },
         loadEvents() {
-          try {
-            const rawV2 = localStorage.getItem(this.KEYS.EVENTS);
-            if (rawV2) {
-              const parsed = JSON.parse(rawV2);
-              if (parsed && Array.isArray(parsed.events)) {
-                return parsed.events.map((ev, i) => this.normalizeEvent(ev, i));
-              }
-            }
-            const legacyRaw = localStorage.getItem(this.KEYS.LEGACY_FB_V1) || localStorage.getItem(this.KEYS.LEGACY_FB_V0);
-            if (legacyRaw) {
-              const legacy = JSON.parse(legacyRaw);
-              const list = Array.isArray(legacy) ? legacy : Array.isArray(legacy?.events) ? legacy.events : [];
-              const migrated = list.map((it, i) => this.normalizeEvent(it, i));
-              this.saveEvents(migrated);
-              return migrated;
-            }
-          } catch (_) {}
+          const parsedV2 = readJSON(this.KEYS.EVENTS, null);
+          if (parsedV2 && Array.isArray(parsedV2.events)) {
+            return parsedV2.events.map((ev, i) => this.normalizeEvent(ev, i));
+          }
+          const legacy = readJSON(this.KEYS.LEGACY_FB_V1, null) ?? readJSON(this.KEYS.LEGACY_FB_V0, null);
+          if (legacy) {
+            const list = Array.isArray(legacy) ? legacy : Array.isArray(legacy?.events) ? legacy.events : [];
+            const migrated = list.map((it, i) => this.normalizeEvent(it, i));
+            this.saveEvents(migrated);
+            return migrated;
+          }
           return [];
         },
         saveEvents(events) {
@@ -658,6 +693,8 @@
           this.saveEvents(events);
           return events;
         },
+        loadWorkbookChecks() { return readJSON(this.KEYS.WORKBOOK, {}) || {}; },
+        saveWorkbookChecks(map) { localStorage.setItem(this.KEYS.WORKBOOK, JSON.stringify(map || {})); },
         loadActiveTab() { return localStorage.getItem(this.KEYS.TAB) || 'now'; },
         saveActiveTab(tab) { localStorage.setItem(this.KEYS.TAB, tab); }
       };
@@ -1079,7 +1116,7 @@
           return { windows, minOrb };
         },
         computeFiveLenses(hourObj, dayData, natalChart, tMs) {
-          const moonHouse = Number(dayData?.moon?.natalHouse);
+          const moonHouse = getHouseInfo(dayData?.moon?.natalHouse).num;
           const natalPlanet = natalChart?.planets?.[hourObj.rulerLabel];
           const vehicleHouse = Number(natalPlanet?.house);
 
@@ -1087,7 +1124,7 @@
             ? (() => {
                 const w = HOUSE_RULER_WEIGHTS[hourObj.ruler] || {};
                 const val = 5.5 + (w[moonHouse] ?? 0) * 1.8 + (Number.isInteger(vehicleHouse) ? (w[vehicleHouse] ?? 0) * 1.2 : 0) + (hourObj.isDayHour ? 0.3 : -0.2);
-                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Kabbalistic (${hourObj.sefirah}, ${ordinalHouse(moonHouse)} & ${Number.isInteger(vehicleHouse) ? ordinalHouse(vehicleHouse) : 'natal'} house)` };
+                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Kabbalistic (${hourObj.sefirah}, ${getHouseInfo(moonHouse).ord} & ${Number.isInteger(vehicleHouse) ? getHouseInfo(vehicleHouse).ord : 'natal'} house)` };
               })()
             : { score: null, insufficient: true, reason: 'Kabbalistic (insufficient natal data)' };
 
@@ -1105,7 +1142,7 @@
                 const isExalt = EXALTATIONS[hourObj.ruler] === natalPlanet.tropicalSign;
                 const dig = isExalt ? 1.6 : isOwn ? 1.3 : (natalPlanet.tropicalElement === 'fire' || natalPlanet.tropicalElement === 'air' ? 0.35 : 0);
                 const val = 5.2 + dig + (HOUSE_RULER_WEIGHTS[hourObj.ruler]?.[vehicleHouse] ?? 0) * 1.4;
-                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Tropical (${hourObj.rulerLabel} in ${natalPlanet.tropicalSign}, ${ordinalHouse(vehicleHouse)} house)` };
+                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Tropical (${hourObj.rulerLabel} in ${natalPlanet.tropicalSign}, ${getHouseInfo(vehicleHouse).ord} house)` };
               })()
             : { score: null, insufficient: true, reason: 'Tropical (insufficient natal planet data)' };
 
@@ -1113,7 +1150,7 @@
             ? (() => {
                 const mansionMap = { favorable: 7.6, balanced: 5.5, mixed: 5.0, caution: 3.4 };
                 const val = (mansionMap[dayData.moon.mansionNature] ?? 5.5) + (dayData.moon.isWaxing ? 0.7 : -0.4) + ((Number(dayData.moon.illuminationPct) - 50) / 100) * 0.8;
-                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Lunar (${dayData.moon.phaseName}, Mansion #${dayData.moon.mansionNumber} ${dayData.moon.mansionName}, ${ordinalHouse(moonHouse)} house)` };
+                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Lunar (${dayData.moon.phaseName}, Mansion #${dayData.moon.mansionNumber} ${dayData.moon.mansionName}, ${getHouseInfo(moonHouse).ord} house)` };
               })()
             : { score: null, insufficient: true, reason: 'Lunar (insufficient moon data)' };
 
@@ -1143,8 +1180,8 @@
                   score: Math.max(0, Math.min(10, Number((5.5 + sumContrib * 1.6).toFixed(2)))),
                   insufficient: false,
                   reason: activeTransits.length
-                    ? activeTransits.map((a) => `Transits (${a.transiting} ${a.aspectSymbol} Natal ${a.natal} in ${ordinalHouse(a.natalHouse)} house, ${a.orbDeg}° ${a.direction})`).join('; ')
-                    : `Transits (no exact aspect in ${ordinalHouse(moonHouse)} house window)`
+                    ? activeTransits.map((a) => `Transits (${a.transiting} ${a.aspectSymbol} Natal ${a.natal} in ${getHouseInfo(a.natalHouse).ord} house, ${a.orbDeg}° ${a.direction})`).join('; ')
+                    : `Transits (no exact aspect in ${getHouseInfo(moonHouse).ord} house window)`
                 };
               })()
             : { score: null, insufficient: true, reason: 'Transits (insufficient transit data)' };
@@ -1162,11 +1199,11 @@
           return score >= 6.5 ? 'Favorable' : score < 4.5 ? 'Caution' : 'Balanced';
         },
         computePersonalBias(events, hourRuler, moonNatalHouse) {
-          const houseNum = Number(moonNatalHouse);
+          const houseNum = getHouseInfo(moonNatalHouse).num;
           const tiers = [
-            { name: 'exact', N0: 5, minN: 3, matches: events.filter((e) => e.celestialSnapshot?.planetaryHour?.ruler === hourRuler && Number(e.celestialSnapshot?.moon?.natalHouse) === houseNum) },
+            { name: 'exact', N0: 5, minN: 3, matches: events.filter((e) => e.celestialSnapshot?.planetaryHour?.ruler === hourRuler && getHouseInfo(e.celestialSnapshot?.moon?.natalHouse).num === houseNum) },
             { name: 'byRuler', N0: 10, minN: 3, matches: events.filter((e) => e.celestialSnapshot?.planetaryHour?.ruler === hourRuler) },
-            { name: 'byHouse', N0: 20, minN: 5, matches: events.filter((e) => Number(e.celestialSnapshot?.moon?.natalHouse) === houseNum) }
+            { name: 'byHouse', N0: 20, minN: 5, matches: events.filter((e) => getHouseInfo(e.celestialSnapshot?.moon?.natalHouse).num === houseNum) }
           ];
           for (const tier of tiers) {
             const n = tier.matches.length;
@@ -1181,30 +1218,105 @@
           }
           return { bias: 0, tier: 'none', n: 0, sum: 0, favCount: 0, friCount: 0, direction: 'Neutral' };
         },
+        formatRulebookMarkdown(rb) {
+          return [
+            `Rulebook: ${rb.title}`,
+            '',
+            rb.windowSummary,
+            '',
+            `Scope Lock: ${rb.scopeLock}`,
+            '',
+            `${rb.pacingHeading}: ${rb.pacingRule}`,
+            '',
+            `${rb.frictionHeading}: ${rb.frictionText}`,
+            '',
+            `${rb.phaseHeading}: ${rb.phaseText}`,
+            '',
+            'Event-Logging Checklist:',
+            ...rb.checklist.map((item) => `- [ ] ${item}`)
+          ].join('\n');
+        },
+        buildOperationalRulebook({ title, windowSummary, anchorHouse, vehicleHouse, rulerKey, moon, activeTransits, checklistKey }) {
+          const anchorInfo = getHouseInfo(anchorHouse);
+          const vehicleInfo = getHouseInfo(vehicleHouse ?? anchorInfo.num);
+          const meta = PLANET_META[rulerKey] || PLANET_META.saturn;
+          const pacing = PLANET_PACING[rulerKey] || PLANET_PACING.saturn;
+
+          const frictionTransits = (activeTransits || [])
+            .filter((t) => t.nature === 'friction' || t.aspect === 'Square' || t.aspect === 'Opposition')
+            .sort((a, b) => (a.minOrbDeg ?? a.orbDeg ?? 99) - (b.minOrbDeg ?? b.orbDeg ?? 99));
+
+          const frictionText = frictionTransits.length > 0
+            ? `With ${frictionTransits.slice(0, 2).map((t) => `${t.transiting} ${t.aspect.toLowerCase()} natal ${t.natal}`).join(' and ')} active in House ${anchorInfo.num}, pause before sending terse messages, debating minor points, or rushing transitions. State facts cleanly and move on.`
+            : moon.mansionNature === 'caution'
+              ? `With Mansion #${moon.mansionNumber} (${moon.mansionName}) in a caution phase across House ${anchorInfo.num}, double-check assumptions before committing and keep exchanges concise.`
+              : `No acute square or opposition active in House ${anchorInfo.num}; guard against scope drift by keeping communications factual and single-threaded.`;
+
+          const phaseHeading = moon.isWaxing
+            ? `Waxing Build Bias (Mansion #${moon.mansionNumber} / ${moon.illuminationPct}% Moon)`
+            : `Waning Consolidation Bias (Mansion #${moon.mansionNumber} / ${moon.illuminationPct}% Moon)`;
+
+          const phaseText = moon.isWaxing
+            ? `Favor tangible completion—${anchorInfo.deliverable}—that can be logged as a clean state change.`
+            : `Favor pruning, verification, and closure—${anchorInfo.deliverable}—before opening new threads.`;
+
+          const checklist = [
+            `Define one concrete House ${anchorInfo.num} (${anchorInfo.name}) deliverable before starting.`,
+            `Verify facts, dates, and House ${vehicleInfo.num} (${vehicleInfo.name}) accountability criteria before sign-off.`,
+            `Log outcome (👍 / 👎) with a one-line state-change note in the Journal.`
+          ];
+
+          const rb = {
+            checklistKey,
+            title,
+            windowSummary,
+            scopeLock: `Work only on ${anchorInfo.karmic} with a clear purpose. Defer open-ended ideation and unscheduled side-quests.`,
+            pacingHeading: `${pacing.mode} (House ${vehicleInfo.num})`,
+            pacingRule: pacing.rule,
+            frictionHeading: `Friction Filter (House ${anchorInfo.num})`,
+            frictionText,
+            phaseHeading,
+            phaseText,
+            checklist,
+            rulerLabel: meta.label
+          };
+          rb.markdown = this.formatRulebookMarkdown(rb);
+          return rb;
+        },
         buildComputationalAdvice({ hourObj, dayData, activeTransits, biasInfo, scopeHouseOverride }) {
-          const moonHouse = Number(dayData.moon.natalHouse);
-          const vehicleHouse = Number(AppState.natalChart?.planets?.[hourObj.rulerLabel]?.house ?? moonHouse);
-          const activeHouse = scopeHouseOverride === 'auto' ? moonHouse : Number(scopeHouseOverride);
-          const moonTopic = HOUSE_TOPICS[moonHouse] || HOUSE_TOPICS[1];
-          const vehTopic = HOUSE_TOPICS[vehicleHouse] || HOUSE_TOPICS[1];
-          const scopeTopic = HOUSE_TOPICS[activeHouse] || moonTopic;
+          const moonInfo = getHouseInfo(dayData.moon.natalHouse);
+          const vehicleInfo = getHouseInfo(AppState.natalChart?.planets?.[hourObj.rulerLabel]?.house ?? moonInfo.num);
+          const scopeInfo = getHouseInfo(scopeHouseOverride === 'auto' ? moonInfo.num : scopeHouseOverride);
           const dirWord = dayData.moon.isWaxing ? 'Waxing' : 'Waning';
           const mansionHint = MANSION_NATURE_TEXT[dayData.moon.mansionNature] || 'shapes timing';
 
           const clauses = [
-            { factor: 'tropical', text: `Day theme sits in ${ordinalHouse(moonHouse)} house (${moonTopic.name}) while ${hourObj.rulerLabel} vehicle operates from ${ordinalHouse(vehicleHouse)} house (${vehTopic.name}), shaping ${scopeTopic.karmic}.` },
-            { factor: 'vedic', text: `${dayData.moon.nakshatra} Pada ${dayData.moon.pada} in sidereal ${dayData.moon.vedicSign} (${dayData.moon.nakshatraNature} quality) channels ${scopeTopic.name} through ${hourObj.vedicRuler}.` },
-            { factor: 'kabbalistic', text: `${hourObj.sefirah} (${hourObj.rulerLabel}) focuses ${scopeTopic.name} — ${scopeTopic.karmic}.` },
-            { factor: 'lunar', text: `${dirWord} ${dayData.moon.phaseName} at ${dayData.moon.illuminationPct}% illumination in Mansion #${dayData.moon.mansionNumber} (${dayData.moon.mansionName}, which ${mansionHint}) across ${ordinalHouse(moonHouse)} house (${moonTopic.name}).` },
+            { factor: 'tropical', text: `Day theme sits in ${moonInfo.ord} house (${moonInfo.name}) while ${hourObj.rulerLabel} vehicle operates from ${vehicleInfo.ord} house (${vehicleInfo.name}), shaping ${scopeInfo.karmic}.` },
+            { factor: 'vedic', text: `${dayData.moon.nakshatra} Pada ${dayData.moon.pada} in sidereal ${dayData.moon.vedicSign} (${dayData.moon.nakshatraNature} quality) channels ${scopeInfo.name} through ${hourObj.vedicRuler}.` },
+            { factor: 'kabbalistic', text: `${hourObj.sefirah} (${hourObj.rulerLabel}) focuses ${scopeInfo.name} — ${scopeInfo.karmic}.` },
+            { factor: 'lunar', text: `${dirWord} ${dayData.moon.phaseName} at ${dayData.moon.illuminationPct}% illumination in Mansion #${dayData.moon.mansionNumber} (${dayData.moon.mansionName}, which ${mansionHint}) across ${moonInfo.ord} house (${moonInfo.name}).` },
             activeTransits.length > 0
-              ? { factor: 'transits', text: `Transiting ${activeTransits[0].transiting} ${activeTransits[0].aspect} natal ${activeTransits[0].natal} at ${activeTransits[0].orbDeg}° (${activeTransits[0].direction}) activates ${ordinalHouse(activeTransits[0].natalHouse || activeHouse)} house (${(HOUSE_TOPICS[activeTransits[0].natalHouse || activeHouse] || scopeTopic).name}).` }
-              : { factor: 'transits', text: `No exact aspect within orb; work steadily within ${ordinalHouse(activeHouse)} house (${scopeTopic.name}).` }
+              ? { factor: 'transits', text: `Transiting ${activeTransits[0].transiting} ${activeTransits[0].aspect} natal ${activeTransits[0].natal} at ${activeTransits[0].orbDeg}° (${activeTransits[0].direction}) activates ${getHouseInfo(activeTransits[0].natalHouse || scopeInfo.num).ord} house (${getHouseInfo(activeTransits[0].natalHouse || scopeInfo.num).name}).` }
+              : { factor: 'transits', text: `No exact aspect within orb; work steadily within ${scopeInfo.ord} house (${scopeInfo.name}).` }
           ];
 
           if (biasInfo.tier !== 'none') {
-            clauses.push({ factor: 'bias', text: `Recorded history (${biasInfo.tier}, n=${biasInfo.n}) reads ${biasInfo.direction} for ${hourObj.rulerLabel} hours with Moon in ${ordinalHouse(moonHouse)} house.` });
+            clauses.push({ factor: 'bias', text: `Recorded history (${biasInfo.tier}, n=${biasInfo.n}) reads ${biasInfo.direction} for ${hourObj.rulerLabel} hours with Moon in ${moonInfo.ord} house.` });
           }
-          return { clauses };
+
+          const windowSpan = `${DateUtil.fmtHHMM(hourObj.start)}–${DateUtil.fmtHHMM(hourObj.end)} on ${DateUtil.fmtLongDate(dayData.dateObj)}`;
+          const rulebook = this.buildOperationalRulebook({
+            title: `${vehicleInfo.ord}-House ${hourObj.rulerLabel} Hour + ${scopeInfo.ord}-House Moon`,
+            windowSummary: `Use this window (${windowSpan}) for disciplined, structured ${scopeInfo.ord}-house output (${scopeInfo.name}) that supports ${vehicleInfo.ord}-house standing (${vehicleInfo.name}) and long-term accountability.`,
+            anchorHouse: scopeInfo.num,
+            vehicleHouse: vehicleInfo.num,
+            rulerKey: hourObj.ruler,
+            moon: dayData.moon,
+            activeTransits,
+            checklistKey: `hour_${dayData.dateKey}_${hourObj.index}`
+          });
+
+          return { clauses, rulebook };
         },
         scoreHour(hourObj, dayData, natalChart, events, scopeHouseOverride = 'auto') {
           const { lenses, activeTransits } = this.computeFiveLenses(hourObj, dayData, natalChart, hourObj.start.getTime());
@@ -1339,24 +1451,54 @@
           for (let w = 0; w < 4; w++) {
             const slice = days.slice(w * 7, Math.min(days.length, (w + 1) * 7));
             if (!slice.length) continue;
-            const wHouse = {}, wAspect = {};
+            const wHouse = {}, wAspect = {}, wRuler = {};
+            const frictionById = new Map();
             for (const d of slice) {
               wHouse[d.moon.natalHouse] = (wHouse[d.moon.natalHouse] || 0) + 1;
+              wRuler[d.sunData.dayRuler] = (wRuler[d.sunData.dayRuler] || 0) + 1;
               for (const tr of d.transits) {
                 const lbl = `${tr.transiting} ${tr.aspectSymbol} Natal ${tr.natal}`;
                 wAspect[lbl] = (wAspect[lbl] || 0) + 1;
+                if (tr.nature === 'friction') {
+                  const prev = frictionById.get(tr.transitId);
+                  if (!prev || tr.minOrbDeg < prev.minOrbDeg) frictionById.set(tr.transitId, tr);
+                }
               }
             }
-            const domHouse = Number(this.topKey(wHouse) || 1);
-            const topic = HOUSE_TOPICS[domHouse] || HOUSE_TOPICS[1];
+            const domInfo = getHouseInfo(this.topKey(wHouse) || 1);
+            const domRuler = this.topKey(wRuler) || 'saturn';
+            const domRulerMeta = PLANET_META[domRuler] || PLANET_META.saturn;
+            const vehInfo = getHouseInfo(AppState.natalChart?.planets?.[domRulerMeta.label]?.house ?? 10);
+            const midDay = slice[Math.floor(slice.length / 2)] || slice[0];
+            const rangePretty = `${DateUtil.fmtLongDate(slice[0].dateObj)} – ${DateUtil.fmtLongDate(slice[slice.length - 1].dateObj)}`;
+
+            const sortedFrictions = Array.from(frictionById.values()).sort((a, b) => a.minOrbDeg - b.minOrbDeg);
+
+            const rulebook = this.buildOperationalRulebook({
+              title: `${vehInfo.ord}-House ${domRulerMeta.label} Focus + ${domInfo.ord}-House Moon`,
+              windowSummary: `Use Week ${w + 1} (${rangePretty}) for disciplined, structured ${domInfo.ord}-house output (${domInfo.name}) that supports ${vehInfo.ord}-house standing (${vehInfo.name}) and long-term accountability.`,
+              anchorHouse: domInfo.num,
+              vehicleHouse: vehInfo.num,
+              rulerKey: domRuler,
+              moon: midDay.moon,
+              activeTransits: sortedFrictions,
+              checklistKey: `week_${w + 1}_${slice[0].dateKey}`
+            });
+
             weeks.push({
-              weekNumber: w + 1, rangeLabel: `${slice[0].dateKey} → ${slice[slice.length - 1].dateKey}`,
-              house: domHouse, houseOrdinal: ordinalHouse(domHouse), houseName: topic.name,
-              karmicTheme: topic.karmic, dominantAspect: this.topKey(wAspect) || 'Steady lunar transit'
+              weekNumber: w + 1,
+              rangeLabel: `${slice[0].dateKey} → ${slice[slice.length - 1].dateKey}`,
+              rangePretty,
+              house: domInfo.num, houseOrdinal: domInfo.ord, houseName: domInfo.name,
+              vehicleHouse: vehInfo.num, vehicleHouseOrdinal: vehInfo.ord,
+              dominantRuler: domRulerMeta.label,
+              karmicTheme: domInfo.karmic,
+              dominantAspect: this.topKey(wAspect) || 'Steady lunar transit',
+              rulebook
             });
           }
           const summary = topHouses.length
-            ? `Across this 30-day cycle, Moon activity concentrates in ${topHouses.map((h) => `${ordinalHouse(h)} house (${HOUSE_TOPICS[h]?.name || ''})`).join(', ')}, with recurring ${topTransit} aspects shaping momentum.`
+            ? `Across this 30-day cycle, Moon activity concentrates in ${topHouses.map((h) => `${getHouseInfo(h).ord} house (${getHouseInfo(h).name})`).join(', ')}, with recurring ${topTransit} aspects shaping momentum.`
             : `Across this 30-day cycle, lunar houses progress steadily alongside ${topTransit}.`;
           return { summary, dominantTransit: topTransit, weeks };
         },
@@ -1375,37 +1517,33 @@
             const avgScore = blk.reduce((s, x) => s + x.scored.score, 0) / blk.length;
             const hCounts = {};
             for (const x of blk) hCounts[x.day.moon.natalHouse] = (hCounts[x.day.moon.natalHouse] || 0) + 1;
-            const domHouse = Number(this.topKey(hCounts) || first.day.moon.natalHouse);
-            const topic = HOUSE_TOPICS[domHouse] || HOUSE_TOPICS[1];
+            const domInfo = getHouseInfo(this.topKey(hCounts) || first.day.moon.natalHouse);
             const leadTr = blk.find((x) => x.scored.activeTransits.length > 0)?.scored.activeTransits[0];
             const transitContext = leadTr
-              ? `${leadTr.transiting} ${leadTr.aspectSymbol} Natal ${leadTr.natal} in ${ordinalHouse(leadTr.natalHouse || domHouse)} house`
+              ? `${leadTr.transiting} ${leadTr.aspectSymbol} Natal ${leadTr.natal} in ${getHouseInfo(leadTr.natalHouse || domInfo.num).ord} house`
               : `${first.hour.rulerSymbol} ${first.hour.rulerLabel} (${first.hour.sefirah})`;
             const spanDays = Math.max(1, Math.round((last.hour.end.getTime() - first.hour.start.getTime()) / 86400000));
-            const purposeLine = blk.length >= 18 ? `Extended ${spanDays}-day sustained window in ${ordinalHouse(domHouse)} house (${topic.name})`
-              : blk.length >= 3 ? `${blk.length}-hour aligned stretch centered on ${topic.name}`
-              : `Focused single-hour window in ${ordinalHouse(domHouse)} house (${topic.name})`;
+            const purposeLine = blk.length >= 18 ? `Extended ${spanDays}-day sustained window in ${domInfo.ord} house (${domInfo.name})`
+              : blk.length >= 3 ? `${blk.length}-hour aligned stretch centered on ${domInfo.name}`
+              : `Focused single-hour window in ${domInfo.ord} house (${domInfo.name})`;
             return {
               id: `win_${idx}`, score: Number(avgScore.toFixed(2)), tier: this.scoreToCompositeTier(avgScore),
               hourCount: blk.length, dateKey: first.day.dateKey,
               startTime: DateUtil.fmtHHMM(first.hour.start), endTime: DateUtil.fmtHHMM(last.hour.end),
               primaryHourIndex: first.hour.index,
-              houseContext: `${ordinalHouse(domHouse)} house (${topic.name}) • ${transitContext}`,
+              houseContext: `${domInfo.ord} house (${domInfo.name}) • ${transitContext}`,
               purposeLine
             };
           }).sort((a, b) => b.score - a.score).slice(0, 10);
         },
         renderPromptPackage(context, questionText = '') {
           const chart = AppState.natalChart;
-          const moonHouse = Number(context.moon.natalHouse);
-          const vehicleHouse = Number(context.planetaryHour.vehicleHouse || moonHouse);
-          const scopeHouse = AppState.scopeHouseOverride === 'auto' ? moonHouse : Number(AppState.scopeHouseOverride);
-          const moonTopic = HOUSE_TOPICS[moonHouse] || HOUSE_TOPICS[1];
-          const vehTopic = HOUSE_TOPICS[vehicleHouse] || HOUSE_TOPICS[1];
-          const scopeTopic = HOUSE_TOPICS[scopeHouse] || moonTopic;
+          const moonInfo = getHouseInfo(context.moon.natalHouse);
+          const vehInfo = getHouseInfo(context.planetaryHour.vehicleHouse || moonInfo.num);
+          const scopeInfo = getHouseInfo(AppState.scopeHouseOverride === 'auto' ? moonInfo.num : AppState.scopeHouseOverride);
           const otherHouses = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-            .filter((h) => h !== moonHouse && h !== vehicleHouse && h !== scopeHouse)
-            .map((h) => `${ordinalHouse(h)} (${HOUSE_TOPICS[h].name})`).join(', ');
+            .filter((h) => h !== moonInfo.num && h !== vehInfo.num && h !== scopeInfo.num)
+            .map((h) => `${getHouseInfo(h).ord} (${getHouseInfo(h).name})`).join(', ');
 
           const planetLines = chart
             ? [
@@ -1421,22 +1559,22 @@
             ? context.activeTransits.map((t) => `- ${t.transiting} ${t.aspect} Natal ${t.natal} (orb ${t.orbDeg}°, ${t.direction}, natal house ${t.natalHouse})`).join('\n')
             : '- No active aspect within orb';
 
-          const question = (questionText || '').trim() || `How should I focus ${scopeTopic.name} during the ${context.planetaryHour.rulerLabel} hour (${context.windowLabel}) given ${moonTopic.name} as today's lunar house?`;
+          const question = (questionText || '').trim() || `How should I focus ${scopeInfo.name} during the ${context.planetaryHour.rulerLabel} hour (${context.windowLabel}) given ${moonInfo.name} as today's lunar house?`;
 
           return [
             '## 1. Natal Foundation', planetLines, '',
             '## 2. Current Context',
             `- Date & Window: ${context.dateKey} ${context.windowLabel}`,
-            `- Planetary Hour: ${context.planetaryHour.rulerLabel} (${context.planetaryHour.vedicRuler} / ${context.planetaryHour.sefirah}), natal vehicle in ${ordinalHouse(vehicleHouse)} house`,
-            `- Lunar State: ${context.moon.phaseName} (${context.moon.illuminationPct}%), Vedic ${context.moon.vedicSign} (${context.moon.nakshatra} Pada ${context.moon.pada}), Arabic Mansion #${context.moon.mansionNumber} (${context.moon.mansionName}), transiting ${ordinalHouse(moonHouse)} natal house`,
+            `- Planetary Hour: ${context.planetaryHour.rulerLabel} (${context.planetaryHour.vedicRuler} / ${context.planetaryHour.sefirah}), natal vehicle in ${vehInfo.ord} house`,
+            `- Lunar State: ${context.moon.phaseName} (${context.moon.illuminationPct}%), Vedic ${context.moon.vedicSign} (${context.moon.nakshatra} Pada ${context.moon.pada}), Arabic Mansion #${context.moon.mansionNumber} (${context.moon.mansionName}), transiting ${moonInfo.ord} natal house`,
             '- Active Transits:', transitLines, '',
-            '## 3. Deterministic Clauses',
-            context.advice.clauses.map((c, i) => `${i + 1}. [${c.factor}] ${c.text}`).join('\n'), '',
+            '## 3. Operational Rulebook',
+            context.advice.rulebook ? context.advice.rulebook.markdown : context.advice.clauses.map((c, i) => `${i + 1}. [${c.factor}] ${c.text}`).join('\n'), '',
             '## 4. Scope + Question',
-            `Day theme: Moon transiting natal House ${moonHouse} (${moonTopic.name})`,
-            `Hour vehicle: ${context.planetaryHour.rulerLabel} hour, natal ${context.planetaryHour.rulerLabel} in House ${vehicleHouse} (${vehTopic.name})`,
-            `Active focus scope: House ${scopeHouse} (${scopeTopic.name} — ${scopeTopic.karmic})`,
-            `Restriction: Stay grounded in House ${moonHouse}, House ${vehicleHouse}, and House ${scopeHouse} themes unless an explicit transit implicates another house; avoid unrequested commentary on ${otherHouses}.`,
+            `Day theme: Moon transiting natal House ${moonInfo.num} (${moonInfo.name})`,
+            `Hour vehicle: ${context.planetaryHour.rulerLabel} hour, natal ${context.planetaryHour.rulerLabel} in House ${vehInfo.num} (${vehInfo.name})`,
+            `Active focus scope: House ${scopeInfo.num} (${scopeInfo.name} — ${scopeInfo.karmic})`,
+            `Restriction: Stay grounded in House ${moonInfo.num}, House ${vehInfo.num}, and House ${scopeInfo.num} themes unless an explicit transit implicates another house; avoid unrequested commentary on ${otherHouses}.`,
             `Question: ${question}`
           ].join('\n');
         }
@@ -1529,7 +1667,72 @@
             </div>
           `;
         },
+        renderRulebookCard(rb, badgeLabel = '') {
+          if (!rb) return '';
+          const checks = AppState.workbookChecks[rb.checklistKey] || [];
+          const checklistHTML = rb.checklist.map((item, idx) => {
+            const checked = Boolean(checks[idx]);
+            return `
+              <label class="flex items-start gap-2 cursor-pointer select-none py-0.5">
+                <input type="checkbox" data-rb-key="${esc(rb.checklistKey)}" data-rb-idx="${idx}" ${checked ? 'checked' : ''} class="rb-check mt-0.5 rounded border-slate-600 bg-slate-900 text-amber-400 focus:ring-amber-400/40" />
+                <span class="text-[11px] leading-snug ${checked ? 'line-through text-slate-500' : 'text-slate-200'}">${esc(item)}</span>
+              </label>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2 text-[11px] leading-relaxed">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  ${badgeLabel ? `<span class="text-[10px] font-semibold uppercase tracking-wider text-amber-300 block">${esc(badgeLabel)}</span>` : ''}
+                  <h4 class="text-xs font-semibold text-slate-100">Rulebook: ${esc(rb.title)}</h4>
+                </div>
+                <button type="button" data-copy-rb="${esc(rb.checklistKey)}" class="btn-copy-rb px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-medium text-amber-300 shrink-0">Copy</button>
+              </div>
+              <p class="text-slate-200">${esc(rb.windowSummary)}</p>
+              <p class="text-slate-300"><strong class="text-slate-100">Scope Lock:</strong> ${esc(rb.scopeLock)}</p>
+              <p class="text-slate-300"><strong class="text-slate-100">${esc(rb.pacingHeading)}:</strong> ${esc(rb.pacingRule)}</p>
+              <p class="text-slate-300"><strong class="text-rose-300">${esc(rb.frictionHeading)}:</strong> ${esc(rb.frictionText)}</p>
+              <p class="text-slate-300"><strong class="text-emerald-300">${esc(rb.phaseHeading)}:</strong> ${esc(rb.phaseText)}</p>
+              <div class="pt-1.5 border-t border-slate-800/80 space-y-1">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Event-Logging Checklist</div>
+                ${checklistHTML}
+              </div>
+            </div>
+          `;
+        },
+        bindRulebookInteractions(rootEl, rulebookMap) {
+          if (!rootEl) return;
+          rootEl.querySelectorAll('.rb-check').forEach((cb) => {
+            cb.addEventListener('change', () => {
+              const key = cb.getAttribute('data-rb-key');
+              const idx = Number(cb.getAttribute('data-rb-idx'));
+              const cur = Array.isArray(AppState.workbookChecks[key]) ? [...AppState.workbookChecks[key]] : [];
+              cur[idx] = cb.checked;
+              AppState.workbookChecks[key] = cur;
+              StorageModule.saveWorkbookChecks(AppState.workbookChecks);
+              const span = cb.nextElementSibling;
+              if (span) {
+                span.classList.toggle('line-through', cb.checked);
+                span.classList.toggle('text-slate-500', cb.checked);
+                span.classList.toggle('text-slate-200', !cb.checked);
+              }
+            });
+          });
+          rootEl.querySelectorAll('.btn-copy-rb').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const key = btn.getAttribute('data-copy-rb');
+              const rb = rulebookMap[key];
+              if (!rb) return;
+              const ok = await copyText(rb.markdown);
+              showEngineStatus(ok ? 'Rulebook copied to clipboard.' : 'Clipboard copy unavailable.', ok ? 'success' : 'error', 2500);
+            });
+          });
+        },
         renderClauseBlock(advice) {
+          if (advice?.rulebook) {
+            return this.renderRulebookCard(advice.rulebook, 'Active Window Rulebook');
+          }
           const items = (advice?.clauses || []).map((c) => `
             <li class="flex items-start gap-1.5">
               <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 text-[9px] uppercase tracking-wider shrink-0 mt-0.5">${esc(c.factor)}</span>
@@ -1627,8 +1830,9 @@
           const nowRoot = document.getElementById('now-wheel-root');
           if (nowRoot) nowRoot.innerHTML = '';
 
+          const moonHouseInfo = getHouseInfo(dayData.moon.natalHouse);
           document.getElementById('drawer-day-title').textContent = `${dateKey} • ${dayData.moon.phaseSymbol} ${dayData.moon.phaseName}`;
-          document.getElementById('drawer-day-subtitle').textContent = `Sunrise ${DateUtil.fmtHHMM(dayData.sunData.sunrise)} • Sunset ${DateUtil.fmtHHMM(dayData.sunData.sunset)} • ${ordinalHouse(dayData.moon.natalHouse)} House Moon`;
+          document.getElementById('drawer-day-subtitle').textContent = `Sunrise ${DateUtil.fmtHHMM(dayData.sunData.sunrise)} • Sunset ${DateUtil.fmtHHMM(dayData.sunData.sunset)} • ${moonHouseInfo.ord} House Moon`;
 
           this.renderHorizonWheelInto(document.getElementById('drawer-wheel-root'));
           document.getElementById('day-drawer-backdrop').classList.remove('hidden');
@@ -1647,12 +1851,15 @@
         startSyncTimer() {
           if (AppState.drawer.syncTimer) clearInterval(AppState.drawer.syncTimer);
           AppState.drawer.syncTimer = setInterval(() => {
+            const root = AppState.drawer.mode === 'modal'
+              ? document.getElementById('drawer-wheel-root')
+              : document.getElementById('now-wheel-root');
             const nowStr = DateUtil.fmtHHMM(new Date());
-            const centerTimeEl = document.getElementById('clock-center-time');
+            const centerTimeEl = root?.querySelector('.clock-center-time');
             if (centerTimeEl && AppState.drawer.isTodayView && AppState.drawer.selectedHourIndex === AppState.drawer.activeHourIndex) {
               centerTimeEl.textContent = nowStr;
             }
-            const refNowEl = document.getElementById('dial-ref-now');
+            const refNowEl = root?.querySelector('.dial-ref-now');
             if (refNowEl) refNowEl.textContent = `NOW ${nowStr}`;
 
             if (!AppState.drawer.isTodayView || !AppState.drawer.hourList.length) return;
@@ -1661,15 +1868,14 @@
             if (newActive >= 0 && newActive !== AppState.drawer.activeHourIndex) {
               AppState.drawer.activeHourIndex = newActive;
               if (!AppState.drawer.userSelectedManual) AppState.drawer.selectedHourIndex = newActive;
-              const targetRoot = AppState.drawer.mode === 'modal' ? document.getElementById('drawer-wheel-root') : document.getElementById('now-wheel-root');
-              if (targetRoot) this.renderHorizonWheelInto(targetRoot);
+              if (root) this.renderHorizonWheelInto(root);
             }
           }, 15000);
         },
         renderHorizonWheelInto(containerEl) {
           if (!containerEl || !AppState.drawer.dayData) return;
-          const draftNote = containerEl.querySelector('#hour-log-note')?.value ?? '';
-          const draftPromptQ = containerEl.querySelector('#hour-prompt-question')?.value ?? '';
+          const draftNote = containerEl.querySelector('.hour-log-note')?.value ?? '';
+          const draftPromptQ = containerEl.querySelector('.hour-prompt-question')?.value ?? '';
           const { dayData, hourList, activeHourIndex, selectedHourIndex, isTodayView } = AppState.drawer;
           const events = StorageModule.loadEvents();
 
@@ -1711,9 +1917,10 @@
           const isSelLive = isTodayView && selectedHourIndex === activeHourIndex;
           const nowHHMM = DateUtil.fmtHHMM(new Date());
           const selPlanet = AppState.natalChart?.planets?.[selHour.rulerLabel];
+          const moonHouseInfo = getHouseInfo(dayData.moon.natalHouse);
 
           const scopeOptions = renderOptions([
-            { value: 'auto', label: `Auto (Moon's ${ordinalHouse(dayData.moon.natalHouse)} House)` },
+            { value: 'auto', label: `Auto (Moon's ${moonHouseInfo.ord} House)` },
             ...Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `House ${i + 1} — ${HOUSE_TOPICS[i + 1].name}` }))
           ], AppState.scopeHouseOverride);
 
@@ -1721,7 +1928,7 @@
             { label: 'Tropical', value: `${selHour.rulerSymbol} ${selHour.rulerLabel} • ${selPlanet ? `${selPlanet.tropicalSymbol} ${selPlanet.tropicalSign} ${selPlanet.degreeInSign.toFixed(1)}°` : '—'}` },
             { label: 'Vedic (Lahiri)', value: `${dayData.moon.vedicSymbol} ${dayData.moon.vedicSign} • ${dayData.moon.nakshatra} P${dayData.moon.pada}` },
             { label: 'Kabbalistic', value: `${selHour.sefirah} (${selHour.rulerLabel})` },
-            { label: 'Lunar & House', value: `${dayData.moon.phaseSymbol} ${dayData.moon.illuminationPct}% • #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} • ${ordinalHouse(dayData.moon.natalHouse)} H` }
+            { label: 'Lunar & House', value: `${dayData.moon.phaseSymbol} ${dayData.moon.illuminationPct}% • #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} • ${moonHouseInfo.ord} H` }
           ]);
 
           const promptMarkdown = ForecastEngine.renderPromptPackage(selScore.context, draftPromptQ);
@@ -1735,14 +1942,14 @@
                 ${slicesSVG}
                 <circle cx="${cx}" cy="${cy}" r="${rInner - 4}" fill="#090d16" stroke="${selHour.color}" stroke-width="1.5" />
                 <text x="${cx}" y="${cy - 30}" text-anchor="middle" fill="${isSelLive ? '#f5b942' : '#94a3b8'}" font-size="9" font-weight="700" letter-spacing="0.8">${isSelLive ? '● ACTIVE NOW' : `HOUR ${selHour.hourNumber} (${selHour.isDayHour ? 'DAY' : 'NIGHT'})`}</text>
-                <text id="clock-center-time" x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="700">${isSelLive ? nowHHMM : DateUtil.fmtHHMM(selHour.start)}</text>
-                <text id="dial-ref-now" x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#94a3b8" font-size="8.5">${isSelLive ? `${DateUtil.fmtHHMM(selHour.start)}–${DateUtil.fmtHHMM(selHour.end)}` : `NOW ${nowHHMM}`}</text>
+                <text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="700" class="clock-center-time">${isSelLive ? nowHHMM : DateUtil.fmtHHMM(selHour.start)}</text>
+                <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#94a3b8" font-size="8.5" class="dial-ref-now">${isSelLive ? `${DateUtil.fmtHHMM(selHour.start)}–${DateUtil.fmtHHMM(selHour.end)}` : `NOW ${nowHHMM}`}</text>
                 <text x="${cx}" y="${cy + 24}" text-anchor="middle" fill="${selHour.color}" font-size="10.5" font-weight="600">${selHour.rulerSymbol} ${selHour.rulerLabel.toUpperCase()} • ${selHour.sefirah}</text>
                 <text x="${cx}" y="${cy + 37}" text-anchor="middle" fill="#cbd5e1" font-size="8.5">#${dayData.moon.mansionNumber} ${esc(dayData.moon.mansionName)}</text>
               </svg>
             </div>
 
-            <div id="hour-detail-card" class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="hour-detail-card bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
@@ -1757,14 +1964,14 @@
               ${this.renderQualitativeBreakdown(selScore.bands, selScore.biasInfo)}
 
               <div class="flex items-center justify-between gap-2 text-xs">
-                <label for="hour-scope-house" class="text-slate-300 font-medium">House Scope:</label>
-                <select id="hour-scope-house" class="tap-target bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-100">${scopeOptions}</select>
+                <label class="text-slate-300 font-medium">House Scope:</label>
+                <select class="hour-scope-house tap-target bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-100">${scopeOptions}</select>
               </div>
 
               ${this.renderClauseBlock(selScore.advice)}
 
               <div class="pt-1 border-t border-slate-800 space-y-2.5">
-                <input id="hour-log-note" type="text" placeholder="Optional note on how this hour played out…" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
+                <input type="text" placeholder="Optional note on how this hour played out…" class="hour-log-note tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
                 <div class="grid grid-cols-2 gap-2.5">
                   <button type="button" data-sentiment="1" class="btn-log-feedback tap-target py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold" aria-label="Log favorable hour outcome">👍 Favorable</button>
                   <button type="button" data-sentiment="-1" class="btn-log-feedback tap-target py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold" aria-label="Log friction hour outcome">👎 Friction</button>
@@ -1777,17 +1984,21 @@
                   <span class="text-[10px] text-slate-400 font-normal">Expand ▾</span>
                 </summary>
                 <div class="pt-2 space-y-2">
-                  <input id="hour-prompt-question" type="text" placeholder="Optional specific question for this hour &amp; house scope…" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
-                  <pre id="hour-prompt-preview" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[10px] text-slate-300 whitespace-pre-wrap max-h-48 overflow-y-auto">${esc(promptMarkdown)}</pre>
-                  <button id="btn-copy-prompt" type="button" class="tap-target w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">Copy Prompt Package</button>
+                  <input type="text" placeholder="Optional specific question for this hour &amp; house scope…" class="hour-prompt-question tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
+                  <pre class="hour-prompt-preview bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[10px] text-slate-300 whitespace-pre-wrap max-h-48 overflow-y-auto">${esc(promptMarkdown)}</pre>
+                  <button type="button" class="btn-copy-prompt tap-target w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">Copy Prompt Package</button>
                 </div>
               </details>
             </div>
           `;
 
-          const noteInput = containerEl.querySelector('#hour-log-note');
+          if (selScore.advice?.rulebook) {
+            this.bindRulebookInteractions(containerEl, { [selScore.advice.rulebook.checklistKey]: selScore.advice.rulebook });
+          }
+
+          const noteInput = containerEl.querySelector('.hour-log-note');
           if (noteInput && draftNote) noteInput.value = draftNote;
-          const promptQInput = containerEl.querySelector('#hour-prompt-question');
+          const promptQInput = containerEl.querySelector('.hour-prompt-question');
           if (promptQInput && draftPromptQ) promptQInput.value = draftPromptQ;
 
           containerEl.querySelectorAll('.wheel-slice').forEach((sliceEl) => {
@@ -1802,18 +2013,18 @@
             });
           });
 
-          containerEl.querySelector('#hour-scope-house')?.addEventListener('change', (e) => {
+          containerEl.querySelector('.hour-scope-house')?.addEventListener('change', (e) => {
             AppState.scopeHouseOverride = e.target.value === 'auto' ? 'auto' : Number(e.target.value);
             this.renderHorizonWheelInto(containerEl);
           });
 
           promptQInput?.addEventListener('input', () => {
-            const pre = containerEl.querySelector('#hour-prompt-preview');
+            const pre = containerEl.querySelector('.hour-prompt-preview');
             if (pre) pre.textContent = ForecastEngine.renderPromptPackage(selScore.context, promptQInput.value);
           });
 
-          containerEl.querySelector('#btn-copy-prompt')?.addEventListener('click', async () => {
-            const qVal = containerEl.querySelector('#hour-prompt-question')?.value || '';
+          containerEl.querySelector('.btn-copy-prompt')?.addEventListener('click', async () => {
+            const qVal = containerEl.querySelector('.hour-prompt-question')?.value || '';
             const ok = await copyText(ForecastEngine.renderPromptPackage(selScore.context, qVal));
             showEngineStatus(ok ? 'Prompt package copied to clipboard.' : 'Clipboard copy unavailable.', ok ? 'success' : 'error', 3000);
           });
@@ -1821,7 +2032,7 @@
           containerEl.querySelectorAll('.btn-log-feedback').forEach((btn) => {
             btn.addEventListener('click', () => {
               const sentiment = StorageModule.normalizeSentiment(btn.getAttribute('data-sentiment'));
-              const note = (containerEl.querySelector('#hour-log-note')?.value || '').trim();
+              const note = (containerEl.querySelector('.hour-log-note')?.value || '').trim();
               this.logHourFeedback(dayData, selHour, selScore, sentiment, note);
             });
           });
@@ -1830,6 +2041,7 @@
           const normSentiment = StorageModule.normalizeSentiment(sentiment);
           const curObs = ObserverPipeline.get('current') || { lat: 0, lon: 0, label: 'Unknown', source: 'birth' };
           const nowIso = new Date().toISOString();
+          const moonHouseInfo = getHouseInfo(dayData.moon.natalHouse);
 
           StorageModule.addEvent({
             id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1856,7 +2068,7 @@
             }
           });
 
-          showEngineStatus(`Recorded ${normSentiment > 0 ? 'Favorable' : 'Friction'} outcome for ${hourObj.rulerLabel} Hour (${ordinalHouse(dayData.moon.natalHouse)} House Moon).`, 'success', 3000);
+          showEngineStatus(`Recorded ${normSentiment > 0 ? 'Favorable' : 'Friction'} outcome for ${hourObj.rulerLabel} Hour (${moonHouseInfo.ord} House Moon).`, 'success', 3000);
           const targetRoot = AppState.drawer.mode === 'modal' ? document.getElementById('drawer-wheel-root') : document.getElementById('now-wheel-root');
           this.renderHorizonWheelInto(targetRoot);
           this.renderForecaster();
@@ -1867,12 +2079,7 @@
           const grid = document.getElementById('now-lunar-grid');
           if (!badge || !grid) return;
           badge.textContent = `${dayData.moon.phaseSymbol} ${dayData.moon.phaseName} (${dayData.moon.illuminationPct}%)`;
-          grid.innerHTML = renderKVGrid([
-            { label: 'Vedic Sidereal Moon', value: `${dayData.moon.vedicSymbol} ${dayData.moon.vedicSign}` },
-            { label: 'Moon Natal House', value: `${ordinalHouse(dayData.moon.natalHouse)} House • ${HOUSE_TOPICS[dayData.moon.natalHouse]?.name || ''}` },
-            { label: 'Nakshatra & Pada', value: `${dayData.moon.nakshatra} • Pada ${dayData.moon.pada}` },
-            { label: 'Arabic Mansion', value: `#${dayData.moon.mansionNumber} ${dayData.moon.mansionName}` }
-          ]);
+          grid.innerHTML = formatLunarHouseGrid(dayData.moon);
         },
         renderDailyScoreCard(dateKey) {
           const cardEl = document.getElementById('daily-score-card');
@@ -1880,7 +2087,7 @@
           const dayData = AppState.forecast.days.find((d) => d.dateKey === dateKey) || AppState.forecast.days[0];
           if (!dayData) return;
 
-          const topic = HOUSE_TOPICS[dayData.moon.natalHouse] || HOUSE_TOPICS[1];
+          const moonInfo = getHouseInfo(dayData.moon.natalHouse);
           const sampleScored = ForecastEngine.scoreHour(dayData.sunData.hours[0], dayData, AppState.natalChart, StorageModule.loadEvents(), AppState.scopeHouseOverride);
           const sunP = AppState.natalChart?.planets?.Sun;
           const dayMeta = PLANET_META[dayData.sunData.dayRuler] || PLANET_META.sun;
@@ -1889,7 +2096,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="text-xs font-semibold text-slate-100">${dayData.dateKey} • ${dayData.moon.phaseSymbol} ${esc(dayData.moon.phaseName)}</div>
-                <div class="text-[11px] text-slate-400">Regime: <span class="uppercase font-medium text-slate-200">${dayData.regime}</span> • ${ordinalHouse(dayData.moon.natalHouse)} House (${esc(topic.name)})</div>
+                <div class="text-[11px] text-slate-400">Regime: <span class="uppercase font-medium text-slate-200">${dayData.regime}</span> • ${moonInfo.ord} House (${esc(moonInfo.name)})</div>
               </div>
               <span class="px-2.5 py-1 rounded-lg border font-semibold text-xs ${this.tierBadgeClasses(dayData.dayTier)}">${esc(dayData.dayTier)}</span>
             </div>
@@ -1897,10 +2104,13 @@
               { label: 'Tropical Sun', value: `${sunP?.tropicalSymbol || '☉'} ${sunP?.tropicalSign || '—'} ${sunP ? sunP.degreeInSign.toFixed(1) + '°' : ''}` },
               { label: 'Vedic Moon', value: `${dayData.moon.vedicSymbol} ${dayData.moon.vedicSign} • ${dayData.moon.nakshatra} P${dayData.moon.pada}` },
               { label: 'Kabbalistic Day', value: `${dayMeta.sefirah} (${dayMeta.label})` },
-              { label: 'Lunar Mansion & House', value: `${dayData.moon.illuminationPct}% • #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} • ${ordinalHouse(dayData.moon.natalHouse)} H` }
+              { label: 'Lunar Mansion & House', value: `${dayData.moon.illuminationPct}% • #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} • ${moonInfo.ord} H` }
             ])}
             ${this.renderClauseBlock(sampleScored.advice)}
           `;
+          if (sampleScored.advice?.rulebook) {
+            this.bindRulebookInteractions(cardEl, { [sampleScored.advice.rulebook.checklistKey]: sampleScored.advice.rulebook });
+          }
         },
         renderCalendar() {
           const grid = document.getElementById('calendar-grid');
@@ -1940,14 +2150,29 @@
           const { summary, dominantTransit, weeks } = AppState.forecast.monthlyArc;
           if (arcSpan) arcSpan.textContent = dominantTransit;
           arcBody.innerHTML = `<p class="leading-relaxed text-slate-200">${esc(summary)}</p>`;
-          weekGrid.innerHTML = weeks.map((w) => `
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="flex items-center justify-between text-[10px] text-slate-400"><span class="font-semibold uppercase tracking-wider text-amber-300">Week ${w.weekNumber}</span><span>${esc(w.rangeLabel)}</span></div>
-              <div class="font-semibold text-slate-100">${w.houseOrdinal} House • ${esc(w.houseName)}</div>
-              <div class="text-[11px] text-slate-300">Dominant aspect: ${esc(w.dominantAspect)}</div>
-              <div class="text-[11px] text-slate-400">Arc: ${esc(w.karmicTheme)}</div>
-            </div>
-          `).join('');
+
+          const rbMap = {};
+          weekGrid.innerHTML = weeks.map((w) => {
+            if (w.rulebook) rbMap[w.rulebook.checklistKey] = w.rulebook;
+            return `
+              <details class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden" ${w.weekNumber === 1 ? 'open' : ''}>
+                <summary class="tap-target px-3.5 py-3 cursor-pointer flex items-center justify-between gap-2 select-none hover:bg-slate-800/50">
+                  <div>
+                    <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                      <span class="font-semibold uppercase tracking-wider text-amber-300">Week ${w.weekNumber} Workbook</span>
+                      <span>${esc(w.rangeLabel)}</span>
+                    </div>
+                    <div class="font-semibold text-slate-100 mt-0.5">${w.houseOrdinal} House • ${esc(w.houseName)} <span class="text-slate-400 font-normal">(${esc(w.dominantAspect)})</span></div>
+                  </div>
+                  <span class="text-xs text-amber-300 shrink-0">▾</span>
+                </summary>
+                <div class="p-3 pt-1 border-t border-slate-800/70">
+                  ${this.renderRulebookCard(w.rulebook)}
+                </div>
+              </details>
+            `;
+          }).join('');
+          this.bindRulebookInteractions(weekGrid, rbMap);
         },
         renderForecaster() {
           const listEl = document.getElementById('forecaster-list');
@@ -1959,7 +2184,7 @@
           const bias = ForecastEngine.computePersonalBias(events, nowHourObj.ruler, nowDay.moon.natalHouse);
           if (histEl) {
             const dirShort = bias.direction === 'Favoring' ? 'favor' : bias.direction === 'Cautious' ? 'caution' : 'neutral';
-            histEl.textContent = `📊 Your history: ${nowHourObj.rulerLabel} hours · Moon in ${ordinalHouse(nowDay.moon.natalHouse)} — ${bias.favCount}👍 / ${bias.friCount}👎 · ${dirShort}`;
+            histEl.textContent = `📊 Your history: ${nowHourObj.rulerLabel} hours · Moon in ${getHouseInfo(nowDay.moon.natalHouse).ord} — ${bias.favCount}👍 / ${bias.friCount}👎 · ${dirShort}`;
           }
           const windows = AppState.forecast.windows || [];
           if (!windows.length) {
@@ -2001,25 +2226,24 @@
               : sent < 0 ? '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">👎 Friction</span>'
               : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Neutral</span>';
             const snap = ev.celestialSnapshot || {}, moon = snap.moon || {}, pHour = snap.planetaryHour || {};
-            const hNum = Number(moon.natalHouse) || 1;
-            const topic = HOUSE_TOPICS[hNum] || HOUSE_TOPICS[1];
+            const hInfo = getHouseInfo(moon.natalHouse);
             const tierLabel = snap.forecastScore?.tier || ForecastEngine.scoreToCompositeTier(Number(snap.forecastScore?.score ?? 5));
             return `
               <article class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <div class="font-semibold text-slate-100">${esc(ev.title)} <span class="text-amber-300 font-normal">• Moon in ${ordinalHouse(hNum)} House</span></div>
+                    <div class="font-semibold text-slate-100">${esc(ev.title)} <span class="text-amber-300 font-normal">• Moon in ${hInfo.ord} House</span></div>
                     <div class="text-[11px] text-slate-400">${esc(ev.slotKey)} • ${esc(ev.observer?.label || '')}</div>
                   </div>
                   <div class="flex items-center gap-1.5">${sentBadge}<button type="button" data-del-id="${esc(ev.id)}" class="btn-del-event tap-target px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300" aria-label="Delete journal entry">🗑</button></div>
                 </div>
                 ${ev.notes ? `<p class="text-slate-200 bg-slate-950/70 rounded-lg px-2.5 py-1.5 border border-slate-800/80">${esc(ev.notes)}</p>` : ''}
-                <div class="text-[11px] text-slate-300 bg-slate-950/60 rounded-lg p-2 border border-slate-800/70"><span class="text-emerald-400 font-semibold">${esc(pHour.rulerLabel || 'Planetary')} (${esc(pHour.sefirah || '')}) in ${ordinalHouse(hNum)} House (${esc(topic.name)}):</span> ${esc(topic.karmic)}.</div>
+                <div class="text-[11px] text-slate-300 bg-slate-950/60 rounded-lg p-2 border border-slate-800/70"><span class="text-emerald-400 font-semibold">${esc(pHour.rulerLabel || 'Planetary')} (${esc(pHour.sefirah || '')}) in ${hInfo.ord} House (${esc(hInfo.name)}):</span> ${esc(hInfo.karmic)}.</div>
                 <div class="flex flex-wrap gap-1.5 text-[10px] text-slate-300">
                   <span class="px-2 py-0.5 rounded bg-slate-800">${esc(tierLabel)}</span>
                   <span class="px-2 py-0.5 rounded bg-slate-800">${esc(moon.phaseSymbol || '☽')} ${esc(moon.vedicSign || '')} (${esc(moon.nakshatra || '')} P${esc(moon.pada || 1)})</span>
                   <span class="px-2 py-0.5 rounded bg-slate-800">Mansion #${esc(moon.mansionNumber || 1)} ${esc(moon.mansionName || '')}</span>
-                  <span class="px-2 py-0.5 rounded bg-slate-800">House ${hNum}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800">House ${hInfo.num}</span>
                 </div>
               </article>
             `;
@@ -2046,7 +2270,7 @@
             { label: 'Ascendant (Lagna)', value: `${natalChart.ascendant.tropicalSymbol} ${natalChart.ascendant.tropicalSign} • Vedic ${natalChart.ascendant.vedicSign} (${natalChart.ascendant.nakshatra} P${natalChart.ascendant.pada})` },
             ...BODIES.map((b) => {
               const p = natalChart.planets[b];
-              return { label: `${PLANET_META[b.toLowerCase()].symbol} ${b} (${ordinalHouse(p.house)} House)`, value: `${p.tropicalSymbol} ${p.tropicalSign} ${p.degreeInSign.toFixed(1)}° • ${p.nakshatra} P${p.pada}` };
+              return { label: `${PLANET_META[b.toLowerCase()].symbol} ${b} (${getHouseInfo(p.house).ord} House)`, value: `${p.tropicalSymbol} ${p.tropicalSign} ${p.degreeInSign.toFixed(1)}° • ${p.nakshatra} P${p.pada}` };
             })
           ];
           grid.innerHTML = entries.map((it) => `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5"><span class="text-slate-400 block text-[11px]">${esc(it.label)}</span><span class="text-slate-100 font-medium">${esc(it.value)}</span></div>`).join('');
@@ -2097,6 +2321,7 @@
       }
 
       function boot() {
+        AppState.workbookChecks = StorageModule.loadWorkbookChecks();
         ChronographUI.hydrateStaticSelects();
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -2105,6 +2330,14 @@
         document.getElementById('day-drawer-backdrop').addEventListener('click', (e) => { if (e.target.id === 'day-drawer-backdrop') ChronographUI.closeDayDrawer(); });
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && !document.getElementById('day-drawer-backdrop').classList.contains('hidden')) ChronographUI.closeDayDrawer();
+        });
+
+        document.getElementById('btn-copy-all-workbooks')?.addEventListener('click', async () => {
+          const weeks = AppState.forecast?.monthlyArc?.weeks || [];
+          if (!weeks.length) return;
+          const combined = weeks.map((w) => `=== WEEK ${w.weekNumber} (${w.rangePretty}) ===\n${w.rulebook.markdown}`).join('\n\n---\n\n');
+          const ok = await copyText(combined);
+          showEngineStatus(ok ? '4-week operational workbook copied to clipboard.' : 'Clipboard copy unavailable.', ok ? 'success' : 'error', 3000);
         });
 
         document.getElementById('journal-filter-ruler').addEventListener('change', () => ChronographUI.renderJournal());
@@ -2253,4 +2486,4 @@
     })();
   </script>
 </body>
-</html>
+  </html>
