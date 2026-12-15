@@ -13,10 +13,14 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: { extend: { colors: {
-        void: '#090d16', panel: '#111827', card: '#161f33',
-        gold: '#f5b942', flow: '#10b981', friction: '#f43f5e', shift: '#8b5cf6'
-      }}}
+      theme: {
+        extend: {
+          colors: {
+            void: '#090d16', panel: '#111827', card: '#161f33',
+            gold: '#f5b942', flow: '#10b981', friction: '#f43f5e', shift: '#8b5cf6'
+          }
+        }
+      }
     };
   </script>
 
@@ -47,7 +51,6 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-400/30 selection:text-amber-200">
 
-  <!-- Top Bar -->
   <header class="sticky top-0 z-30 bg-void/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
@@ -67,10 +70,8 @@
 
   <main class="max-w-lg mx-auto px-3.5 pt-4">
 
-    <!-- TAB 1: NOW (Daily Awareness) -->
     <section id="view-now" class="tab-panel is-active space-y-4" aria-label="Now Horizon Wheel">
       <div id="now-wheel-root" class="space-y-4"></div>
-
       <div class="bg-panel border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between text-xs">
         <div>
           <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Sunrise (9h)</span>
@@ -85,7 +86,6 @@
           <span id="now-sunset" class="font-semibold text-indigo-300 text-sm">--:--</span>
         </div>
       </div>
-
       <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Daily Lunar &amp; Tri-System Field</h2>
@@ -95,7 +95,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: FORECAST (Monthly Forecasting) -->
     <section id="view-forecast" class="tab-panel space-y-4" aria-label="30-Day Forecast Calendar">
       <div class="bg-panel border border-slate-800 rounded-2xl p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -115,20 +114,17 @@
         <div id="calendar-grid" class="grid grid-cols-7 gap-1.5" role="grid" aria-label="30-day astrological forecast calendar"></div>
         <div id="daily-score-card" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs"></div>
       </div>
-
       <div id="monthly-arc-card" class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">30-Day House Transit Arc</h3>
-          <span id="monthly-arc-span" class="text-[11px] text-amber-300"></span>
+          <span id="monthly-arc-span" class="text-[11px] text-amber-300 truncate"></span>
         </div>
         <div id="monthly-arc-body" class="space-y-2 text-xs text-slate-200"></div>
       </div>
-
       <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-2.5">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Week-in-Review</h3>
         <div id="week-review-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
       </div>
-
       <details id="forecaster-details" class="bg-panel border border-slate-800 rounded-2xl overflow-hidden">
         <summary class="tap-target px-4 py-3.5 cursor-pointer flex items-center justify-between text-sm font-semibold text-slate-100 select-none hover:bg-slate-800/50">
           <span>⚡ Scored Window Forecaster (30-Day Windows)</span>
@@ -141,7 +137,6 @@
       </details>
     </section>
 
-    <!-- TAB 3: JOURNAL -->
     <section id="view-journal" class="tab-panel space-y-4" aria-label="Event Journal">
       <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -151,7 +146,6 @@
           </div>
           <span id="journal-count-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-xs text-amber-300 font-medium shrink-0">0 logs</span>
         </div>
-
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div>
             <label for="journal-filter-ruler" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Filter Ruler</label>
@@ -166,12 +160,10 @@
             </select>
           </div>
         </div>
-
         <div id="journal-list" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- TAB 4: CHART -->
     <section id="view-chart" class="tab-panel space-y-4" aria-label="Natal Chart Foundation">
       <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-4">
         <div>
@@ -220,7 +212,6 @@
           </button>
         </form>
       </div>
-
       <div id="natal-blueprint-card" class="hidden bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-semibold text-slate-100">Natal Blueprint</h3>
@@ -228,7 +219,6 @@
         </div>
         <div id="natal-blueprint-grid" class="grid grid-cols-2 gap-2 text-xs"></div>
       </div>
-
       <div class="bg-panel border border-slate-800 rounded-2xl p-4 space-y-3">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Data Backup &amp; Portability</h3>
         <div class="grid grid-cols-2 gap-2.5">
@@ -243,7 +233,6 @@
 
   </main>
 
-  <!-- Day Detail Drawer -->
   <div id="day-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby="drawer-day-title">
     <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-panel border-t border-slate-700 rounded-t-3xl p-4 pb-8 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between sticky top-0 bg-panel/95 backdrop-blur py-1 z-10">
@@ -257,7 +246,6 @@
     </div>
   </div>
 
-  <!-- Bottom Nav -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-void/95 backdrop-blur-md border-t border-slate-800" aria-label="Primary Navigation">
     <div class="max-w-lg mx-auto grid grid-cols-4">
       <button type="button" data-tab="now" class="tab-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-amber-300 bg-amber-400/5 border-t-2 border-amber-400" aria-current="page">
@@ -279,7 +267,7 @@
     (() => {
       'use strict';
 
-      /* ==================== HELPERS ==================== */
+      /* ==================== VOCABULARY & SHARED HELPERS ==================== */
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
         { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
       ));
@@ -329,21 +317,14 @@
         saturn:  { label: 'Saturn',  symbol: '♄', vedic: 'Shani',   sefirah: 'Binah',    color: '#94a3b8', theme: 'structure, endurance, and sober boundary' }
       };
 
-      const SIGN_RULERS = {
-        Aries: 'mars', Taurus: 'venus', Gemini: 'mercury', Cancer: 'moon',
-        Leo: 'sun', Virgo: 'mercury', Libra: 'venus', Scorpio: 'mars',
-        Sagittarius: 'jupiter', Capricorn: 'saturn', Aquarius: 'saturn', Pisces: 'jupiter'
-      };
-
-      const EXALTATIONS = {
-        sun: 'Aries', moon: 'Taurus', mercury: 'Virgo', venus: 'Pisces',
-        mars: 'Capricorn', jupiter: 'Cancer', saturn: 'Libra'
-      };
-
       const OWN_SIGNS = {
         sun: ['Leo'], moon: ['Cancer'], mercury: ['Gemini', 'Virgo'],
         venus: ['Taurus', 'Libra'], mars: ['Aries', 'Scorpio'],
         jupiter: ['Sagittarius', 'Pisces'], saturn: ['Capricorn', 'Aquarius']
+      };
+      const EXALTATIONS = {
+        sun: 'Aries', moon: 'Taurus', mercury: 'Virgo', venus: 'Pisces',
+        mars: 'Capricorn', jupiter: 'Cancer', saturn: 'Libra'
       };
 
       const ASPECTS = [
@@ -426,6 +407,14 @@
       const WEEKDAY_RULERS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
       const BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 
+      const ordinalHouse = (n) => {
+        const num = Number(n);
+        if (num === 1) return '1st';
+        if (num === 2) return '2nd';
+        if (num === 3) return '3rd';
+        return `${num}th`;
+      };
+
       const renderOptions = (items, selectedVal) => items.map(({ value, label }) => (
         `<option value="${esc(value)}"${String(value) === String(selectedVal) ? ' selected' : ''}>${esc(label)}</option>`
       )).join('');
@@ -477,13 +466,9 @@
         el.classList.remove('hidden',
           'bg-rose-950/90', 'border-rose-500/50', 'text-rose-200',
           'bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-200');
-        el.classList.add(type === 'error'
-          ? 'bg-rose-950/90'
-          : 'bg-emerald-950/90');
-        el.classList.add(type === 'error'
-          ? 'border-rose-500/50'
-          : 'border-emerald-500/50');
-        el.classList.add(type === 'error' ? 'text-rose-200' : 'text-emerald-200');
+        el.classList.add(...(type === 'error'
+          ? ['bg-rose-950/90', 'border-rose-500/50', 'text-rose-200']
+          : ['bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-200']));
         if (autoDismissMs > 0) {
           AppState.statusTimer = setTimeout(() => clearEngineStatus(), autoDismissMs);
         }
@@ -495,15 +480,15 @@
       window.addEventListener('error', (e) => showEngineStatus(`Engine Error: ${e?.error?.message || e?.message || 'Unknown'}`, 'error', 0));
       window.addEventListener('unhandledrejection', (e) => showEngineStatus(`Async Error: ${e?.reason?.message || String(e?.reason)}`, 'error', 0));
 
-      /* ==================== DATE UTIL ==================== */
+      /* ==================== DATE UTIL (FIXED) ==================== */
       const DateUtil = {
+        // FIXED: val.date branch returns val.date (the wrapped Date), not AstroTime wrapper.
         toJSDate(val) {
           if (!val) return null;
           if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
-          if (val.date instanceof Date) return Number.isNaN(val.date.getTime()) ? null : val;
+          if (val.date instanceof Date) return Number.isNaN(val.date.getTime()) ? null : val.date;
           if (typeof val.ut === 'number') {
-            const ms = Date.UTC(2000, 0, 1, 12, 0, 0) + val.ut * 86400000;
-            const d = new Date(ms);
+            const d = new Date(Date.UTC(2000, 0, 1, 12, 0, 0) + val.ut * 86400000);
             return Number.isNaN(d.getTime()) ? null : d;
           }
           const d = new Date(val);
@@ -570,8 +555,7 @@
           const snapHouse = Number(item?.celestialSnapshot?.moon?.natalHouse);
           if (Number.isInteger(snapHouse) && snapHouse >= 1 && snapHouse <= 12) return snapHouse;
           const legacy = String(item?.domain || '').toLowerCase();
-          if (legacy && this.LEGACY_DOMAIN_TO_HOUSE[legacy]) return this.LEGACY_DOMAIN_TO_HOUSE[legacy];
-          return 1;
+          return (legacy && this.LEGACY_DOMAIN_TO_HOUSE[legacy]) || 1;
         },
         normalizeEvent(item, idx = 0) {
           const createdAt = item?.createdAt || new Date().toISOString();
@@ -597,8 +581,8 @@
                 index: Number.isInteger(prevHour.index) ? prevHour.index : 0,
                 isDayHour: typeof prevHour.isDayHour === 'boolean' ? prevHour.isDayHour : true,
                 ruler,
-                vedicRuler: prevHour.vedicRuler || 'Surya',
-                sefirah: prevHour.sefirah || 'Tiferet'
+                vedicRuler: prevHour.vedicRuler || PLANET_META[ruler].vedic,
+                sefirah: prevHour.sefirah || PLANET_META[ruler].sefirah
               },
               forecastScore: prevSnap.forecastScore || { score: 5.0, tier: 'Balanced', reasons: [] },
               moon: {
@@ -710,22 +694,16 @@
           return fallback;
         },
         set(role, obs) {
-          if (role === 'birth') {
-            if (obs?.source !== 'manual') throw new Error('ObserverPipeline.set("birth") requires source === "manual"');
-            const lat = Math.max(-89.9, Math.min(89.9, Number(obs.lat)));
-            const lon = Math.max(-180, Math.min(180, Number(obs.lon)));
-            this.observers.birth = { lat, lon, label: obs.label || this.formatFallback(lat, lon), source: 'manual' };
-            return this.observers.birth;
+          if (role === 'birth' && obs?.source !== 'manual') {
+            throw new Error('ObserverPipeline.set("birth") requires source === "manual"');
           }
-          if (role === 'current') {
-            const valid = new Set(['gps', 'ip', 'manual', 'birth']);
-            const source = valid.has(obs?.source) ? obs.source : 'manual';
-            const lat = Math.max(-89.9, Math.min(89.9, Number(obs.lat)));
-            const lon = Math.max(-180, Math.min(180, Number(obs.lon)));
-            this.observers.current = { lat, lon, label: obs.label || this.formatFallback(lat, lon), source };
-            return this.observers.current;
-          }
-          throw new Error(`Unknown observer role: ${role}`);
+          const valid = new Set(['gps', 'ip', 'manual', 'birth']);
+          const lat = Math.max(-89.9, Math.min(89.9, Number(obs.lat)));
+          const lon = Math.max(-180, Math.min(180, Number(obs.lon)));
+          const source = role === 'birth' ? 'manual' : (valid.has(obs?.source) ? obs.source : 'manual');
+          const entry = { lat, lon, label: obs.label || this.formatFallback(lat, lon), source };
+          this.observers[role] = entry;
+          return entry;
         },
         get(role) {
           if (role === 'birth') return this.observers.birth;
@@ -736,6 +714,7 @@
           const badge = document.getElementById('loc-badge-text');
           const fallback = this.observers.current || this.observers.birth;
           let coords = null, source = null;
+
           if ('geolocation' in navigator) {
             try {
               const pos = await new Promise((resolve, reject) => {
@@ -743,7 +722,7 @@
               });
               coords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
               source = 'gps';
-            } catch (_) { coords = null; }
+            } catch (_) {}
           }
           if (!coords) {
             try {
@@ -758,11 +737,11 @@
                   source = 'ip';
                 }
               }
-            } catch (_) { coords = null; }
+            } catch (_) {}
           }
           if (!coords) {
-            if (fallback) { if (badge) badge.textContent = fallback.label; return fallback; }
-            return null;
+            if (fallback && badge) badge.textContent = fallback.label;
+            return fallback || null;
           }
           const label = await this.reverseGeocode(coords.lat, coords.lon);
           const nextObs = this.set('current', { lat: coords.lat, lon: coords.lon, label, source });
@@ -826,10 +805,7 @@
         getTropicalSign(lonDeg) {
           const lon = this.norm360(lonDeg);
           const idx = Math.floor(lon / 30) % 12;
-          return {
-            index: idx, name: this.SIGNS[idx].name, symbol: this.SIGNS[idx].symbol,
-            element: this.SIGNS[idx].element, degree: lon % 30
-          };
+          return { index: idx, name: this.SIGNS[idx].name, symbol: this.SIGNS[idx].symbol, element: this.SIGNS[idx].element, degree: lon % 30 };
         },
         getVedicDetails(tropicalLonDeg, dateObj) {
           const ayanamsa = this.getLahiriAyanamsa(dateObj);
@@ -842,14 +818,12 @@
           const nak = NAKSHATRAS[nakIdx];
           return {
             ayanamsa, siderealLon,
-            vedicSign: this.SIGNS[signIdx].name,
-            vedicSymbol: this.SIGNS[signIdx].symbol,
+            vedicSign: this.SIGNS[signIdx].name, vedicSymbol: this.SIGNS[signIdx].symbol,
             nakshatra: nak.name, nakshatraLord: nak.lord, nakshatraNature: nak.nature, pada
           };
         },
         getArabicMansion(tropicalMoonLon) {
-          const lon = this.norm360(tropicalMoonLon);
-          const idx = Math.floor(lon / (360 / 28)) % 28;
+          const idx = Math.floor(this.norm360(tropicalMoonLon) / (360 / 28)) % 28;
           const m = ARABIC_MANSIONS[idx];
           return { mansionNumber: idx + 1, mansionName: m.name, mansionNature: m.nature };
         },
@@ -857,19 +831,18 @@
           const elongation = this.norm360(moonLon - sunLon);
           const illuminationPct = Math.round(((1 - Math.cos((elongation * Math.PI) / 180)) / 2) * 100);
           const isWaxing = elongation < 180;
-          let phaseName = 'New Moon', phaseSymbol = '🌑';
-          if (elongation >= 22.5 && elongation < 67.5) { phaseName = 'Waxing Crescent'; phaseSymbol = '🌒'; }
-          else if (elongation >= 67.5 && elongation < 112.5) { phaseName = 'First Quarter'; phaseSymbol = '🌓'; }
-          else if (elongation >= 112.5 && elongation < 157.5) { phaseName = 'Waxing Gibbous'; phaseSymbol = '🌔'; }
-          else if (elongation >= 157.5 && elongation < 202.5) { phaseName = 'Full Moon'; phaseSymbol = '🌕'; }
-          else if (elongation >= 202.5 && elongation < 247.5) { phaseName = 'Waning Gibbous'; phaseSymbol = '🌖'; }
-          else if (elongation >= 247.5 && elongation < 292.5) { phaseName = 'Last Quarter'; phaseSymbol = '🌗'; }
-          else if (elongation >= 292.5 && elongation < 337.5) { phaseName = 'Waning Crescent'; phaseSymbol = '🌘'; }
+          const octants = [
+            [22.5, 'New Moon', '🌑'], [67.5, 'Waxing Crescent', '🌒'],
+            [112.5, 'First Quarter', '🌓'], [157.5, 'Waxing Gibbous', '🌔'],
+            [202.5, 'Full Moon', '🌕'], [247.5, 'Waning Gibbous', '🌖'],
+            [292.5, 'Last Quarter', '🌗'], [337.5, 'Waning Crescent', '🌘']
+          ];
+          const hit = octants.find(([max]) => elongation < max);
+          const [phaseName, phaseSymbol] = hit ? [hit[1], hit[2]] : ['New Moon', '🌑'];
           return { elongation, illuminationPct, isWaxing, phaseName, phaseSymbol };
         },
         getBodyLongitude(bodyName, dateObj) {
-          const d = DateUtil.toJSDate(dateObj);
-          const vec = Astronomy.GeoVector(Astronomy.Body[bodyName], d, true);
+          const vec = Astronomy.GeoVector(Astronomy.Body[bodyName], DateUtil.toJSDate(dateObj), true);
           return this.norm360(Astronomy.Ecliptic(vec).elon);
         },
         computeNatalChart(birthDateUTC, lat, lon) {
@@ -877,36 +850,34 @@
           const ascLon = this.computeAscendant(d, lat, lon);
           const ascTrop = this.getTropicalSign(ascLon);
           const ascVedic = this.getVedicDetails(ascLon, d);
-          const ayanamsa = this.getLahiriAyanamsa(d);
           const planets = {};
           for (const body of BODIES) {
             const lonDeg = this.getBodyLongitude(body, d);
             const trop = this.getTropicalSign(lonDeg);
             const vedic = this.getVedicDetails(lonDeg, d);
-            const house = this.computeEqualHouse(lonDeg, ascLon);
             planets[body] = {
               body, lon: lonDeg,
               tropicalSign: trop.name, tropicalSymbol: trop.symbol, tropicalElement: trop.element, degreeInSign: trop.degree,
               vedicSign: vedic.vedicSign, vedicSymbol: vedic.vedicSymbol,
               nakshatra: vedic.nakshatra, nakshatraLord: vedic.nakshatraLord, nakshatraNature: vedic.nakshatraNature,
-              pada: vedic.pada, house
+              pada: vedic.pada, house: this.computeEqualHouse(lonDeg, ascLon)
             };
           }
           return {
-            birthDateUTC: d.toISOString(), lat: Number(lat), lon: Number(lon), ayanamsa,
-            ascendant: {
-              lon: ascLon, tropicalSign: ascTrop.name, tropicalSymbol: ascTrop.symbol,
-              vedicSign: ascVedic.vedicSign, nakshatra: ascVedic.nakshatra, pada: ascVedic.pada
-            },
+            birthDateUTC: d.toISOString(), lat: Number(lat), lon: Number(lon),
+            ayanamsa: this.getLahiriAyanamsa(d),
+            ascendant: { lon: ascLon, tropicalSign: ascTrop.name, tropicalSymbol: ascTrop.symbol, vedicSign: ascVedic.vedicSign, nakshatra: ascVedic.nakshatra, pada: ascVedic.pada },
             planets
           };
         },
         getDynamicSunData(localDayDate, lat, lon) {
           const dayStart = DateUtil.startOfLocalDay(localDayDate);
-          const key = `${DateUtil.toLocalDateKey(dayStart)}|${Number(lat).toFixed(4)}|${Number(lon).toFixed(4)}`;
+          const safeLat = Number.isFinite(Number(lat)) ? Math.max(-89.9, Math.min(89.9, Number(lat))) : 0;
+          const safeLon = Number.isFinite(Number(lon)) ? Math.max(-180, Math.min(180, Number(lon))) : 0;
+          const key = `${DateUtil.toLocalDateKey(dayStart)}|${safeLat.toFixed(4)}|${safeLon.toFixed(4)}`;
           if (this.sunCache.has(key)) return this.sunCache.get(key);
 
-          const observer = new Astronomy.Observer(Number(lat), Number(lon), 0);
+          const observer = new Astronomy.Observer(safeLat, safeLon, 0);
           let sunrise = null, sunset = null;
           try {
             sunrise = DateUtil.toJSDate(Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, dayStart, 1));
@@ -923,10 +894,9 @@
               if (hor.altitude > maxAlt) { maxAlt = hor.altitude; maxTime = probe; }
               if (hor.altitude < minAlt) { minAlt = hor.altitude; minTime = probe; }
             }
-            const midDay = maxTime.getTime();
-            const halfSpan = Math.max(3600000, Math.min(10 * 3600000, Math.abs(midDay - minTime.getTime()) / 2));
-            sunrise = new Date(midDay - halfSpan);
-            sunset = new Date(midDay + halfSpan);
+            const span = Math.max(3600000, Math.min(10 * 3600000, Math.abs(maxTime.getTime() - minTime.getTime()) / 2));
+            sunrise = new Date(maxTime.getTime() - span);
+            sunset = new Date(maxTime.getTime() + span);
           }
 
           let solarNoon = null;
@@ -936,6 +906,7 @@
               solarNoon = DateUtil.toJSDate(noonRes?.time || noonRes);
             }
           } catch (_) {}
+
           if (!solarNoon || solarNoon < sunrise || solarNoon > sunset) {
             let bestAlt = -999, bestTime = new Date((sunrise.getTime() + sunset.getTime()) / 2);
             for (let t = sunrise.getTime(); t <= sunset.getTime(); t += 300000) {
@@ -946,6 +917,7 @@
             }
             solarNoon = bestTime;
           }
+
           const result = { sunrise, solarNoon, sunset };
           this.sunCache.set(key, result);
           return result;
@@ -954,45 +926,40 @@
           const dayStart = DateUtil.startOfLocalDay(localDayDate);
           const todaySun = this.getDynamicSunData(dayStart, lat, lon);
           const tomorrowSun = this.getDynamicSunData(DateUtil.addDays(dayStart, 1), lat, lon);
-          const sunrise = todaySun.sunrise, sunset = todaySun.sunset;
+          const sunrise = todaySun.sunrise;
+          const sunset = todaySun.sunset;
           const nextSunrise = tomorrowSun.sunrise > sunset ? tomorrowSun.sunrise : new Date(sunset.getTime() + 12 * 3600000);
           const dayHourMs = (sunset.getTime() - sunrise.getTime()) / 12;
           const nightHourMs = (nextSunrise.getTime() - sunset.getTime()) / 12;
           const dayRuler = WEEKDAY_RULERS[dayStart.getDay()];
           const startIdx = CHALDEAN_ORDER.indexOf(dayRuler);
-          const hours = [];
-          for (let i = 0; i < 24; i++) {
+
+          const hours = Array.from({ length: 24 }, (_, i) => {
             const isDayHour = i < 12;
-            const start = isDayHour
-              ? new Date(sunrise.getTime() + i * dayHourMs)
-              : new Date(sunset.getTime() + (i - 12) * nightHourMs);
-            const end = isDayHour
-              ? new Date(sunrise.getTime() + (i + 1) * dayHourMs)
-              : new Date(sunset.getTime() + (i - 11) * nightHourMs);
+            const start = isDayHour ? new Date(sunrise.getTime() + i * dayHourMs) : new Date(sunset.getTime() + (i - 12) * nightHourMs);
+            const end = isDayHour ? new Date(sunrise.getTime() + (i + 1) * dayHourMs) : new Date(sunset.getTime() + (i - 11) * nightHourMs);
             const ruler = CHALDEAN_ORDER[(startIdx + i) % 7];
             const meta = PLANET_META[ruler];
-            hours.push({
+            return {
               index: i, hourNumber: i + 1, isDayHour, start, end, ruler,
               rulerLabel: meta.label, rulerSymbol: meta.symbol, vedicRuler: meta.vedic,
               sefirah: meta.sefirah, color: meta.color, theme: meta.theme
-            });
-          }
+            };
+          });
+
           return { sunrise, solarNoon: todaySun.solarNoon, sunset, nextSunrise, dayRuler, hours };
         }
       };
 
       /* ==================== FORECAST ENGINE ==================== */
       const ForecastEngine = {
-        LENS_WEIGHTS: { kabbalistic: 0.15, vedic: 0.20, tropical: 0.15, lunar: 0.20, transits: 0.30 },
-
         unwrapAngles(anglesDeg) {
           if (!anglesDeg.length) return [];
           const out = [EphemerisEngine.norm360(anglesDeg[0])];
           for (let i = 1; i < anglesDeg.length; i++) {
             const cur = EphemerisEngine.norm360(anglesDeg[i]);
             const prev = out[i - 1];
-            const prevMod = EphemerisEngine.norm360(prev);
-            let delta = cur - prevMod;
+            let delta = cur - EphemerisEngine.norm360(prev);
             if (delta > 180) delta -= 360;
             if (delta < -180) delta += 360;
             out.push(prev + delta);
@@ -1000,9 +967,7 @@
           return out;
         },
         buildSampleSeries(bodyName, scanStartMs, scanEndMs) {
-          const isMoon = bodyName === 'Moon';
-          const isFast = bodyName === 'Mercury' || bodyName === 'Venus';
-          const stepMs = isMoon ? 3600000 : isFast ? 6 * 3600000 : 86400000;
+          const stepMs = bodyName === 'Moon' ? 3600000 : (bodyName === 'Mercury' || bodyName === 'Venus') ? 6 * 3600000 : 86400000;
           const times = [], rawLons = [];
           for (let t = scanStartMs; t <= scanEndMs; t += stepMs) {
             times.push(t);
@@ -1014,15 +979,14 @@
           const { times, unwrapped } = series;
           if (!times.length) return 0;
           if (tMs <= times[0]) return EphemerisEngine.norm360(unwrapped[0]);
-          const lastIdx = times.length - 1;
-          if (tMs >= times[lastIdx]) return EphemerisEngine.norm360(unwrapped[lastIdx]);
-          let lo = 0, hi = lastIdx;
+          const last = times.length - 1;
+          if (tMs >= times[last]) return EphemerisEngine.norm360(unwrapped[last]);
+          let lo = 0, hi = last;
           while (lo < hi - 1) {
             const mid = (lo + hi) >> 1;
             if (times[mid] <= tMs) lo = mid; else hi = mid;
           }
-          const t0 = times[lo], t1 = times[hi];
-          const frac = t1 > t0 ? (tMs - t0) / (t1 - t0) : 0;
+          const frac = times[hi] > times[lo] ? (tMs - times[lo]) / (times[hi] - times[lo]) : 0;
           return EphemerisEngine.norm360(unwrapped[lo] + frac * (unwrapped[hi] - unwrapped[lo]));
         },
         verifyInterpolation(seriesMap, scanStartMs, scanEndMs) {
@@ -1030,661 +994,649 @@
           for (const body of BODIES) {
             const series = seriesMap[body];
             if (!series || series.stepMs <= 3600000) continue;
-            const badDays = new Set();
+            const badDayKeys = new Set();
             let maxErr = 0;
             for (let k = 0; k < 5; k++) {
-              const rawProbe = scanStartMs + ((k + 0.5) / 5) * span;
-              const probeMs = Math.round(rawProbe / 3600000) * 3600000;
-              const interp = this.interpolateLonAt(series, probeMs);
-              const direct = EphemerisEngine.getBodyLongitude(body, new Date(probeMs));
-              const err = EphemerisEngine.shortestArc(interp, direct);
+              const probeMs = Math.round((scanStartMs + ((k + 0.5) / 5) * span) / 3600000) * 3600000;
+              const err = EphemerisEngine.shortestArc(this.interpolateLonAt(series, probeMs), EphemerisEngine.getBodyLongitude(body, new Date(probeMs)));
               if (err > maxErr) maxErr = err;
-              if (err > 0.01) badDays.add(DateUtil.toLocalDateKey(DateUtil.startOfLocalDay(new Date(probeMs))));
+              if (err > 0.01) badDayKeys.add(DateUtil.toLocalDateKey(DateUtil.startOfLocalDay(new Date(probeMs))));
             }
-            if (badDays.size > 0) {
-              console.warn(`[Chronograph] ${body} interp max err ${maxErr.toFixed(4)}°; recomputing hourly for`, Array.from(badDays));
-              const extra = new Map();
-              for (let t = scanStartMs; t <= scanEndMs; t += series.stepMs) {
-                extra.set(t, series.unwrapped[Math.round((t - scanStartMs) / series.stepMs)]);
-              }
-              for (const dayKey of badDays) {
-                const [y, m, dd] = dayKey.split('-').map(Number);
-                const dStart = new Date(y, m - 1, dd, 0, 0, 0, 0).getTime();
+            if (badDayKeys.size > 0) {
+              console.warn(`[Chronograph] ${body} max interp error ${maxErr.toFixed(4)}° > 0.01°; refining days:`, Array.from(badDayKeys));
+              const pts = new Map();
+              for (let i = 0; i < series.times.length; i++) pts.set(series.times[i], series.unwrapped[i]);
+              for (const dayKey of badDayKeys) {
+                const [y, m, d] = dayKey.split('-').map(Number);
+                const dStart = new Date(y, m - 1, d).getTime();
                 for (let h = 0; h <= 24; h++) {
                   const ptMs = dStart + h * 3600000;
-                  if (ptMs >= scanStartMs && ptMs <= scanEndMs) {
-                    extra.set(ptMs, EphemerisEngine.getBodyLongitude(body, new Date(ptMs)));
-                  }
+                  if (ptMs >= scanStartMs && ptMs <= scanEndMs) pts.set(ptMs, EphemerisEngine.getBodyLongitude(body, new Date(ptMs)));
                 }
               }
-              const sortedTimes = Array.from(extra.keys()).sort((a, b) => a - b);
+              const sortedTimes = Array.from(pts.keys()).sort((a, b) => a - b);
               series.times = sortedTimes;
-              series.unwrapped = this.unwrapAngles(sortedTimes.map((t) => extra.get(t)));
+              series.unwrapped = this.unwrapAngles(sortedTimes.map((t) => pts.get(t)));
             }
           }
         },
-        extractTransitWindows(series, natalLon, aspect, dayStartMs, dayEndMs) {
+        findOrbCrossing(lonFn, natalLon, aspectAngle, maxOrb, tA, tB, depth = 0) {
+          const orbAt = (t) => Math.abs(EphemerisEngine.shortestArc(lonFn(t), natalLon) - aspectAngle) - maxOrb;
+          let lo = tA, hi = tB, fLo = orbAt(lo), fHi = orbAt(hi);
+          if (depth === 0 && fLo * fHi > 0) {
+            const mid = (lo + hi) / 2, fMid = orbAt(mid);
+            if (fLo * fMid <= 0) { hi = mid; fHi = fMid; }
+            else if (fMid * fHi <= 0) { lo = mid; fLo = fMid; }
+            else return null;
+          }
+          for (let iter = 0; iter < 18; iter++) {
+            const mid = (lo + hi) / 2, fMid = orbAt(mid);
+            if (Math.abs(fMid) < 1e-4 || (hi - lo) < 60000) return mid;
+            if ((fLo <= 0 && fMid <= 0) || (fLo >= 0 && fMid >= 0)) { lo = mid; fLo = fMid; }
+            else { hi = mid; fHi = fMid; }
+          }
+          return (lo + hi) / 2;
+        },
+        extractTransitWindowsForDay(series, natalLon, aspect, dayStartMs, dayEndMs) {
           const lonFn = (t) => this.interpolateLonAt(series, t);
-          const stepMs = 1800000;
-          const windows = [];
-          let minOrb = 999, applyingAtPeak = null;
-          let prevT = dayStartMs;
+          const subStepMs = 1800000;
+          const rawIntervals = [];
+          let minOrb = 999, prevT = dayStartMs;
           let prevOrb = Math.abs(EphemerisEngine.shortestArc(lonFn(prevT), natalLon) - aspect.angle);
           let prevInside = prevOrb <= aspect.orb;
           if (prevInside && prevOrb < minOrb) minOrb = prevOrb;
           let openStart = prevInside ? dayStartMs : null;
 
-          for (let t = dayStartMs + stepMs; t <= dayEndMs; t += stepMs) {
+          for (let t = dayStartMs + subStepMs; t <= dayEndMs; t += subStepMs) {
             const curOrb = Math.abs(EphemerisEngine.shortestArc(lonFn(t), natalLon) - aspect.angle);
-            const inside = curOrb <= aspect.orb;
-            if (inside && curOrb < minOrb) { minOrb = curOrb; applyingAtPeak = curOrb < prevOrb; }
-            if (inside && !prevInside) openStart = t;
-            if (!inside && prevInside && openStart !== null) {
-              windows.push({ start: openStart, end: t - stepMs / 2 });
+            const curInside = curOrb <= aspect.orb;
+            const midT = (prevT + t) / 2;
+            const midOrb = Math.abs(EphemerisEngine.shortestArc(lonFn(midT), natalLon) - aspect.angle);
+            if ((prevInside || curInside || midOrb <= aspect.orb) && midOrb < minOrb) minOrb = midOrb;
+            if (curInside && curOrb < minOrb) minOrb = curOrb;
+
+            if (!prevInside && curInside) {
+              openStart = Math.max(dayStartMs, this.findOrbCrossing(lonFn, natalLon, aspect.angle, aspect.orb, prevT, t) ?? t);
+            } else if (prevInside && !curInside) {
+              const exitT = this.findOrbCrossing(lonFn, natalLon, aspect.angle, aspect.orb, prevT, t) ?? prevT;
+              rawIntervals.push({ start: openStart ?? dayStartMs, end: Math.min(dayEndMs, Math.max(openStart ?? dayStartMs, exitT)) });
               openStart = null;
+            } else if (!prevInside && !curInside && midOrb <= aspect.orb) {
+              const eT = this.findOrbCrossing(lonFn, natalLon, aspect.angle, aspect.orb, prevT, midT) ?? midT;
+              const xT = this.findOrbCrossing(lonFn, natalLon, aspect.angle, aspect.orb, midT, t) ?? midT;
+              rawIntervals.push({ start: Math.max(dayStartMs, eT), end: Math.min(dayEndMs, Math.max(eT, xT)) });
             }
-            prevOrb = curOrb;
-            prevInside = inside;
-            prevT = t;
+            prevT = t; prevOrb = curOrb; prevInside = curInside;
           }
-          if (openStart !== null && prevInside) windows.push({ start: openStart, end: dayEndMs });
+          if (prevInside) rawIntervals.push({ start: openStart ?? dayStartMs, end: dayEndMs });
 
-          if (!windows.length) return null;
-          return {
-            transitId: `${series.bodyName}_${aspect.name}_${natalLon}`,
-            transiting: series.bodyName, aspect: aspect.name, aspectSymbol: aspect.symbol,
-            minOrbDeg: minOrb, maxOrb: aspect.orb, weight: aspect.weight, nature: aspect.nature,
-            applying: applyingAtPeak === null ? true : applyingAtPeak,
-            activeWindows: windows
-          };
-        },
-
-        /* --- 5-LENS SCORING (F7) --- */
-        scoreKabbalisticLens(hourRuler, houseNum) {
-          const w = HOUSE_RULER_WEIGHTS[hourRuler];
-          if (!w) return null;
-          const delta = w[houseNum] ?? 0;
-          return Math.max(0, Math.min(10, 5 + delta * 4));
-        },
-        scoreVedicLens(nakshatraLord, nakshatraNature, pada, houseNum) {
-          if (!nakshatraLord || !nakshatraNature) return null;
-          const lordWeights = HOUSE_RULER_WEIGHTS[nakshatraLord] || {};
-          const lordDelta = lordWeights[houseNum] ?? 0;
-          const natureBonus = {
-            favorable: 0.3, light: 0.3, soft: 0.2, movable: 0.1, fixed: 0.1,
-            sharp: -0.2, fierce: -0.1, balanced: 0, swift: 0.05
-          }[nakshatraNature] ?? 0;
-          const padaBonus = (pada === 1 || pada === 4) ? 0.1 : 0;
-          return Math.max(0, Math.min(10, 5 + lordDelta * 3 + natureBonus * 2 + padaBonus));
-        },
-        scoreTropicalLens(planet, sign, element, houseNum) {
-          if (!planet || !sign) return null;
-          let dignity = 0;
-          const own = OWN_SIGNS[planet] || [];
-          if (Array.isArray(own) ? own.includes(sign) : own === sign) dignity = 1.0;
-          if (EXALTATIONS[planet] === sign) dignity = 1.2;
-          const houseW = HOUSE_RULER_WEIGHTS[planet] || {};
-          const houseDelta = houseW[houseNum] ?? 0;
-          return Math.max(0, Math.min(10, 5 + dignity * 2 + houseDelta * 2));
-        },
-        scoreLunarLens(phaseName, illuminationPct, mansionNature, isWaxing) {
-          if (!phaseName) return null;
-          const phaseBonus = isWaxing ? 0.4 : -0.2;
-          const mansionBonus = { favorable: 0.5, balanced: 0.1, mixed: 0, caution: -0.4 }[mansionNature] ?? 0;
-          const illumDelta = isWaxing ? illuminationPct * 0.008 : -illuminationPct * 0.004;
-          return Math.max(0, Math.min(10, 5 + phaseBonus + mansionBonus + illumDelta));
-        },
-        scoreTransitsLens(activeTransits) {
-          if (!Array.isArray(activeTransits)) return null;
-          if (!activeTransits.length) return 5;
-          let sum = 0;
-          for (const t of activeTransits) {
-            const tightness = Math.max(0.25, 1 - t.minOrbDeg / t.maxOrb);
-            sum += t.weight * tightness;
+          const windows = [];
+          for (const iv of rawIntervals) {
+            if (iv.end <= iv.start) continue;
+            if (!windows.length || iv.start > windows[windows.length - 1].end + 300000) windows.push({ ...iv });
+            else windows[windows.length - 1].end = Math.max(windows[windows.length - 1].end, iv.end);
           }
-          const avg = sum / activeTransits.length;
-          return Math.max(0, Math.min(10, 5 + avg * 4));
+          return { windows, minOrb };
         },
+        computeFiveLenses(hourObj, dayData, natalChart, tMs) {
+          const moonHouse = Number(dayData?.moon?.natalHouse);
+          const natalPlanet = natalChart?.planets?.[hourObj.rulerLabel];
+          const vehicleHouse = Number(natalPlanet?.house);
 
-        /* --- PERSONAL BIAS (F10) --- */
-        computePersonalBias(events, hourRuler, moonNatalHouse) {
-          const tiers = [
-            { name: 'exact', N0: 5, minN: 3, matches: events.filter((e) =>
-              e.celestialSnapshot?.planetaryHour?.ruler === hourRuler &&
-              Number(e.celestialSnapshot?.moon?.natalHouse) === Number(moonNatalHouse)) },
-            { name: 'byRuler', N0: 10, minN: 3, matches: events.filter((e) =>
-              e.celestialSnapshot?.planetaryHour?.ruler === hourRuler) },
-            { name: 'byHouse', N0: 20, minN: 5, matches: events.filter((e) =>
-              Number(e.celestialSnapshot?.moon?.natalHouse) === Number(moonNatalHouse)) }
-          ];
-          for (const tier of tiers) {
-            const n = tier.matches.length;
-            if (n >= tier.minN) {
-              const sum = tier.matches.reduce((acc, e) => acc + Number(e.outcome?.sentiment ?? 0), 0);
-              const raw = sum / (tier.N0 + n);
-              return { bias: Math.max(-1.5, Math.min(1.5, raw * 2)), tier: tier.name, n, sum };
+          const kabbalistic = (natalChart && Number.isInteger(moonHouse))
+            ? (() => {
+                const w = HOUSE_RULER_WEIGHTS[hourObj.ruler] || {};
+                const val = 5.5 + (w[moonHouse] ?? 0) * 1.8 + (Number.isInteger(vehicleHouse) ? (w[vehicleHouse] ?? 0) * 1.2 : 0) + (hourObj.isDayHour ? 0.3 : -0.2);
+                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Kabbalistic (${hourObj.sefirah}, ${ordinalHouse(moonHouse)} & ${Number.isInteger(vehicleHouse) ? ordinalHouse(vehicleHouse) : 'natal'} house)` };
+              })()
+            : { score: null, insufficient: true, reason: 'Kabbalistic (insufficient natal data)' };
+
+          const vedic = (dayData?.moon?.nakshatra && Number.isInteger(Number(dayData?.moon?.pada)) && dayData?.moon?.vedicSign)
+            ? (() => {
+                const natureScores = { fixed: 7.4, light: 7.2, movable: 6.8, soft: 6.6, swift: 6.4, sharp: 4.4, fierce: 4.0 };
+                const val = (natureScores[dayData.moon.nakshatraNature] ?? 5.5) + (Number(dayData.moon.pada) - 2.5) * 0.45;
+                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Vedic (${dayData.moon.nakshatra} Pada ${dayData.moon.pada}, ${dayData.moon.vedicSign})` };
+              })()
+            : { score: null, insufficient: true, reason: 'Vedic (insufficient lunar data)' };
+
+          const tropical = (natalPlanet && Number.isInteger(vehicleHouse))
+            ? (() => {
+                const isOwn = (OWN_SIGNS[hourObj.ruler] || []).includes(natalPlanet.tropicalSign);
+                const isExalt = EXALTATIONS[hourObj.ruler] === natalPlanet.tropicalSign;
+                const dig = isExalt ? 1.6 : isOwn ? 1.3 : (natalPlanet.tropicalElement === 'fire' || natalPlanet.tropicalElement === 'air' ? 0.35 : 0);
+                const val = 5.2 + dig + (HOUSE_RULER_WEIGHTS[hourObj.ruler]?.[vehicleHouse] ?? 0) * 1.4;
+                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Tropical (${hourObj.rulerLabel} in ${natalPlanet.tropicalSign}, ${ordinalHouse(vehicleHouse)} house)` };
+              })()
+            : { score: null, insufficient: true, reason: 'Tropical (insufficient natal planet data)' };
+
+          const lunar = (dayData?.moon && typeof dayData.moon.isWaxing === 'boolean' && Number.isFinite(Number(dayData.moon.illuminationPct)))
+            ? (() => {
+                const mansionMap = { favorable: 7.6, balanced: 5.5, mixed: 5.0, caution: 3.4 };
+                const val = (mansionMap[dayData.moon.mansionNature] ?? 5.5) + (dayData.moon.isWaxing ? 0.7 : -0.4) + ((Number(dayData.moon.illuminationPct) - 50) / 100) * 0.8;
+                return { score: Math.max(0, Math.min(10, Number(val.toFixed(2)))), insufficient: false, reason: `Lunar (${dayData.moon.phaseName}, Mansion #${dayData.moon.mansionNumber} ${dayData.moon.mansionName}, ${ordinalHouse(moonHouse)} house)` };
+              })()
+            : { score: null, insufficient: true, reason: 'Lunar (insufficient moon data)' };
+
+          const activeTransits = [];
+          if (Array.isArray(dayData?.transits) && natalChart) {
+            for (const tr of dayData.transits) {
+              if (tr.activeWindows.some((w) => tMs >= w.start && tMs <= w.end)) {
+                const tightness = Math.max(0.2, 1 - tr.minOrbDeg / tr.maxOrb);
+                const nLon = natalChart.planets[tr.natal]?.lon ?? 0;
+                const orbNow = Math.abs(EphemerisEngine.shortestArc(this.interpolateLonAt(tr._series, tMs), nLon) - tr.aspectAngle);
+                const orbNext = Math.abs(EphemerisEngine.shortestArc(this.interpolateLonAt(tr._series, tMs + 3600000), nLon) - tr.aspectAngle);
+                activeTransits.push({
+                  transitId: tr.transitId, transiting: tr.transiting, aspect: tr.aspect, aspectSymbol: tr.aspectSymbol,
+                  natal: tr.natal, natalHouse: natalChart.planets[tr.natal]?.house ?? 1,
+                  orbDeg: Number(orbNow.toFixed(2)), minOrbDeg: Number(tr.minOrbDeg.toFixed(2)),
+                  direction: orbNext < orbNow ? 'applying' : 'separating',
+                  score: Number((tr.weight * tightness).toFixed(2)), nature: tr.nature
+                });
+              }
             }
           }
-          return { bias: 0, tier: 'none', n: 0, sum: 0 };
-        },
-        getTrackRecordSummary(events, hourRuler, moonNatalHouse) {
-          const exact = events.filter((e) =>
-            e.celestialSnapshot?.planetaryHour?.ruler === hourRuler &&
-            Number(e.celestialSnapshot?.moon?.natalHouse) === Number(moonNatalHouse));
-          if (exact.length >= 2) {
-            const up = exact.filter((e) => e.outcome?.sentiment === 1).length;
-            const down = exact.filter((e) => e.outcome?.sentiment === -1).length;
-            return { up, down, total: exact.length, tier: 'exact' };
-          }
-          const byRuler = events.filter((e) => e.celestialSnapshot?.planetaryHour?.ruler === hourRuler);
-          if (byRuler.length >= 3) {
-            const up = byRuler.filter((e) => e.outcome?.sentiment === 1).length;
-            const down = byRuler.filter((e) => e.outcome?.sentiment === -1).length;
-            return { up, down, total: byRuler.length, tier: 'byRuler' };
-          }
-          return null;
-        },
 
-        /* --- QUALITATIVE BANDS (F8) --- */
-        qualitativeBand(score) {
-          if (score === null || score === undefined) return { label: '—', color: 'slate' };
+          const transits = (Array.isArray(dayData?.transits) && natalChart)
+            ? (() => {
+                const sumContrib = activeTransits.reduce((acc, a) => acc + a.score, 0);
+                return {
+                  score: Math.max(0, Math.min(10, Number((5.5 + sumContrib * 1.6).toFixed(2)))),
+                  insufficient: false,
+                  reason: activeTransits.length
+                    ? activeTransits.map((a) => `Transits (${a.transiting} ${a.aspectSymbol} Natal ${a.natal} in ${ordinalHouse(a.natalHouse)} house, ${a.orbDeg}° ${a.direction})`).join('; ')
+                    : `Transits (no exact aspect in ${ordinalHouse(moonHouse)} house window)`
+                };
+              })()
+            : { score: null, insufficient: true, reason: 'Transits (insufficient transit data)' };
+
+          return { lenses: { kabbalistic, vedic, tropical, lunar, transits }, activeTransits };
+        },
+        scoreToBand(score) {
           if (score >= 8.0) return { label: 'Aligned', color: 'emerald' };
           if (score >= 6.5) return { label: 'Supportive', color: 'teal' };
           if (score >= 4.5) return { label: 'Neutral', color: 'slate' };
           if (score >= 3.0) return { label: 'Mixed', color: 'amber' };
           return { label: 'Challenging', color: 'rose' };
         },
-        biasWord(bias) {
-          if (bias >= 0.3) return { label: 'Favoring', color: 'emerald' };
-          if (bias <= -0.3) return { label: 'Cautious', color: 'amber' };
-          return { label: 'Neutral', color: 'slate' };
+        scoreToCompositeTier(score) {
+          return score >= 6.5 ? 'Favorable' : score < 4.5 ? 'Caution' : 'Balanced';
         },
-        compositeTier(score) {
-          if (score >= 7.0) return { label: 'Favorable', color: 'emerald' };
-          if (score <= 3.8) return { label: 'Caution', color: 'rose' };
-          return { label: 'Balanced', color: 'slate' };
-        },
-        bandColorClass(color) {
-          return { emerald: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/40',
-            teal: 'text-teal-300 bg-teal-500/15 border-teal-500/40',
-            slate: 'text-slate-300 bg-slate-700/40 border-slate-600/40',
-            amber: 'text-amber-300 bg-amber-500/15 border-amber-500/40',
-            rose: 'text-rose-300 bg-rose-500/15 border-rose-500/40' }[color] || 'text-slate-300 bg-slate-700/40 border-slate-600/40';
-        },
-
-        /* --- SCORE AN HOUR (F7 + F8 + F10) --- */
-        scoreHour(hourObj, dayData, natalChart, events) {
-          const dayHouse = dayData.moon.natalHouse;
-          const hourRuler = hourObj.ruler;
-          const hourRulerCap = hourRuler.charAt(0).toUpperCase() + hourRuler.slice(1);
-          const natalRuler = natalChart.planets[hourRulerCap] || {};
-          const tMs = hourObj.start.getTime();
-
-          const activeTransits = [];
-          for (const tr of dayData.transits) {
-            const inWin = tr.activeWindows.some((w) => tMs >= w.start && tMs <= w.end);
-            if (inWin) activeTransits.push(tr);
-          }
-
-          const subscores = {
-            kabbalistic: this.scoreKabbalisticLens(hourRuler, dayHouse),
-            vedic: this.scoreVedicLens(dayData.moon.nakshatraLord, dayData.moon.nakshatraNature, dayData.moon.pada, dayHouse),
-            tropical: this.scoreTropicalLens(hourRuler, natalRuler.tropicalSign, natalRuler.tropicalElement, dayHouse),
-            lunar: this.scoreLunarLens(dayData.moon.phaseName, dayData.moon.illuminationPct, dayData.moon.mansionNature, dayData.moon.isWaxing),
-            transits: this.scoreTransitsLens(activeTransits)
-          };
-
-          const biasInfo = this.computePersonalBias(events, hourRuler, dayHouse);
-          let total = 0, wSum = 0;
-          for (const [k, v] of Object.entries(subscores)) {
-            if (v === null || v === undefined) continue;
-            total += v * this.LENS_WEIGHTS[k];
-            wSum += this.LENS_WEIGHTS[k];
-          }
-          total = wSum > 0 ? total / wSum : 5.0;
-          total = Math.max(0, Math.min(10, total + biasInfo.bias));
-
-          const clauses = this.buildAdviceClauses(hourObj, dayData, natalChart, activeTransits, biasInfo, dayHouse);
-
-          return {
-            subscores, biasInfo, total,
-            tier: this.compositeTier(total),
-            activeTransits, clauses, dayHouse
-          };
-        },
-
-        /* --- COMPUTATIONAL ADVICE (F9) --- */
-        buildAdviceClauses(hourObj, dayData, natalChart, activeTransits, biasInfo, dayHouse) {
-          const clauses = [];
-          const houseTopic = HOUSE_TOPICS[dayHouse];
-
-          clauses.push({
-            factor: 'kabbalistic',
-            factorValue: { sefirah: hourObj.sefirah, ruler: hourObj.ruler },
-            inclination: 'info',
-            text: `${hourObj.rulerLabel} hour through ${hourObj.sefirah} — ${hourObj.theme}.`
-          });
-
-          clauses.push({
-            factor: 'vedic',
-            factorValue: { nakshatra: dayData.moon.nakshatra, pada: dayData.moon.pada, lord: dayData.moon.nakshatraLord, nature: dayData.moon.nakshatraNature },
-            inclination: dayData.moon.nakshatraNature === 'sharp' || dayData.moon.nakshatraNature === 'fierce' ? 'watch' : 'suggest',
-            text: `Moon in ${dayData.moon.nakshatra} Pada ${dayData.moon.pada} (${dayData.moon.nakshatraLord}-ruled, ${dayData.moon.nakshatraNature}) — ${dayData.moon.nakshatraNature === 'sharp' || dayData.moon.nakshatraNature === 'fierce' ? 'sharpness requiring care' : 'supportive flow'} for House ${dayHouse} (${houseTopic.name}).`
-          });
-
-          const rulerCap = hourObj.ruler.charAt(0).toUpperCase() + hourObj.ruler.slice(1);
-          const natalRuler = natalChart.planets[rulerCap] || {};
-          if (natalRuler.tropicalSign) {
-            clauses.push({
-              factor: 'tropical',
-              factorValue: { planet: hourObj.ruler, sign: natalRuler.tropicalSign, house: natalRuler.house },
-              inclination: 'info',
-              text: `${hourObj.rulerLabel} in ${natalRuler.tropicalSign} (${natalRuler.tropicalElement}) House ${natalRuler.house} — this is where your ${hourObj.rulerLabel} expression lands.`
-            });
-          }
-
-          clauses.push({
-            factor: 'lunar',
-            factorValue: { phase: dayData.moon.phaseName, illumination: dayData.moon.illuminationPct, mansion: dayData.moon.mansionName, mansionNumber: dayData.moon.mansionNumber, nature: dayData.moon.mansionNature },
-            inclination: dayData.moon.mansionNature === 'caution' ? 'watch' : 'suggest',
-            text: `${dayData.moon.phaseName} ${Math.round(dayData.moon.illuminationPct)}% in Mansion #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} — ${MANSION_NATURE_TEXT[dayData.moon.mansionNature] || 'neutral'}`
-          });
-
-          for (const t of activeTransits) {
-            const dir = t.applying ? 'applying' : 'separating';
-            const inclination = t.nature === 'friction' ? 'watch' : (t.nature === 'flow' ? 'suggest' : 'info');
-            const verb = t.nature === 'flow' ? 'supports' : t.nature === 'friction' ? 'challenges' : 'shifts';
-            clauses.push({
-              factor: 'transit',
-              factorValue: { transiting: t.transiting, aspect: t.aspect, natal: t.natal, orb: t.minOrbDeg, applying: t.applying, nature: t.nature },
-              inclination,
-              text: `${t.transiting} ${t.aspectSymbol} Natal ${t.natal} at ${t.minOrbDeg.toFixed(1)}° (${dir}) ${verb} House ${dayHouse} matters.`
-            });
-          }
-
-          if (biasInfo.tier !== 'none' && Math.abs(biasInfo.bias) >= 0.3) {
-            const dir = biasInfo.bias > 0 ? 'favor' : 'cautious';
-            clauses.push({
-              factor: 'personal',
-              factorValue: { tier: biasInfo.tier, n: biasInfo.n, bias: biasInfo.bias },
-              inclination: biasInfo.bias > 0 ? 'suggest' : 'watch',
-              text: `Your history: ${biasInfo.n} logs (${biasInfo.tier} tuple) lean ${dir} for ${hourObj.rulerLabel} hours · Moon in House ${dayHouse}.`
-            });
-          }
-
-          return clauses;
-        },
-
-        /* --- PROMPT PACKAGE (F13) --- */
-        renderPromptPackage({ natalChart, dayData, hourObj, scored, featuredHouse, hourNumber, applyingScope }) {
-          const lines = [];
-          const natalRulerCap = hourObj.ruler.charAt(0).toUpperCase() + hourObj.ruler.slice(1);
-          const natalRuler = natalChart.planets[natalRulerCap] || {};
-          const moonHouse = dayData.moon.natalHouse;
-          const featHouse = featuredHouse;
-          const featTopic = HOUSE_TOPICS[featHouse];
-
-          lines.push('# Chronograph Hourly Context');
-          lines.push('');
-          lines.push('## Natal Foundation');
-          lines.push(`- Ascendant: ${natalChart.ascendant.tropicalSymbol} ${natalChart.ascendant.tropicalSign} ${Math.round(natalChart.ascendant.lon % 30)}° (Vedic: ${natalChart.ascendant.vedicSign}, ${natalChart.ascendant.nakshatra} P${natalChart.ascendant.pada})`);
-          for (const body of BODIES) {
-            const p = natalChart.planets[body];
-            lines.push(`- ${p.tropicalSymbol} ${body}: ${p.tropicalSign} ${Math.round(p.degreeInSign)}° House ${p.house} (Vedic: ${p.vedicSign}, ${p.nakshatra} P${p.pada})`);
-          }
-          lines.push('');
-          lines.push('## Current Context');
-          lines.push(`- Date: ${dayData.dateKey}`);
-          lines.push(`- Planetary Hour: ${hourObj.rulerLabel} (${hourObj.sefirah})`);
-          lines.push(`- Time: ${DateUtil.fmtHHMM(hourObj.start)} – ${DateUtil.fmtHHMM(hourObj.end)} (${hourObj.isDayHour ? 'day' : 'night'} hour, #${hourObj.hourNumber} of 24)`);
-          lines.push(`- Sunrise: ${DateUtil.fmtHHMM(dayData.sunData.sunrise)} · Solar Noon: ${DateUtil.fmtHHMM(dayData.sunData.solarNoon)} · Sunset: ${DateUtil.fmtHHMM(dayData.sunData.sunset)}`);
-          lines.push('');
-          lines.push('## Four Lenses');
-          lines.push(`- Tropical: ${natalRuler.tropicalSymbol || ''} ${natalRuler.tropicalSign || ''} — hour ruler in natal house ${natalRuler.house || '?'}`);
-          lines.push(`- Vedic: Moon in ${dayData.moon.vedicSign} / ${dayData.moon.nakshatra} Pada ${dayData.moon.pada} (lord: ${dayData.moon.nakshatraLord}, nature: ${dayData.moon.nakshatraNature})`);
-          lines.push(`- Kabbalistic: ${hourObj.rulerLabel} through ${hourObj.sefirah} — ${hourObj.theme}`);
-          lines.push(`- Lunar: ${dayData.moon.phaseSymbol} ${dayData.moon.phaseName} ${Math.round(dayData.moon.illuminationPct)}% — Mansion #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} (${dayData.moon.mansionNature})`);
-          lines.push('');
-          lines.push('## Active Transits');
-          if (scored.activeTransits.length === 0) {
-            lines.push('- No classical aspects in orb');
-          } else {
-            for (const t of scored.activeTransits) {
-              lines.push(`- ${t.transiting} ${t.aspectSymbol} Natal ${t.natal} at ${t.minOrbDeg.toFixed(1)}° (${t.applying ? 'applying' : 'separating'}, ${t.nature} nature)`);
+        computePersonalBias(events, hourRuler, moonNatalHouse) {
+          const houseNum = Number(moonNatalHouse);
+          const tiers = [
+            { name: 'exact', N0: 5, minN: 3, matches: events.filter((e) => e.celestialSnapshot?.planetaryHour?.ruler === hourRuler && Number(e.celestialSnapshot?.moon?.natalHouse) === houseNum) },
+            { name: 'byRuler', N0: 10, minN: 3, matches: events.filter((e) => e.celestialSnapshot?.planetaryHour?.ruler === hourRuler) },
+            { name: 'byHouse', N0: 20, minN: 5, matches: events.filter((e) => Number(e.celestialSnapshot?.moon?.natalHouse) === houseNum) }
+          ];
+          for (const tier of tiers) {
+            const n = tier.matches.length;
+            if (n >= tier.minN) {
+              const sum = tier.matches.reduce((acc, e) => acc + StorageModule.normalizeSentiment(e.outcome?.sentiment), 0);
+              const favCount = tier.matches.filter((e) => StorageModule.normalizeSentiment(e.outcome?.sentiment) > 0).length;
+              const friCount = tier.matches.filter((e) => StorageModule.normalizeSentiment(e.outcome?.sentiment) < 0).length;
+              const bias = Math.max(-1.5, Math.min(1.5, Number(((sum / (tier.N0 + n)) * 2).toFixed(3))));
+              const direction = bias >= 0.3 ? 'Favoring' : bias <= -0.3 ? 'Cautious' : 'Neutral';
+              return { bias, tier: tier.name, n, sum, favCount, friCount, direction };
             }
           }
-          lines.push('');
-          lines.push('## Lens Bands (Qualitative)');
-          const bandLabels = {
-            kabbalistic: 'Kabbalistic', vedic: 'Vedic', tropical: 'Tropical',
-            lunar: 'Lunar', transits: 'Transits'
-          };
-          for (const [k, v] of Object.entries(scored.subscores)) {
-            const band = this.qualitativeBand(v);
-            lines.push(`- ${bandLabels[k]}: ${band.label}`);
-          }
-          const biasWord = this.biasWord(scored.biasInfo.bias);
-          if (scored.biasInfo.tier !== 'none') {
-            lines.push(`- Personal Bias: ${biasWord.label} (${scored.biasInfo.n} logs, tier: ${scored.biasInfo.tier})`);
-          } else {
-            lines.push(`- Personal Bias: ${biasWord.label}`);
-          }
-          lines.push('');
-          lines.push('## Deterministic Clauses');
-          for (const c of scored.clauses) {
-            lines.push(`- [${c.factor}] ${c.text}`);
-          }
-          lines.push('');
-          lines.push('## Scope');
-          lines.push(`Day theme: Moon transiting natal House ${moonHouse} (${HOUSE_TOPICS[moonHouse].name})`);
-          lines.push(`Hour vehicle: ${hourObj.rulerLabel} hour, natal ${hourObj.rulerLabel} in House ${natalRuler.house || '?'} (${HOUSE_TOPICS[natalRuler.house]?.name || 'Unknown'})`);
-          if (applyingScope) {
-            lines.push(`User override focus: House ${featHouse} (${featTopic.name})`);
-          }
-          lines.push(`Restriction: Answer only within these house themes. Do not comment on other houses unless a transit explicitly implicates them.`);
-          lines.push('');
-          lines.push('## Question');
-          lines.push(`Given this context, what specific actions for "House ${featHouse} — ${featTopic.name}" would you prioritize in this hour? What risks should I watch within this house theme?`);
-          return lines.join('\n');
+          return { bias: 0, tier: 'none', n: 0, sum: 0, favCount: 0, friCount: 0, direction: 'Neutral' };
         },
+        buildComputationalAdvice({ hourObj, dayData, activeTransits, biasInfo, scopeHouseOverride }) {
+          const moonHouse = Number(dayData.moon.natalHouse);
+          const vehicleHouse = Number(AppState.natalChart?.planets?.[hourObj.rulerLabel]?.house ?? moonHouse);
+          const activeHouse = scopeHouseOverride === 'auto' ? moonHouse : Number(scopeHouseOverride);
+          const moonTopic = HOUSE_TOPICS[moonHouse] || HOUSE_TOPICS[1];
+          const vehTopic = HOUSE_TOPICS[vehicleHouse] || HOUSE_TOPICS[1];
+          const scopeTopic = HOUSE_TOPICS[activeHouse] || moonTopic;
+          const dirWord = dayData.moon.isWaxing ? 'Waxing' : 'Waning';
+          const mansionHint = MANSION_NATURE_TEXT[dayData.moon.mansionNature] || 'shapes timing';
 
-        /* --- TRANSIT WINDOW EXTRACTION (F16.11) --- */
-        extractDayTransits(seriesMap, natalChart, dayStartMs, dayEndMs) {
-          const out = [];
+          const clauses = [
+            { factor: 'tropical', text: `Day theme sits in ${ordinalHouse(moonHouse)} house (${moonTopic.name}) while ${hourObj.rulerLabel} vehicle operates from ${ordinalHouse(vehicleHouse)} house (${vehTopic.name}), shaping ${scopeTopic.karmic}.` },
+            { factor: 'vedic', text: `${dayData.moon.nakshatra} Pada ${dayData.moon.pada} in sidereal ${dayData.moon.vedicSign} (${dayData.moon.nakshatraNature} quality) channels ${scopeTopic.name} through ${hourObj.vedicRuler}.` },
+            { factor: 'kabbalistic', text: `${hourObj.sefirah} (${hourObj.rulerLabel}) focuses ${scopeTopic.name} — ${scopeTopic.karmic}.` },
+            { factor: 'lunar', text: `${dirWord} ${dayData.moon.phaseName} at ${dayData.moon.illuminationPct}% illumination in Mansion #${dayData.moon.mansionNumber} (${dayData.moon.mansionName}, which ${mansionHint}) across ${ordinalHouse(moonHouse)} house (${moonTopic.name}).` },
+            activeTransits.length > 0
+              ? { factor: 'transits', text: `Transiting ${activeTransits[0].transiting} ${activeTransits[0].aspect} natal ${activeTransits[0].natal} at ${activeTransits[0].orbDeg}° (${activeTransits[0].direction}) activates ${ordinalHouse(activeTransits[0].natalHouse || activeHouse)} house (${(HOUSE_TOPICS[activeTransits[0].natalHouse || activeHouse] || scopeTopic).name}).` }
+              : { factor: 'transits', text: `No exact aspect within orb; work steadily within ${ordinalHouse(activeHouse)} house (${scopeTopic.name}).` }
+          ];
+
+          if (biasInfo.tier !== 'none') {
+            clauses.push({ factor: 'bias', text: `Recorded history (${biasInfo.tier}, n=${biasInfo.n}) reads ${biasInfo.direction} for ${hourObj.rulerLabel} hours with Moon in ${ordinalHouse(moonHouse)} house.` });
+          }
+          return { clauses };
+        },
+        scoreHour(hourObj, dayData, natalChart, events, scopeHouseOverride = 'auto') {
+          const { lenses, activeTransits } = this.computeFiveLenses(hourObj, dayData, natalChart, hourObj.start.getTime());
+          const weights = { kabbalistic: 0.2, vedic: 0.2, tropical: 0.2, lunar: 0.2, transits: 0.2 };
+          let sum = 0, wTotal = 0;
+          const bands = {};
+          for (const key of Object.keys(weights)) {
+            const l = lenses[key];
+            if (!l.insufficient && typeof l.score === 'number') {
+              sum += l.score * weights[key];
+              wTotal += weights[key];
+              bands[key] = { ...l, band: this.scoreToBand(l.score) };
+            } else {
+              bands[key] = { ...l, band: { label: 'Insufficient', color: 'slate' } };
+            }
+          }
+          const baseComposite = wTotal > 0 ? sum / wTotal : 5.0;
+          const biasInfo = this.computePersonalBias(events, hourObj.ruler, dayData.moon.natalHouse);
+          const finalScore = Math.max(0, Math.min(10, Number((baseComposite + biasInfo.bias).toFixed(2))));
+          const compositeTier = this.scoreToCompositeTier(finalScore);
+          const advice = this.buildComputationalAdvice({ hourObj, dayData, activeTransits, biasInfo, scopeHouseOverride });
+          const reasons = Object.values(bands).filter((b) => !b.insufficient).map((b) => `${b.reason} [${b.band.label}]`);
+          const vehicleHouse = natalChart?.planets?.[hourObj.rulerLabel]?.house ?? dayData.moon.natalHouse;
+
+          return {
+            score: finalScore, baseScore: Number(baseComposite.toFixed(2)), tier: compositeTier,
+            bands, reasons, activeTransits, biasInfo, advice,
+            context: {
+              dateKey: dayData.dateKey,
+              windowStart: hourObj.start.toISOString(), windowEnd: hourObj.end.toISOString(),
+              windowLabel: `${DateUtil.fmtHHMM(hourObj.start)}–${DateUtil.fmtHHMM(hourObj.end)}`,
+              planetaryHour: {
+                index: hourObj.index, hourNumber: hourObj.hourNumber, isDayHour: hourObj.isDayHour,
+                ruler: hourObj.ruler, rulerLabel: hourObj.rulerLabel, rulerSymbol: hourObj.rulerSymbol,
+                vedicRuler: hourObj.vedicRuler, sefirah: hourObj.sefirah, vehicleHouse
+              },
+              moon: { ...dayData.moon }, lenses: bands, activeTransits, biasInfo, advice
+            }
+          };
+        },
+        buildDayRecord(dayDate, natalChart, observerLat, observerLon, seriesMap) {
+          const dateKey = DateUtil.toLocalDateKey(dayDate);
+          const dayStartMs = dayDate.getTime(), dayEndMs = dayStartMs + 86400000;
+          const noonMs = dayStartMs + 12 * 3600000;
+          const sunLon = this.interpolateLonAt(seriesMap.Sun, noonMs);
+          const moonLon = this.interpolateLonAt(seriesMap.Moon, noonMs);
+          const phase = EphemerisEngine.getLunarPhase(sunLon, moonLon);
+          const vedicMoon = EphemerisEngine.getVedicDetails(moonLon, new Date(noonMs));
+          const mansion = EphemerisEngine.getArabicMansion(moonLon);
+          const natalHouse = EphemerisEngine.computeEqualHouse(moonLon, natalChart.ascendant.lon);
+
+          const dayTransits = [];
           for (const tBody of BODIES) {
             const series = seriesMap[tBody];
             for (const nBody of BODIES) {
-              const natalLon = natalChart.planets[nBody].lon;
+              const nLon = natalChart.planets[nBody].lon;
               for (const asp of ASPECTS) {
-                const result = this.extractTransitWindows(series, natalLon, asp, dayStartMs, dayEndMs);
-                if (result) {
-                  result.natal = nBody;
-                  out.push(result);
+                const { windows, minOrb } = this.extractTransitWindowsForDay(series, nLon, asp, dayStartMs, dayEndMs);
+                if (windows.length > 0) {
+                  dayTransits.push({
+                    transitId: `${tBody}_${asp.name}_${nBody}`, transiting: tBody,
+                    aspect: asp.name, aspectSymbol: asp.symbol, aspectAngle: asp.angle,
+                    natal: nBody, natalHouse: natalChart.planets[nBody].house,
+                    minOrbDeg: minOrb, maxOrb: asp.orb, weight: asp.weight, nature: asp.nature,
+                    activeWindows: windows, _series: series
+                  });
                 }
               }
             }
           }
-          return out;
-        },
 
-        /* --- FULL 30-DAY GENERATION (F16.9-F16.11) --- */
+          let flowScore = 0, frictionScore = 0, shiftScore = 0;
+          for (const tr of dayTransits) {
+            const tightness = Math.max(0.25, 1 - tr.minOrbDeg / tr.maxOrb);
+            if (tr.nature === 'flow') flowScore += tightness;
+            else if (tr.nature === 'friction') frictionScore += tightness;
+            else shiftScore += tightness * 1.15;
+          }
+          const regime = (frictionScore > flowScore && frictionScore >= shiftScore) ? 'friction'
+            : (shiftScore > flowScore && shiftScore > frictionScore) ? 'shift' : 'flow';
+
+          const sunHours = EphemerisEngine.computePlanetaryHoursForDay(dayDate, observerLat, observerLon);
+          const dayObj = {
+            dateKey, dateObj: dayDate, regime,
+            flowScore: Number(flowScore.toFixed(2)), frictionScore: Number(frictionScore.toFixed(2)), shiftScore: Number(shiftScore.toFixed(2)),
+            moon: { ...phase, ...vedicMoon, ...mansion, natalHouse },
+            transits: dayTransits, sunData: sunHours, scoredHours: []
+          };
+
+          const hourlyScores = sunHours.hours.map((h) => {
+            const sc = this.scoreHour(h, dayObj, natalChart, [], 'auto');
+            dayObj.scoredHours.push({ hour: h, scored: sc });
+            return sc.score;
+          });
+          const avgHourly = hourlyScores.reduce((a, b) => a + b, 0) / Math.max(1, hourlyScores.length);
+          const regimeAdj = regime === 'flow' ? 0.35 : regime === 'friction' ? -0.35 : 0.1;
+          dayObj.dayScore = Math.max(0, Math.min(10, Number((avgHourly + regimeAdj).toFixed(2))));
+          dayObj.dayTier = this.scoreToCompositeTier(dayObj.dayScore);
+          return dayObj;
+        },
         generateForecast(natalChart, observerLat, observerLon, daysCount = 30) {
           const todayStart = DateUtil.startOfLocalDay(new Date());
-          const scanStartMs = todayStart.getTime();
-          const scanEndMs = todayStart.getTime() + (daysCount + 1) * 86400000;
+          const scanStart = DateUtil.addDays(todayStart, -1);
+          const scanEnd = DateUtil.addDays(todayStart, daysCount + 1);
+          const seriesMap = Object.fromEntries(BODIES.map((b) => [b, this.buildSampleSeries(b, scanStart.getTime(), scanEnd.getTime())]));
+          this.verifyInterpolation(seriesMap, scanStart.getTime(), scanEnd.getTime());
 
-          const seriesMap = {};
-          for (const body of BODIES) {
-            seriesMap[body] = this.buildSampleSeries(body, scanStartMs, scanEndMs);
-          }
-          this.verifyInterpolation(seriesMap, scanStartMs, scanEndMs);
-
-          const days = [];
-          for (let dIdx = 0; dIdx < daysCount; dIdx++) {
-            const dayDate = DateUtil.addDays(todayStart, dIdx);
-            const dateKey = DateUtil.toLocalDateKey(dayDate);
-            const dayStartMs = dayDate.getTime();
-            const dayEndMs = dayStartMs + 86400000 - 1;
-            const noonProbe = new Date(dayStartMs + 12 * 3600000);
-
-            const sunLon = EphemerisEngine.getBodyLongitude('Sun', noonProbe);
-            const moonLon = EphemerisEngine.getBodyLongitude('Moon', noonProbe);
-            const phase = EphemerisEngine.getLunarPhase(sunLon, moonLon);
-            const tropMoon = EphemerisEngine.getTropicalSign(moonLon);
-            const vedicMoon = EphemerisEngine.getVedicDetails(moonLon, noonProbe);
-            const mansion = EphemerisEngine.getArabicMansion(moonLon);
-            const natalHouse = EphemerisEngine.computeEqualHouse(moonLon, natalChart.ascendant.lon);
-
-            const transits = this.extractDayTransits(seriesMap, natalChart, dayStartMs, dayEndMs);
-
-            let flowScore = 0, frictionScore = 0, shiftScore = 0;
-            for (const tr of transits) {
-              const tightness = Math.max(0.25, 1 - tr.minOrbDeg / tr.maxOrb);
-              if (tr.nature === 'flow') flowScore += tightness;
-              else if (tr.nature === 'friction') frictionScore += tightness;
-              else shiftScore += tightness * 1.15;
+          const yesterdayDay = this.buildDayRecord(scanStart, natalChart, observerLat, observerLon, seriesMap);
+          const days = Array.from({ length: daysCount }, (_, i) => this.buildDayRecord(DateUtil.addDays(todayStart, i), natalChart, observerLat, observerLon, seriesMap));
+          return {
+            generatedAt: new Date().toISOString(),
+            yesterdayDay, days,
+            monthlyArc: this.buildMonthlyArcAndWeeks(days),
+            windows: this.detectContiguousWindows(days)
+          };
+        },
+        topKey(map) {
+          return Object.entries(map).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+        },
+        buildMonthlyArcAndWeeks(days) {
+          const houseCounts = {}, transitCounts = {};
+          for (const d of days) {
+            houseCounts[d.moon.natalHouse] = (houseCounts[d.moon.natalHouse] || 0) + 1;
+            for (const tr of d.transits) {
+              const k = `${tr.transiting} ${tr.aspectSymbol} Natal ${tr.natal}`;
+              transitCounts[k] = (transitCounts[k] || 0) + 1;
             }
-            let regime = 'flow';
-            if (frictionScore > flowScore && frictionScore >= shiftScore) regime = 'friction';
-            else if (shiftScore > flowScore && shiftScore > frictionScore) regime = 'shift';
-
-            const sunHours = EphemerisEngine.computePlanetaryHoursForDay(dayDate, observerLat, observerLon);
-
-            days.push({
-              dateKey, dateObj: dayDate, regime,
-              flowScore: Number(flowScore.toFixed(2)),
-              frictionScore: Number(frictionScore.toFixed(2)),
-              shiftScore: Number(shiftScore.toFixed(2)),
-              moon: {
-                ...phase, ...tropMoon, ...vedicMoon, ...mansion, natalHouse
-              },
-              transits,
-              sunData: sunHours
+          }
+          const topHouses = Object.entries(houseCounts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([h]) => Number(h));
+          const topTransit = this.topKey(transitCounts) || 'Lunar house progression';
+          const weeks = [];
+          for (let w = 0; w < 4; w++) {
+            const slice = days.slice(w * 7, Math.min(days.length, (w + 1) * 7));
+            if (!slice.length) continue;
+            const wHouse = {}, wAspect = {};
+            for (const d of slice) {
+              wHouse[d.moon.natalHouse] = (wHouse[d.moon.natalHouse] || 0) + 1;
+              for (const tr of d.transits) {
+                const lbl = `${tr.transiting} ${tr.aspectSymbol} Natal ${tr.natal}`;
+                wAspect[lbl] = (wAspect[lbl] || 0) + 1;
+              }
+            }
+            const domHouse = Number(this.topKey(wHouse) || 1);
+            const topic = HOUSE_TOPICS[domHouse] || HOUSE_TOPICS[1];
+            weeks.push({
+              weekNumber: w + 1, rangeLabel: `${slice[0].dateKey} → ${slice[slice.length - 1].dateKey}`,
+              house: domHouse, houseOrdinal: ordinalHouse(domHouse), houseName: topic.name,
+              karmicTheme: topic.karmic, dominantAspect: this.topKey(wAspect) || 'Steady lunar transit'
             });
           }
-          return { generatedAt: new Date().toISOString(), days };
+          const summary = topHouses.length
+            ? `Across this 30-day cycle, Moon activity concentrates in ${topHouses.map((h) => `${ordinalHouse(h)} house (${HOUSE_TOPICS[h]?.name || ''})`).join(', ')}, with recurring ${topTransit} aspects shaping momentum.`
+            : `Across this 30-day cycle, lunar houses progress steadily alongside ${topTransit}.`;
+          return { summary, dominantTransit: topTransit, weeks };
         },
-
-        /* --- WINDOW FORECASTER (F11: contiguous blocks) --- */
-        getRankedWindows(forecast, natalChart, events, maxDays = 7) {
-          if (!forecast || !forecast.days) return [];
-          const nowMs = Date.now();
-          const candidates = [];
-          const slice = forecast.days.slice(0, maxDays);
-          for (const dayData of slice) {
-            for (const hourObj of dayData.sunData.hours) {
-              if (hourObj.end.getTime() < nowMs) continue;
-              const scored = this.scoreHour(hourObj, dayData, natalChart, events);
-              candidates.push({ dayData, hourObj, scored });
-            }
+        detectContiguousWindows(days) {
+          const flat = days.flatMap((d) => d.scoredHours.map((e) => ({ day: d, hour: e.hour, scored: e.scored })));
+          const threshold = 6.35, blocks = [];
+          let cur = [];
+          for (const item of flat) {
+            if (item.scored.score >= threshold) cur.push(item);
+            else if (cur.length) { blocks.push(cur); cur = []; }
           }
-          candidates.sort((a, b) => b.scored.total - a.scored.total);
-          const top = candidates.slice(0, 8);
-          return top.map((c) => ({
-            dateKey: c.dayData.dateKey,
-            hourIndex: c.hourObj.index,
-            hourStart: c.hourObj.start,
-            hourEnd: c.hourObj.end,
-            ruler: c.hourObj.ruler,
-            rulerLabel: c.hourObj.rulerLabel,
-            rulerSymbol: c.hourObj.rulerSymbol,
-            sefirah: c.hourObj.sefirah,
-            moonHouse: c.dayData.moon.natalHouse,
-            total: c.scored.total,
-            tier: c.scored.tier,
-            biasInfo: c.scored.biasInfo,
-            activeTransits: c.scored.activeTransits
-          }));
+          if (cur.length) blocks.push(cur);
+
+          return blocks.map((blk, idx) => {
+            const first = blk[0], last = blk[blk.length - 1];
+            const avgScore = blk.reduce((s, x) => s + x.scored.score, 0) / blk.length;
+            const hCounts = {};
+            for (const x of blk) hCounts[x.day.moon.natalHouse] = (hCounts[x.day.moon.natalHouse] || 0) + 1;
+            const domHouse = Number(this.topKey(hCounts) || first.day.moon.natalHouse);
+            const topic = HOUSE_TOPICS[domHouse] || HOUSE_TOPICS[1];
+            const leadTr = blk.find((x) => x.scored.activeTransits.length > 0)?.scored.activeTransits[0];
+            const transitContext = leadTr
+              ? `${leadTr.transiting} ${leadTr.aspectSymbol} Natal ${leadTr.natal} in ${ordinalHouse(leadTr.natalHouse || domHouse)} house`
+              : `${first.hour.rulerSymbol} ${first.hour.rulerLabel} (${first.hour.sefirah})`;
+            const spanDays = Math.max(1, Math.round((last.hour.end.getTime() - first.hour.start.getTime()) / 86400000));
+            const purposeLine = blk.length >= 18 ? `Extended ${spanDays}-day sustained window in ${ordinalHouse(domHouse)} house (${topic.name})`
+              : blk.length >= 3 ? `${blk.length}-hour aligned stretch centered on ${topic.name}`
+              : `Focused single-hour window in ${ordinalHouse(domHouse)} house (${topic.name})`;
+            return {
+              id: `win_${idx}`, score: Number(avgScore.toFixed(2)), tier: this.scoreToCompositeTier(avgScore),
+              hourCount: blk.length, dateKey: first.day.dateKey,
+              startTime: DateUtil.fmtHHMM(first.hour.start), endTime: DateUtil.fmtHHMM(last.hour.end),
+              primaryHourIndex: first.hour.index,
+              houseContext: `${ordinalHouse(domHouse)} house (${topic.name}) • ${transitContext}`,
+              purposeLine
+            };
+          }).sort((a, b) => b.score - a.score).slice(0, 10);
+        },
+        renderPromptPackage(context, questionText = '') {
+          const chart = AppState.natalChart;
+          const moonHouse = Number(context.moon.natalHouse);
+          const vehicleHouse = Number(context.planetaryHour.vehicleHouse || moonHouse);
+          const scopeHouse = AppState.scopeHouseOverride === 'auto' ? moonHouse : Number(AppState.scopeHouseOverride);
+          const moonTopic = HOUSE_TOPICS[moonHouse] || HOUSE_TOPICS[1];
+          const vehTopic = HOUSE_TOPICS[vehicleHouse] || HOUSE_TOPICS[1];
+          const scopeTopic = HOUSE_TOPICS[scopeHouse] || moonTopic;
+          const otherHouses = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+            .filter((h) => h !== moonHouse && h !== vehicleHouse && h !== scopeHouse)
+            .map((h) => `${ordinalHouse(h)} (${HOUSE_TOPICS[h].name})`).join(', ');
+
+          const planetLines = chart
+            ? [
+                `- Ascendant: ${chart.ascendant.tropicalSign} (Vedic ${chart.ascendant.vedicSign}, ${chart.ascendant.nakshatra} Pada ${chart.ascendant.pada})`,
+                ...BODIES.map((b) => {
+                  const p = chart.planets[b];
+                  return `- ${b}: Tropical ${p.tropicalSign} ${p.degreeInSign.toFixed(1)}°, Vedic ${p.vedicSign} (${p.nakshatra} Pada ${p.pada}), Equal House ${p.house}`;
+                })
+              ].join('\n')
+            : '- Natal chart pending';
+
+          const transitLines = context.activeTransits.length
+            ? context.activeTransits.map((t) => `- ${t.transiting} ${t.aspect} Natal ${t.natal} (orb ${t.orbDeg}°, ${t.direction}, natal house ${t.natalHouse})`).join('\n')
+            : '- No active aspect within orb';
+
+          const question = (questionText || '').trim() || `How should I focus ${scopeTopic.name} during the ${context.planetaryHour.rulerLabel} hour (${context.windowLabel}) given ${moonTopic.name} as today's lunar house?`;
+
+          return [
+            '## 1. Natal Foundation', planetLines, '',
+            '## 2. Current Context',
+            `- Date & Window: ${context.dateKey} ${context.windowLabel}`,
+            `- Planetary Hour: ${context.planetaryHour.rulerLabel} (${context.planetaryHour.vedicRuler} / ${context.planetaryHour.sefirah}), natal vehicle in ${ordinalHouse(vehicleHouse)} house`,
+            `- Lunar State: ${context.moon.phaseName} (${context.moon.illuminationPct}%), Vedic ${context.moon.vedicSign} (${context.moon.nakshatra} Pada ${context.moon.pada}), Arabic Mansion #${context.moon.mansionNumber} (${context.moon.mansionName}), transiting ${ordinalHouse(moonHouse)} natal house`,
+            '- Active Transits:', transitLines, '',
+            '## 3. Deterministic Clauses',
+            context.advice.clauses.map((c, i) => `${i + 1}. [${c.factor}] ${c.text}`).join('\n'), '',
+            '## 4. Scope + Question',
+            `Day theme: Moon transiting natal House ${moonHouse} (${moonTopic.name})`,
+            `Hour vehicle: ${context.planetaryHour.rulerLabel} hour, natal ${context.planetaryHour.rulerLabel} in House ${vehicleHouse} (${vehTopic.name})`,
+            `Active focus scope: House ${scopeHouse} (${scopeTopic.name} — ${scopeTopic.karmic})`,
+            `Restriction: Stay grounded in House ${moonHouse}, House ${vehicleHouse}, and House ${scopeHouse} themes unless an explicit transit implicates another house; avoid unrequested commentary on ${otherHouses}.`,
+            `Question: ${question}`
+          ].join('\n');
         }
       };
 
       /* ==================== MAP CONTROLLER ==================== */
       const MapController = {
         map: null, marker: null,
-        init(lat = 10.1667, lon = -61.4667) {
+        init(initialLat = 10.1667, initialLon = -61.4667) {
           const el = document.getElementById('birth-map');
           if (!el || typeof L === 'undefined') return;
           if (this.map) { setTimeout(() => this.map.invalidateSize(), 60); return; }
-          this.map = L.map('birth-map', { zoomControl: true }).setView([lat, lon], 4);
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 18, attribution: '&copy; OpenStreetMap'
-          }).addTo(this.map);
-          this.marker = L.marker([lat, lon], { draggable: true }).addTo(this.map);
-          this.map.on('click', (e) => this.setCoords(e.latlng.lat, e.latlng.lng, false));
+          this.map = L.map('birth-map', { zoomControl: true }).setView([initialLat, initialLon], 4);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(this.map);
+          this.marker = L.marker([initialLat, initialLon], { draggable: true }).addTo(this.map);
+          this.map.on('click', (e) => this.setCoordinates(e.latlng.lat, e.latlng.lng, false));
           this.marker.on('dragend', () => {
-            const p = this.marker.getLatLng();
-            this.setCoords(p.lat, p.lng, false);
+            const pos = this.marker.getLatLng();
+            this.setCoordinates(pos.lat, pos.lng, false);
           });
         },
-        setCoords(lat, lon, pan = true) {
-          const clat = Math.max(-89.9, Math.min(89.9, Number(lat)));
-          const clon = Math.max(-180, Math.min(180, Number(lon)));
+        setCoordinates(lat, lon, pan = true) {
+          const cLat = Math.max(-89.9, Math.min(89.9, Number(lat)));
+          const cLon = Math.max(-180, Math.min(180, Number(lon)));
           const latEl = document.getElementById('input-birth-lat');
           const lonEl = document.getElementById('input-birth-lon');
-          if (latEl) latEl.value = clat.toFixed(4);
-          if (lonEl) lonEl.value = clon.toFixed(4);
+          if (latEl) latEl.value = cLat.toFixed(4);
+          if (lonEl) lonEl.value = cLon.toFixed(4);
           if (this.map && this.marker) {
-            this.marker.setLatLng([clat, clon]);
-            if (pan) this.map.setView([clat, clon], 6);
+            this.marker.setLatLng([cLat, cLon]);
+            if (pan) this.map.setView([cLat, cLon], 6);
           }
         }
       };
 
       /* ==================== UI CONTROLLER ==================== */
       const ChronographUI = {
-        hydrateSelects(defaultTz = -4) {
-          // Timezone select — populated dynamically, no static options in HTML
+        hydrateStaticSelects() {
           const tzEl = document.getElementById('input-tz');
-          if (tzEl) {
-            const offsets = Array.from({ length: 27 }, (_, i) => i - 12).map((h) => ({
-              value: h,
-              label: TZ_LABELS[String(h)] || `UTC${h >= 0 ? `+${h}` : h}`
+          if (tzEl && !tzEl.options.length) {
+            const tzOpts = Array.from({ length: 27 }, (_, i) => i - 12).map((h) => ({
+              value: h, label: TZ_LABELS[String(h)] || `UTC${h >= 0 ? `+${h}` : h}`
             }));
-            tzEl.innerHTML = renderOptions(offsets, defaultTz);
+            tzEl.innerHTML = renderOptions(tzOpts, -4);
           }
-          // Ruler filter — populated dynamically
           const rulerFilter = document.getElementById('journal-filter-ruler');
           if (rulerFilter && rulerFilter.options.length <= 1) {
-            const rulers = [
-              { value: 'all', label: 'All Rulers' },
-              ...['sun','moon','mercury','venus','mars','jupiter','saturn'].map((r) => ({
-                value: r, label: `${PLANET_META[r].symbol} ${PLANET_META[r].label} (${PLANET_META[r].vedic})`
-              }))
-            ];
-            rulerFilter.innerHTML = renderOptions(rulers, 'all');
+            const rOpts = Object.entries(PLANET_META).map(([k, m]) => ({ value: k, label: `${m.symbol} ${m.label} (${m.vedic})` }));
+            rulerFilter.insertAdjacentHTML('beforeend', renderOptions(rOpts, ''));
           }
-          // House filter — populated dynamically with house names
           const houseFilter = document.getElementById('journal-filter-house');
           if (houseFilter && houseFilter.options.length <= 1) {
-            const houses = [
-              { value: 'all', label: 'All Houses' },
-              ...Array.from({ length: 12 }, (_, i) => ({
-                value: i + 1,
-                label: `House ${i + 1} — ${HOUSE_TOPICS[i + 1].name}`
-              }))
-            ];
-            houseFilter.innerHTML = renderOptions(houses, 'all');
+            const hOpts = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `House ${i + 1}` }));
+            houseFilter.insertAdjacentHTML('beforeend', renderOptions(hOpts, ''));
           }
         },
-
+        bandBadgeClasses(color) {
+          const map = {
+            emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+            teal:    'bg-teal-500/15 text-teal-300 border-teal-500/40',
+            slate:   'bg-slate-800 text-slate-200 border-slate-700',
+            amber:   'bg-amber-500/15 text-amber-200 border-amber-500/40',
+            rose:    'bg-rose-500/15 text-rose-300 border-rose-500/40'
+          };
+          return map[color] || map.slate;
+        },
+        tierBadgeClasses(tier) {
+          return tier === 'Favorable' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : tier === 'Caution' ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+            : 'bg-slate-800 text-slate-200 border-slate-700';
+        },
+        renderQualitativeBreakdown(bands, biasInfo) {
+          const rows = [bands.kabbalistic, bands.vedic, bands.tropical, bands.lunar, bands.transits].map((b) => `
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/60 last:border-b-0">
+              <span class="text-slate-200 text-[11px] leading-snug">${esc(b.reason)}</span>
+              <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold shrink-0 ${this.bandBadgeClasses(b.band?.color)}">${esc(b.band?.label || 'Neutral')}</span>
+            </div>
+          `).join('');
+          const biasColor = biasInfo.direction === 'Favoring' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : biasInfo.direction === 'Cautious' ? 'bg-amber-500/15 text-amber-200 border-amber-500/40'
+            : 'bg-slate-800 text-slate-300 border-slate-700';
+          return `
+            <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 space-y-1.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lens Breakdown</div>
+              <div>${rows}</div>
+              <div class="pt-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-slate-400">Personal history (${biasInfo.tier === 'none' ? 'baseline' : `${esc(biasInfo.tier)}, ${biasInfo.favCount}👍 / ${biasInfo.friCount}👎`})</span>
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ${biasColor}">${esc(biasInfo.direction)}</span>
+              </div>
+            </div>
+          `;
+        },
+        renderClauseBlock(advice) {
+          const items = (advice?.clauses || []).map((c) => `
+            <li class="flex items-start gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 text-[9px] uppercase tracking-wider shrink-0 mt-0.5">${esc(c.factor)}</span>
+              <span class="text-slate-200">${esc(c.text)}</span>
+            </li>
+          `).join('');
+          return `<div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 space-y-1.5 text-[11px]"><div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Computational Guidance</div><ul class="space-y-1.5">${items}</ul></div>`;
+        },
         switchTab(tabName) {
           const tabs = ['now', 'forecast', 'journal', 'chart'];
           const target = tabs.includes(tabName) ? tabName : 'now';
           AppState.activeTab = target;
           StorageModule.saveActiveTab(target);
+
           for (const t of tabs) {
             const view = document.getElementById(`view-${t}`);
             const btn = document.querySelector(`.tab-btn[data-tab="${t}"]`);
             if (view) view.classList.toggle('is-active', t === target);
             if (btn) {
-              if (t === target) {
-                btn.classList.remove('text-slate-400', 'border-transparent');
-                btn.classList.add('text-amber-300', 'bg-amber-400/5', 'border-amber-400');
-                btn.setAttribute('aria-current', 'page');
-              } else {
-                btn.classList.add('text-slate-400', 'border-transparent');
-                btn.classList.remove('text-amber-300', 'bg-amber-400/5', 'border-amber-400');
-                btn.removeAttribute('aria-current');
-              }
+              btn.classList.toggle('text-amber-300', t === target);
+              btn.classList.toggle('bg-amber-400/5', t === target);
+              btn.classList.toggle('border-amber-400', t === target);
+              btn.classList.toggle('text-slate-400', t !== target);
+              btn.classList.toggle('border-transparent', t !== target);
+              if (t === target) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
             }
           }
-          if (target === 'now') {
-            if (AppState.forecast && AppState.drawer.mode === 'inline') this.mountTodayInlineWheel();
-          } else if (target === 'forecast') {
-            if (AppState.forecast) {
-              this.renderCalendar();
-              this.renderDailyScoreCard(AppState.selectedCalendarDateKey || AppState.forecast.days[0].dateKey);
-              this.renderMonthlyArc();
-              this.renderWeekReview();
-              this.renderForecaster();
-            }
-          } else if (target === 'journal') {
-            this.renderJournal();
-          } else if (target === 'chart') {
-            MapController.init(
-              ObserverPipeline.observers.birth?.lat ?? 10.1667,
-              ObserverPipeline.observers.birth?.lon ?? -61.4667
-            );
+
+          if (target === 'now' && AppState.forecast && AppState.drawer.mode === 'inline') this.mountTodayInlineWheel();
+          else if (target === 'forecast' && AppState.forecast) {
+            this.renderCalendar();
+            this.renderDailyScoreCard(AppState.selectedCalendarDateKey || AppState.forecast.days[0].dateKey);
+            this.renderMonthlyArcAndWeeks();
+            this.renderForecaster();
+          } else if (target === 'journal') this.renderJournal();
+          else if (target === 'chart') {
+            const birthObs = ObserverPipeline.get('birth');
+            MapController.init(birthObs?.lat ?? 10.1667, birthObs?.lon ?? -61.4667);
           }
         },
-
         resolvePlanetaryDayForNow() {
-          if (!AppState.forecast || !AppState.forecast.days.length) return null;
+          if (!AppState.forecast?.days?.length) return null;
           const now = new Date();
           const todayKey = DateUtil.toLocalDateKey(now);
-          const todayIdx = AppState.forecast.days.findIndex((d) => d.dateKey === todayKey);
-          const todayData = todayIdx >= 0 ? todayData : AppState.forecast.days[0];
-          const actualToday = todayIdx >= 0 ? AppState.forecast.days[todayIdx] : AppState.forecast.days[0];
-          const obs = ObserverPipeline.get('current') || ObserverPipeline.get('birth');
-          if (now < actualToday.sunData.sunrise) {
-            const yKey = DateUtil.toLocalDateKey(DateUtil.addDays(DateUtil.startOfLocalDay(now), -1));
-            const y = AppState.forecast.days.find((d) => d.dateKey === yKey);
-            if (y) return y;
-          }
-          return actualToday;
+          const todayData = AppState.forecast.days.find((d) => d.dateKey === todayKey) || AppState.forecast.days[0];
+          return (now < todayData.sunData.sunrise && AppState.forecast.yesterdayDay) ? AppState.forecast.yesterdayDay : todayData;
         },
-
         mountTodayInlineWheel() {
           const dayData = this.resolvePlanetaryDayForNow();
           if (!dayData) return;
           document.getElementById('now-sunrise').textContent = DateUtil.fmtHHMM(dayData.sunData.sunrise);
           document.getElementById('now-solarnoon').textContent = DateUtil.fmtHHMM(dayData.sunData.solarNoon);
           document.getElementById('now-sunset').textContent = DateUtil.fmtHHMM(dayData.sunData.sunset);
+
           const nowMs = Date.now();
           let activeIdx = dayData.sunData.hours.findIndex((h) => nowMs >= h.start.getTime() && nowMs < h.end.getTime());
           if (activeIdx < 0) activeIdx = 0;
+
           const prevSelected = AppState.drawer.mode === 'inline' && AppState.drawer.userSelectedManual
             ? AppState.drawer.selectedHourIndex : activeIdx;
-          AppState.drawer.mode = 'inline';
-          AppState.drawer.dateKey = dayData.dateKey;
-          AppState.drawer.dayData = dayData;
-          AppState.drawer.hourList = dayData.sunData.hours;
-          AppState.drawer.activeHourIndex = activeIdx;
-          AppState.drawer.selectedHourIndex = prevSelected;
-          AppState.drawer.isTodayView = true;
+
+          Object.assign(AppState.drawer, {
+            mode: 'inline', dateKey: dayData.dateKey, dayData,
+            hourList: dayData.sunData.hours, activeHourIndex: activeIdx,
+            selectedHourIndex: prevSelected, isTodayView: true
+          });
+
           const drawerRoot = document.getElementById('drawer-wheel-root');
           if (drawerRoot) drawerRoot.innerHTML = '';
-          const nowRoot = document.getElementById('now-wheel-root');
-          this.renderHorizonWheelInto(nowRoot);
+          this.renderHorizonWheelInto(document.getElementById('now-wheel-root'));
           this.renderNowLunarLenses(dayData);
           this.startSyncTimer();
         },
-
-        openDayDrawer(dateKey, triggerEl = null) {
+        openDayDrawer(dateKey, triggerEl = null, presetHourIndex = null) {
           if (!AppState.forecast) return;
           const dayData = AppState.forecast.days.find((d) => d.dateKey === dateKey);
           if (!dayData) return;
+
           AppState.selectedCalendarDateKey = dateKey;
           this.renderDailyScoreCard(dateKey);
           AppState.lastTriggerEl = triggerEl;
-          const todayKey = DateUtil.toLocalDateKey(new Date());
-          const isToday = dateKey === todayKey;
+
+          const isToday = dateKey === DateUtil.toLocalDateKey(new Date());
           const nowMs = Date.now();
           let activeIdx = isToday ? dayData.sunData.hours.findIndex((h) => nowMs >= h.start.getTime() && nowMs < h.end.getTime()) : 0;
           if (activeIdx < 0) activeIdx = 0;
-          AppState.drawer.mode = 'modal';
-          AppState.drawer.dateKey = dateKey;
-          AppState.drawer.dayData = dayData;
-          AppState.drawer.hourList = dayData.sunData.hours;
-          AppState.drawer.activeHourIndex = activeIdx;
-          AppState.drawer.selectedHourIndex = activeIdx;
-          AppState.drawer.isTodayView = isToday;
-          AppState.drawer.userSelectedManual = false;
+
+          Object.assign(AppState.drawer, {
+            mode: 'modal', dateKey, dayData, hourList: dayData.sunData.hours,
+            activeHourIndex: activeIdx,
+            selectedHourIndex: Number.isInteger(presetHourIndex) ? Math.max(0, Math.min(23, presetHourIndex)) : activeIdx,
+            isTodayView: isToday, userSelectedManual: Number.isInteger(presetHourIndex)
+          });
+
           const nowRoot = document.getElementById('now-wheel-root');
           if (nowRoot) nowRoot.innerHTML = '';
+
           document.getElementById('drawer-day-title').textContent = `${dateKey} • ${dayData.moon.phaseSymbol} ${dayData.moon.phaseName}`;
-          document.getElementById('drawer-day-subtitle').textContent = `Sunrise ${DateUtil.fmtHHMM(dayData.sunData.sunrise)} • Sunset ${DateUtil.fmtHHMM(dayData.sunData.sunset)} • Regime: ${dayData.regime.toUpperCase()}`;
-          const drawerRoot = document.getElementById('drawer-wheel-root');
-          this.renderHorizonWheelInto(drawerRoot);
-          const backdrop = document.getElementById('day-drawer-backdrop');
-          backdrop.classList.remove('hidden');
+          document.getElementById('drawer-day-subtitle').textContent = `Sunrise ${DateUtil.fmtHHMM(dayData.sunData.sunrise)} • Sunset ${DateUtil.fmtHHMM(dayData.sunData.sunset)} • ${ordinalHouse(dayData.moon.natalHouse)} House Moon`;
+
+          this.renderHorizonWheelInto(document.getElementById('drawer-wheel-root'));
+          document.getElementById('day-drawer-backdrop').classList.remove('hidden');
           document.getElementById('btn-close-drawer').focus();
           this.startSyncTimer();
         },
-
         closeDayDrawer() {
-          const backdrop = document.getElementById('day-drawer-backdrop');
-          backdrop.classList.add('hidden');
+          document.getElementById('day-drawer-backdrop').classList.add('hidden');
           const drawerRoot = document.getElementById('drawer-wheel-root');
           if (drawerRoot) drawerRoot.innerHTML = '';
           AppState.drawer.mode = 'inline';
@@ -1692,127 +1644,101 @@
           if (AppState.activeTab === 'now') this.mountTodayInlineWheel();
           if (AppState.lastTriggerEl && typeof AppState.lastTriggerEl.focus === 'function') AppState.lastTriggerEl.focus();
         },
-
         startSyncTimer() {
           if (AppState.drawer.syncTimer) clearInterval(AppState.drawer.syncTimer);
           AppState.drawer.syncTimer = setInterval(() => {
+            const nowStr = DateUtil.fmtHHMM(new Date());
             const centerTimeEl = document.getElementById('clock-center-time');
-            if (centerTimeEl) centerTimeEl.textContent = DateUtil.fmtHHMM(new Date());
+            if (centerTimeEl && AppState.drawer.isTodayView && AppState.drawer.selectedHourIndex === AppState.drawer.activeHourIndex) {
+              centerTimeEl.textContent = nowStr;
+            }
+            const refNowEl = document.getElementById('dial-ref-now');
+            if (refNowEl) refNowEl.textContent = `NOW ${nowStr}`;
+
             if (!AppState.drawer.isTodayView || !AppState.drawer.hourList.length) return;
             const nowMs = Date.now();
             const newActive = AppState.drawer.hourList.findIndex((h) => nowMs >= h.start.getTime() && nowMs < h.end.getTime());
             if (newActive >= 0 && newActive !== AppState.drawer.activeHourIndex) {
               AppState.drawer.activeHourIndex = newActive;
               if (!AppState.drawer.userSelectedManual) AppState.drawer.selectedHourIndex = newActive;
-              const targetRoot = AppState.drawer.mode === 'modal'
-                ? document.getElementById('drawer-wheel-root')
-                : document.getElementById('now-wheel-root');
+              const targetRoot = AppState.drawer.mode === 'modal' ? document.getElementById('drawer-wheel-root') : document.getElementById('now-wheel-root');
               if (targetRoot) this.renderHorizonWheelInto(targetRoot);
             }
           }, 15000);
         },
-
         renderHorizonWheelInto(containerEl) {
-          if (!containerEl || !AppState.drawer.dayData || !AppState.natalChart) return;
+          if (!containerEl || !AppState.drawer.dayData) return;
+          const draftNote = containerEl.querySelector('#hour-log-note')?.value ?? '';
+          const draftPromptQ = containerEl.querySelector('#hour-prompt-question')?.value ?? '';
           const { dayData, hourList, activeHourIndex, selectedHourIndex, isTodayView } = AppState.drawer;
           const events = StorageModule.loadEvents();
-          const cx = 170, cy = 170, rOuter = 152, rInner = 76;
-          const polarToCart = (angDeg, r) => ({ x: cx + r * Math.cos(angDeg * Math.PI / 180), y: cy + r * Math.sin(angDeg * Math.PI / 180) });
 
-          let slicesSVG = '';
+          const totalDayMs = Math.max(1, dayData.sunData.sunset.getTime() - dayData.sunData.sunrise.getTime());
+          const totalNightMs = Math.max(1, dayData.sunData.nextSunrise.getTime() - dayData.sunData.sunset.getTime());
+          const totalCycleMs = totalDayMs + totalNightMs;
+          const cx = 170, cy = 170, rOuter = 152, rInner = 76;
+          const polarToCart = (deg, r) => ({ x: cx + r * Math.cos((deg * Math.PI) / 180), y: cy + r * Math.sin((deg * Math.PI) / 180) });
+
+          let slicesSVG = '', curDayAngle = 180, curNightAngle = 0;
           hourList.forEach((h, idx) => {
-            const a0 = 180 + idx * 15;
-            const a1 = a0 + 15;
+            const durMs = h.end.getTime() - h.start.getTime();
+            let a0, a1;
+            if (h.isDayHour) {
+              a0 = curDayAngle;
+              a1 = idx === 11 ? 360 : curDayAngle + (durMs / totalCycleMs) * 360;
+              curDayAngle = a1;
+            } else {
+              a0 = curNightAngle;
+              a1 = idx === 23 ? 180 : curNightAngle + (durMs / totalCycleMs) * 360;
+              curNightAngle = a1;
+            }
             const midA = (a0 + a1) / 2;
+            const largeArc = Math.abs(a1 - a0) > 180 ? 1 : 0;
             const isSelected = idx === selectedHourIndex;
             const isNowActive = isTodayView && idx === activeHourIndex;
-            const p1 = polarToCart(a0, rOuter), p2 = polarToCart(a1, rOuter);
-            const p3 = polarToCart(a1, rInner), p4 = polarToCart(a0, rInner);
-            const path = [
-              `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
-              `A ${rOuter} ${rOuter} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
-              `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
-              `A ${rInner} ${rInner} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`, 'Z'
-            ].join(' ');
+            const p1 = polarToCart(a0, rOuter), p2 = polarToCart(a1, rOuter), p3 = polarToCart(a1, rInner), p4 = polarToCart(a0, rInner);
+            const d = `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
             const symPos = polarToCart(midA, (rOuter + rInner) / 2);
-            const baseFill = h.isDayHour ? '#1e293b' : '#0f172a';
-            const fill = isNowActive ? '#451a03' : isSelected ? '#1e3a5f' : baseFill;
-            const stroke = isNowActive ? '#f5b942' : isSelected ? '#f8fafc' : '#334155';
-            const strokeW = isNowActive ? '2.5' : isSelected ? '2' : '1';
-            const ariaLabel = `Hour ${h.hourNumber}: ${h.rulerLabel}, ${DateUtil.fmtHHMM(h.start)} to ${DateUtil.fmtHHMM(h.end)}${isNowActive ? ', active now' : ''}`;
-            slicesSVG += `<g class="wheel-slice" role="button" tabindex="0" data-hour-idx="${idx}" aria-label="${esc(ariaLabel)}">
-              <path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
-              <text x="${symPos.x.toFixed(1)}" y="${symPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${isNowActive ? '#fde68a' : h.color}" font-size="13" font-weight="600" pointer-events="none">${h.rulerSymbol}</text>
-            </g>`;
+            const fill = isNowActive ? '#451a03' : isSelected ? '#1e3a5f' : (h.isDayHour ? '#1e293b' : '#0f172a');
+            const stroke = isNowActive ? '#f5b942' : isSelected ? '#ffffff' : '#334155';
+            const strokeWidth = isNowActive ? '2.5' : isSelected ? '2' : '1';
+            const label = `Hour ${h.hourNumber}: ${h.rulerLabel}, ${DateUtil.fmtHHMM(h.start)} to ${DateUtil.fmtHHMM(h.end)}${isNowActive ? ', Active Now' : ''}`;
+            slicesSVG += `<g class="wheel-slice" role="button" tabindex="0" data-hour-idx="${idx}" aria-label="${esc(label)}"><path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" /><text x="${symPos.x.toFixed(1)}" y="${symPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${isNowActive ? '#fde68a' : h.color}" font-size="13" font-weight="600" pointer-events="none">${h.rulerSymbol}</text></g>`;
           });
 
           const selHour = hourList[selectedHourIndex] || hourList[0];
-          const scored = ForecastEngine.scoreHour(selHour, dayData, AppState.natalChart, events);
+          const selScore = ForecastEngine.scoreHour(selHour, dayData, AppState.natalChart, events, AppState.scopeHouseOverride);
           const isSelLive = isTodayView && selectedHourIndex === activeHourIndex;
-          const tierClass = ForecastEngine.bandColorClass(scored.tier.color);
-          const natalRulerCap = selHour.ruler.charAt(0).toUpperCase() + selHour.ruler.slice(1);
-          const natalRuler = AppState.natalChart.planets[natalRulerCap] || {};
-          const dayHouse = dayData.moon.natalHouse;
-          const override = AppState.scopeHouseOverride;
-          const featuredHouse = override === 'auto' ? dayHouse : Number(override);
-          const featTopic = HOUSE_TOPICS[featuredHouse];
+          const nowHHMM = DateUtil.fmtHHMM(new Date());
+          const selPlanet = AppState.natalChart?.planets?.[selHour.rulerLabel];
 
-          // Lens bands (F8 - qualitative, no numbers)
-          const lensLabels = {
-            kabbalistic: `Kabbalistic (${selHour.sefirah})`,
-            vedic: `Vedic (${dayData.moon.nakshatra} P${dayData.moon.pada})`,
-            tropical: `Tropical (${selHour.rulerLabel}, ${natalRuler.house || '?'}th house)`,
-            lunar: `Lunar (${dayData.moon.mansionName} #${dayData.moon.mansionNumber})`,
-            transits: `Transits (${scored.activeTransits.length} active)`
-          };
-          const lensRows = Object.entries(scored.subscores).map(([k, v]) => {
-            const band = ForecastEngine.qualitativeBand(v);
-            const cls = ForecastEngine.bandColorClass(band.color);
-            return `<div class="flex items-center justify-between py-1">
-              <span class="text-slate-300 text-[11px]">${esc(lensLabels[k])}</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${cls}">${band.label}</span>
-            </div>`;
-          }).join('');
-          const biasBand = ForecastEngine.biasWord(scored.biasInfo.bias);
-          const biasClass = ForecastEngine.bandColorClass(biasBand.color);
-          const biasRow = `<div class="flex items-center justify-between py-1 border-t border-slate-800/60 mt-1 pt-1">
-            <span class="text-slate-300 text-[11px]">Personal Bias${scored.biasInfo.tier !== 'none' ? ` (${scored.biasInfo.n} logs · ${scored.biasInfo.tier})` : ''}</span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${biasClass}">${biasBand.label}</span>
-          </div>`;
+          const scopeOptions = renderOptions([
+            { value: 'auto', label: `Auto (Moon's ${ordinalHouse(dayData.moon.natalHouse)} House)` },
+            ...Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `House ${i + 1} — ${HOUSE_TOPICS[i + 1].name}` }))
+          ], AppState.scopeHouseOverride);
 
-          // Advice clauses split by inclination
-          const suggested = scored.clauses.filter((c) => c.inclination === 'suggest' || c.inclination === 'info');
-          const watchful = scored.clauses.filter((c) => c.inclination === 'watch');
-          const suggestHTML = suggested.length
-            ? `<ul class="space-y-1 text-[11px] text-slate-200">${suggested.map((c) => `<li class="flex items-start gap-1.5"><span class="text-emerald-400 shrink-0">✓</span><span>${esc(c.text)}</span></li>`).join('')}</ul>`
-            : `<p class="text-[11px] text-slate-400">Baseline neutral conditions.</p>`;
-          const watchHTML = watchful.length
-            ? `<ul class="space-y-1 text-[11px] text-slate-300">${watchful.map((c) => `<li class="flex items-start gap-1.5"><span class="text-amber-300 shrink-0">⚠</span><span>${esc(c.text)}</span></li>`).join('')}</ul>`
-            : '';
+          const lensGrid = renderKVGrid([
+            { label: 'Tropical', value: `${selHour.rulerSymbol} ${selHour.rulerLabel} • ${selPlanet ? `${selPlanet.tropicalSymbol} ${selPlanet.tropicalSign} ${selPlanet.degreeInSign.toFixed(1)}°` : '—'}` },
+            { label: 'Vedic (Lahiri)', value: `${dayData.moon.vedicSymbol} ${dayData.moon.vedicSign} • ${dayData.moon.nakshatra} P${dayData.moon.pada}` },
+            { label: 'Kabbalistic', value: `${selHour.sefirah} (${selHour.rulerLabel})` },
+            { label: 'Lunar & House', value: `${dayData.moon.phaseSymbol} ${dayData.moon.illuminationPct}% • #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} • ${ordinalHouse(dayData.moon.natalHouse)} H` }
+          ]);
 
-          // House selector (F13.5)
-          const houseSelectOptions = [
-            `<option value="auto"${override === 'auto' ? ' selected' : ''}>Auto (Moon's house: ${dayHouse})</option>`,
-            ...Array.from({ length: 12 }, (_, i) => i + 1).map((n) =>
-              `<option value="${n}"${String(n) === String(override) ? ' selected' : ''}>House ${n} — ${HOUSE_TOPICS[n].name}</option>`)
-          ].join('');
-
-          // Save button label
-          const slotKey = DateUtil.toSlotKey(selHour.start);
-          const existingEvent = events.find((e) => e.slotKey === slotKey);
+          const promptMarkdown = ForecastEngine.renderPromptPackage(selScore.context, draftPromptQ);
 
           containerEl.innerHTML = `
-            <div class="bg-panel border border-slate-800 rounded-2xl p-3 flex flex-col items-center">
-              <svg viewBox="0 0 340 340" class="w-full max-w-[330px] select-none" role="img" aria-label="24-hour planetary Horizon Wheel with sunrise at 9 o'clock and sunset at 3 o'clock">
+            <div class="border border-slate-800 rounded-2xl p-3 flex flex-col items-center" style="background: radial-gradient(circle at center, ${selHour.color}18 0%, #111827 72%);">
+              <svg viewBox="0 0 340 340" class="w-full max-w-[330px] select-none" role="img" aria-label="24-hour planetary Horizon Wheel with Sunrise at 9 o'clock and Sunset at 3 o'clock">
                 <line x1="8" y1="${cy}" x2="332" y2="${cy}" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />
                 <text x="14" y="${cy - 6}" fill="#fbbf24" font-size="9" font-weight="700">RISE</text>
                 <text x="326" y="${cy - 6}" text-anchor="end" fill="#818cf8" font-size="9" font-weight="700">SET</text>
                 ${slicesSVG}
-                <circle cx="${cx}" cy="${cy}" r="${rInner - 4}" fill="#090d16" stroke="#334155" stroke-width="1.5" />
-                <text x="${cx}" y="${cy - 28}" text-anchor="middle" fill="${isSelLive ? '#f5b942' : '#94a3b8'}" font-size="9" font-weight="700" letter-spacing="1">${isSelLive ? '● ACTIVE NOW' : `HOUR ${selHour.hourNumber} (${selHour.isDayHour ? 'DAY' : 'NIGHT'})`}</text>
-                <text id="clock-center-time" x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">${isSelLive ? DateUtil.fmtHHMM(new Date()) : DateUtil.fmtHHMM(selHour.start)}</text>
-                <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${selHour.color}" font-size="11" font-weight="600">${selHour.rulerSymbol} ${selHour.rulerLabel.toUpperCase()} • ${selHour.sefirah}</text>
-                <text x="${cx}" y="${cy + 32}" text-anchor="middle" fill="#94a3b8" font-size="9">${dayData.moon.mansionName}</text>
+                <circle cx="${cx}" cy="${cy}" r="${rInner - 4}" fill="#090d16" stroke="${selHour.color}" stroke-width="1.5" />
+                <text x="${cx}" y="${cy - 30}" text-anchor="middle" fill="${isSelLive ? '#f5b942' : '#94a3b8'}" font-size="9" font-weight="700" letter-spacing="0.8">${isSelLive ? '● ACTIVE NOW' : `HOUR ${selHour.hourNumber} (${selHour.isDayHour ? 'DAY' : 'NIGHT'})`}</text>
+                <text id="clock-center-time" x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="700">${isSelLive ? nowHHMM : DateUtil.fmtHHMM(selHour.start)}</text>
+                <text id="dial-ref-now" x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#94a3b8" font-size="8.5">${isSelLive ? `${DateUtil.fmtHHMM(selHour.start)}–${DateUtil.fmtHHMM(selHour.end)}` : `NOW ${nowHHMM}`}</text>
+                <text x="${cx}" y="${cy + 24}" text-anchor="middle" fill="${selHour.color}" font-size="10.5" font-weight="600">${selHour.rulerSymbol} ${selHour.rulerLabel.toUpperCase()} • ${selHour.sefirah}</text>
+                <text x="${cx}" y="${cy + 37}" text-anchor="middle" fill="#cbd5e1" font-size="8.5">#${dayData.moon.mansionNumber} ${esc(dayData.moon.mansionName)}</text>
               </svg>
             </div>
 
@@ -1820,53 +1746,53 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-base font-semibold text-slate-100">${selHour.rulerSymbol} ${selHour.rulerLabel} Hour</span>
-                    <span class="text-[11px] px-2 py-0.5 rounded-full border ${tierClass}">${esc(scored.tier.label)}</span>
+                    <span class="text-base font-semibold text-slate-100">${selHour.rulerSymbol} ${esc(selHour.rulerLabel)} Hour</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full border ${this.tierBadgeClasses(selScore.tier)}">${esc(selScore.tier)}</span>
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">${DateUtil.fmtHHMM(selHour.start)} – ${DateUtil.fmtHHMM(selHour.end)} • Vedic: ${selHour.vedicRuler} • Sefirah: ${selHour.sefirah}</p>
+                  <p class="text-xs text-slate-400 mt-0.5">${DateUtil.fmtHHMM(selHour.start)} – ${DateUtil.fmtHHMM(selHour.end)} • Vedic: ${esc(selHour.vedicRuler)} • Sefirah: ${esc(selHour.sefirah)}</p>
                 </div>
               </div>
 
-              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Lens Bands</div>
-                ${lensRows}
-                ${biasRow}
+              ${lensGrid}
+              ${this.renderQualitativeBreakdown(selScore.bands, selScore.biasInfo)}
+
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="hour-scope-house" class="text-slate-300 font-medium">House Scope:</label>
+                <select id="hour-scope-house" class="tap-target bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-100">${scopeOptions}</select>
               </div>
 
-              <div class="bg-indigo-950/25 border border-indigo-900/50 rounded-xl p-3 space-y-2">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Suggested Moves</div>
-                ${suggestHTML}
-                ${watchHTML ? `<div class="pt-2 mt-2 border-t border-indigo-800/40"><div class="text-[10px] font-semibold uppercase tracking-wider text-amber-300 mb-1">Watchful Notes</div>${watchHTML}</div>` : ''}
-              </div>
+              ${this.renderClauseBlock(selScore.advice)}
 
-              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
-                <label for="hour-house-override" class="text-[10px] uppercase tracking-wider text-slate-400 block">House Focus</label>
-                <select id="hour-house-override" class="tap-target w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
-                  ${houseSelectOptions}
-                </select>
-                <p class="text-[10px] text-slate-500">Auto uses Moon's current house (${dayHouse}). Pin to reframe the advice without changing the score.</p>
-              </div>
-
-              <button type="button" id="btn-copy-prompt" class="tap-target w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-100 flex items-center justify-center gap-2">
-                📋 Copy Prompt Package
-              </button>
-
-              <div class="pt-2 border-t border-slate-800 space-y-2.5">
+              <div class="pt-1 border-t border-slate-800 space-y-2.5">
                 <input id="hour-log-note" type="text" placeholder="Optional note on how this hour played out…" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
                 <div class="grid grid-cols-2 gap-2.5">
-                  <button type="button" data-sentiment="1" class="btn-log-feedback tap-target py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">👍 Favorable</button>
-                  <button type="button" data-sentiment="-1" class="btn-log-feedback tap-target py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold">👎 Friction</button>
+                  <button type="button" data-sentiment="1" class="btn-log-feedback tap-target py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold" aria-label="Log favorable hour outcome">👍 Favorable</button>
+                  <button type="button" data-sentiment="-1" class="btn-log-feedback tap-target py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold" aria-label="Log friction hour outcome">👎 Friction</button>
                 </div>
-                ${existingEvent ? `<p class="text-[10px] text-amber-300 text-center">Logged: ${existingEvent.outcome.sentiment > 0 ? '👍' : existingEvent.outcome.sentiment < 0 ? '👎' : '•'} ${esc(existingEvent.notes || '(no note)')} — tap to overwrite</p>` : ''}
               </div>
+
+              <details class="pt-1 border-t border-slate-800">
+                <summary class="tap-target cursor-pointer text-xs font-semibold text-amber-300 flex items-center justify-between">
+                  <span>📋 House-Scoped LLM Prompt Package</span>
+                  <span class="text-[10px] text-slate-400 font-normal">Expand ▾</span>
+                </summary>
+                <div class="pt-2 space-y-2">
+                  <input id="hour-prompt-question" type="text" placeholder="Optional specific question for this hour &amp; house scope…" class="tap-target w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100" />
+                  <pre id="hour-prompt-preview" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[10px] text-slate-300 whitespace-pre-wrap max-h-48 overflow-y-auto">${esc(promptMarkdown)}</pre>
+                  <button id="btn-copy-prompt" type="button" class="tap-target w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">Copy Prompt Package</button>
+                </div>
+              </details>
             </div>
           `;
 
-          // Slice click handlers
+          const noteInput = containerEl.querySelector('#hour-log-note');
+          if (noteInput && draftNote) noteInput.value = draftNote;
+          const promptQInput = containerEl.querySelector('#hour-prompt-question');
+          if (promptQInput && draftPromptQ) promptQInput.value = draftPromptQ;
+
           containerEl.querySelectorAll('.wheel-slice').forEach((sliceEl) => {
             const selectSlice = () => {
-              const idx = Number(sliceEl.getAttribute('data-hour-idx'));
-              AppState.drawer.selectedHourIndex = idx;
+              AppState.drawer.selectedHourIndex = Number(sliceEl.getAttribute('data-hour-idx'));
               AppState.drawer.userSelectedManual = true;
               this.renderHorizonWheelInto(containerEl);
             };
@@ -1876,415 +1802,239 @@
             });
           });
 
-          // House override handler
-          const houseSelect = containerEl.querySelector('#hour-house-override');
-          if (houseSelect) {
-            houseSelect.addEventListener('change', (e) => {
-              AppState.scopeHouseOverride = e.target.value;
-              this.renderHorizonWheelInto(containerEl);
-            });
-          }
+          containerEl.querySelector('#hour-scope-house')?.addEventListener('change', (e) => {
+            AppState.scopeHouseOverride = e.target.value === 'auto' ? 'auto' : Number(e.target.value);
+            this.renderHorizonWheelInto(containerEl);
+          });
 
-          // Copy prompt package handler (F13.9)
-          const copyBtn = containerEl.querySelector('#btn-copy-prompt');
-          if (copyBtn) {
-            copyBtn.addEventListener('click', async () => {
-              const promptText = ForecastEngine.renderPromptPackage({
-                natalChart: AppState.natalChart,
-                dayData, hourObj: selHour, scored, featuredHouse,
-                hourNumber: selHour.hourNumber,
-                applyingScope: AppState.scopeHouseOverride !== 'auto'
-              });
-              const ok = await copyText(promptText);
-              if (ok) {
-                showEngineStatus('Prompt package copied to clipboard.', 'success', 2500);
-              } else {
-                showEngineStatus('Copy failed — clipboard blocked.', 'error', 3000);
-              }
-            });
-          }
+          promptQInput?.addEventListener('input', () => {
+            const pre = containerEl.querySelector('#hour-prompt-preview');
+            if (pre) pre.textContent = ForecastEngine.renderPromptPackage(selScore.context, promptQInput.value);
+          });
 
-          // Feedback handlers
-          const noteInput = containerEl.querySelector('#hour-log-note');
+          containerEl.querySelector('#btn-copy-prompt')?.addEventListener('click', async () => {
+            const qVal = containerEl.querySelector('#hour-prompt-question')?.value || '';
+            const ok = await copyText(ForecastEngine.renderPromptPackage(selScore.context, qVal));
+            showEngineStatus(ok ? 'Prompt package copied to clipboard.' : 'Clipboard copy unavailable.', ok ? 'success' : 'error', 3000);
+          });
+
           containerEl.querySelectorAll('.btn-log-feedback').forEach((btn) => {
             btn.addEventListener('click', () => {
-              const sentiment = Number(btn.getAttribute('data-sentiment'));
-              const note = (noteInput?.value || '').trim();
-              this.logHourFeedback(dayData, selHour, scored, sentiment, note);
+              const sentiment = StorageModule.normalizeSentiment(btn.getAttribute('data-sentiment'));
+              const note = (containerEl.querySelector('#hour-log-note')?.value || '').trim();
+              this.logHourFeedback(dayData, selHour, selScore, sentiment, note);
             });
           });
         },
-
-        logHourFeedback(dayData, hourObj, scored, sentiment, notes) {
+        logHourFeedback(dayData, hourObj, scoreResult, sentiment, notes) {
+          const normSentiment = StorageModule.normalizeSentiment(sentiment);
+          const curObs = ObserverPipeline.get('current') || { lat: 0, lon: 0, label: 'Unknown', source: 'birth' };
           const nowIso = new Date().toISOString();
-          const obs = ObserverPipeline.get('current') || ObserverPipeline.get('birth');
-          const record = {
+
+          StorageModule.addEvent({
             id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             slotKey: DateUtil.toSlotKey(hourObj.start),
             createdAt: nowIso, updatedAt: nowIso,
             windowStart: hourObj.start.toISOString(), windowEnd: hourObj.end.toISOString(),
-            title: `${hourObj.ruler.toUpperCase()} Hour (${hourObj.sefirah})`,
-            notes,
-            outcome: {
-              sentiment,
-              resultTag: sentiment > 0 ? 'favorable' : sentiment < 0 ? 'friction' : 'neutral'
-            },
-            observer: {
-              lat: obs?.lat ?? 0, lon: obs?.lon ?? 0,
-              label: obs?.label ?? 'Unknown', source: obs?.source ?? 'birth'
-            },
+            title: `${hourObj.rulerSymbol} ${hourObj.rulerLabel} Hour (${hourObj.sefirah})`,
+            notes, outcome: StorageModule.normalizeOutcome({ sentiment: normSentiment }),
+            observer: { lat: curObs.lat, lon: curObs.lon, label: curObs.label, source: curObs.source },
             celestialSnapshot: {
               planetaryHour: {
-                index: hourObj.index, isDayHour: hourObj.isDayHour,
-                ruler: hourObj.ruler, vedicRuler: hourObj.vedicRuler, sefirah: hourObj.sefirah
+                index: hourObj.index, isDayHour: hourObj.isDayHour, ruler: hourObj.ruler,
+                rulerLabel: hourObj.rulerLabel, rulerSymbol: hourObj.rulerSymbol,
+                vedicRuler: hourObj.vedicRuler, sefirah: hourObj.sefirah,
+                vehicleHouse: scoreResult.context.planetaryHour.vehicleHouse
               },
-              forecastScore: {
-                score: scored.total, tier: scored.tier.label, reasons: scored.clauses.map((c) => c.text)
-              },
-              moon: {
-                phaseName: dayData.moon.phaseName, phaseSymbol: dayData.moon.phaseSymbol,
-                illuminationPct: dayData.moon.illuminationPct,
-                vedicSign: dayData.moon.vedicSign, nakshatra: dayData.moon.nakshatra, pada: dayData.moon.pada,
-                mansionNumber: dayData.moon.mansionNumber, mansionName: dayData.moon.mansionName,
-                natalHouse: dayData.moon.natalHouse
-              },
-              activeTransits: scored.activeTransits.map((t) => ({
+              forecastScore: { score: scoreResult.score, tier: scoreResult.tier, reasons: scoreResult.reasons },
+              moon: { ...dayData.moon },
+              activeTransits: scoreResult.activeTransits.map((t) => ({
                 transitId: t.transitId, transiting: t.transiting, aspect: t.aspect,
-                aspectSymbol: t.aspectSymbol, natal: t.natal,
-                minOrbDeg: t.minOrbDeg, score: t.weight
+                aspectSymbol: t.aspectSymbol, natal: t.natal, natalHouse: t.natalHouse,
+                orbDeg: t.orbDeg, direction: t.direction, score: t.score
               }))
             }
-          };
-          StorageModule.addEvent(record);
-          showEngineStatus(`Logged ${sentiment > 0 ? '👍' : '👎'} for ${hourObj.rulerLabel} Hour · Moon in House ${dayData.moon.natalHouse}.`, 'success', 3000);
-          const targetRoot = AppState.drawer.mode === 'modal'
-            ? document.getElementById('drawer-wheel-root')
-            : document.getElementById('now-wheel-root');
+          });
+
+          showEngineStatus(`Recorded ${normSentiment > 0 ? 'Favorable' : 'Friction'} outcome for ${hourObj.rulerLabel} Hour (${ordinalHouse(dayData.moon.natalHouse)} House Moon).`, 'success', 3000);
+          const targetRoot = AppState.drawer.mode === 'modal' ? document.getElementById('drawer-wheel-root') : document.getElementById('now-wheel-root');
           this.renderHorizonWheelInto(targetRoot);
           this.renderForecaster();
           this.renderJournal();
         },
-
         renderNowLunarLenses(dayData) {
           const badge = document.getElementById('now-moon-phase-badge');
           const grid = document.getElementById('now-lunar-grid');
           if (!badge || !grid) return;
-          badge.textContent = `${dayData.moon.phaseSymbol} ${dayData.moon.phaseName} (${Math.round(dayData.moon.illuminationPct)}%)`;
+          badge.textContent = `${dayData.moon.phaseSymbol} ${dayData.moon.phaseName} (${dayData.moon.illuminationPct}%)`;
           grid.innerHTML = renderKVGrid([
-            { label: 'Sidereal Moon', value: dayData.moon.vedicSign },
-            { label: 'Moon Natal House', value: `House ${dayData.moon.natalHouse} — ${HOUSE_TOPICS[dayData.moon.natalHouse].name}` },
-            { label: 'Nakshatra', value: `${dayData.moon.nakshatra} P${dayData.moon.pada}` },
+            { label: 'Vedic Sidereal Moon', value: `${dayData.moon.vedicSymbol} ${dayData.moon.vedicSign}` },
+            { label: 'Moon Natal House', value: `${ordinalHouse(dayData.moon.natalHouse)} House • ${HOUSE_TOPICS[dayData.moon.natalHouse]?.name || ''}` },
+            { label: 'Nakshatra & Pada', value: `${dayData.moon.nakshatra} • Pada ${dayData.moon.pada}` },
             { label: 'Arabic Mansion', value: `#${dayData.moon.mansionNumber} ${dayData.moon.mansionName}` }
-          ], 2);
+          ]);
         },
-
         renderDailyScoreCard(dateKey) {
           const cardEl = document.getElementById('daily-score-card');
           if (!cardEl || !AppState.forecast) return;
           const dayData = AppState.forecast.days.find((d) => d.dateKey === dateKey) || AppState.forecast.days[0];
           if (!dayData) return;
 
-          // Build daily score from all hours (average of hourly composite)
-          const events = StorageModule.loadEvents();
-          const hourScores = dayData.sunData.hours.map((h) =>
-            ForecastEngine.scoreHour(h, dayData, AppState.natalChart, events).total
-          );
-          const dailyAvg = hourScores.reduce((a, b) => a + b, 0) / hourScores.length;
-          const dailyTier = ForecastEngine.compositeTier(dailyAvg);
-          const tierClass = ForecastEngine.bandColorClass(dailyTier.color);
-          const regimeLabel = dayData.regime === 'flow' ? 'Flow' : dayData.regime === 'friction' ? 'Friction' : 'Shift';
-          const regimeColor = dayData.regime === 'flow' ? 'text-emerald-300' : dayData.regime === 'friction' ? 'text-rose-300' : 'text-violet-300';
-
-          const clauses = [];
-          clauses.push(`Moon in House ${dayData.moon.natalHouse} (${HOUSE_TOPICS[dayData.moon.natalHouse].name}) — ${HOUSE_TOPICS[dayData.moon.natalHouse].karmic}.`);
-          clauses.push(`${dayData.moon.phaseSymbol} ${dayData.moon.phaseName} ${Math.round(dayData.moon.illuminationPct)}% in Mansion #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} — ${MANSION_NATURE_TEXT[dayData.moon.mansionNature] || 'neutral'}.`);
-          const tightest = [...dayData.transits].sort((a, b) => a.minOrbDeg - b.minOrbDeg).slice(0, 2);
-          for (const tr of tightest) {
-            const verb = tr.nature === 'flow' ? 'supports' : tr.nature === 'friction' ? 'challenges' : 'shifts';
-            clauses.push(`${tr.transiting} ${tr.aspectSymbol} Natal ${tr.natal} at ${tr.minOrbDeg.toFixed(1)}° ${verb} this day.`);
-          }
+          const topic = HOUSE_TOPICS[dayData.moon.natalHouse] || HOUSE_TOPICS[1];
+          const sampleScored = ForecastEngine.scoreHour(dayData.sunData.hours[0], dayData, AppState.natalChart, StorageModule.loadEvents(), AppState.scopeHouseOverride);
+          const sunP = AppState.natalChart?.planets?.Sun;
+          const dayMeta = PLANET_META[dayData.sunData.dayRuler] || PLANET_META.sun;
 
           cardEl.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="text-xs font-semibold text-slate-100">${dayData.dateKey} • ${dayData.moon.phaseSymbol} ${esc(dayData.moon.phaseName)}</div>
-                <div class="text-[11px] text-slate-400">Regime: <span class="uppercase font-medium ${regimeColor}">${regimeLabel}</span> • ${esc(dayData.moon.vedicSign)} Moon • House ${dayData.moon.natalHouse}</div>
+                <div class="text-[11px] text-slate-400">Regime: <span class="uppercase font-medium text-slate-200">${dayData.regime}</span> • ${ordinalHouse(dayData.moon.natalHouse)} House (${esc(topic.name)})</div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg border font-bold text-xs ${tierClass}">${esc(dailyTier.label)}</span>
+              <span class="px-2.5 py-1 rounded-lg border font-semibold text-xs ${this.tierBadgeClasses(dayData.dayTier)}">${esc(dayData.dayTier)}</span>
             </div>
-            <div class="text-[11px] text-slate-300 bg-slate-950/70 rounded-lg p-2 border border-slate-800/80 space-y-1">
-              ${clauses.map((c) => `<div>${esc(c)}</div>`).join('')}
-            </div>
+            ${renderKVGrid([
+              { label: 'Tropical Sun', value: `${sunP?.tropicalSymbol || '☉'} ${sunP?.tropicalSign || '—'} ${sunP ? sunP.degreeInSign.toFixed(1) + '°' : ''}` },
+              { label: 'Vedic Moon', value: `${dayData.moon.vedicSymbol} ${dayData.moon.vedicSign} • ${dayData.moon.nakshatra} P${dayData.moon.pada}` },
+              { label: 'Kabbalistic Day', value: `${dayMeta.sefirah} (${dayMeta.label})` },
+              { label: 'Lunar Mansion & House', value: `${dayData.moon.illuminationPct}% • #${dayData.moon.mansionNumber} ${dayData.moon.mansionName} • ${ordinalHouse(dayData.moon.natalHouse)} H` }
+            ])}
+            ${this.renderClauseBlock(sampleScored.advice)}
           `;
         },
-
         renderCalendar() {
           const grid = document.getElementById('calendar-grid');
           const heading = document.getElementById('calendar-heading');
-          if (!grid || !AppState.forecast || !AppState.forecast.days.length) return;
+          if (!grid || !AppState.forecast?.days?.length) return;
+
           const firstDay = AppState.forecast.days[0].dateObj;
           const lastDay = AppState.forecast.days[AppState.forecast.days.length - 1].dateObj;
-          const startLabel = firstDay.toLocaleString('en-US', { month: 'short', year: 'numeric' });
-          const endLabel = lastDay.toLocaleString('en-US', { month: 'short', year: 'numeric' });
-          if (heading) {
-            heading.textContent = startLabel === endLabel ? `${startLabel} Forecast Calendar` : `${startLabel} – ${endLabel} Forecast`;
-          }
+          const sLbl = firstDay.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+          const eLbl = lastDay.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+          if (heading) heading.textContent = sLbl === eLbl ? `${sLbl} Forecast Calendar` : `${sLbl} – ${eLbl} Forecast`;
+
           const todayKey = DateUtil.toLocalDateKey(new Date());
           if (!AppState.selectedCalendarDateKey) AppState.selectedCalendarDateKey = todayKey;
-          const leadingBlanks = firstDay.getDay();
 
-          let cellsHTML = '';
-          for (let i = 0; i < leadingBlanks; i++) {
-            cellsHTML += `<div class="rounded-xl bg-slate-950/30 border border-slate-900/60 min-h-[58px]" aria-hidden="true"></div>`;
-          }
-          cellsHTML += AppState.forecast.days.map((d) => {
+          const blanks = Array.from({ length: firstDay.getDay() }, () => `<div class="rounded-xl bg-slate-950/30 border border-slate-900/60 min-h-[58px]" aria-hidden="true"></div>`).join('');
+          const cells = AppState.forecast.days.map((d) => {
             const isToday = d.dateKey === todayKey;
             const isSelected = d.dateKey === AppState.selectedCalendarDateKey;
-            const dayNum = Number(d.dateKey.slice(8, 10));
-            const regimeStyle = d.regime === 'flow'
-              ? 'border-emerald-500/40 bg-emerald-950/25'
-              : d.regime === 'friction'
-                ? 'border-rose-500/40 bg-rose-950/25'
-                : 'border-violet-500/40 bg-violet-950/25';
+            const regimeStyle = d.regime === 'flow' ? 'border-emerald-500/40 bg-emerald-950/25'
+              : d.regime === 'friction' ? 'border-rose-500/40 bg-rose-950/25' : 'border-violet-500/40 bg-violet-950/25';
             const dotColor = d.regime === 'flow' ? 'bg-emerald-400' : d.regime === 'friction' ? 'bg-rose-400' : 'bg-violet-400';
-            const ringClass = isSelected ? 'ring-2 ring-white' : isToday ? 'ring-2 ring-amber-400' : '';
-            return `<button type="button" data-date-key="${esc(d.dateKey)}" class="cal-day-btn tap-target min-h-[58px] rounded-xl border ${regimeStyle} ${ringClass} p-1.5 flex flex-col items-center justify-between text-center hover:brightness-110 transition" aria-label="${esc(d.dateKey)}, ${esc(d.moon.phaseName)}, ${esc(d.moon.vedicSign)} Moon, House ${d.moon.natalHouse}">
-              <span class="text-[11px] font-semibold text-slate-200 leading-none">${dayNum}</span>
-              <span class="text-sm leading-none my-0.5">${d.moon.phaseSymbol}</span>
-              <div class="flex items-center gap-1 leading-none">
-                <span class="text-[9px] text-slate-400">${esc(d.moon.vedicSign.slice(0, 3))}</span>
-                <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
-              </div>
-            </button>`;
+            const ring = isToday ? 'ring-2 ring-white' : isSelected ? 'ring-2 ring-amber-400' : '';
+            return `<button type="button" data-date-key="${d.dateKey}" class="cal-day-btn tap-target min-h-[58px] rounded-xl border ${regimeStyle} ${ring} p-1.5 flex flex-col items-center justify-between text-center hover:brightness-110 transition" aria-label="${d.dateKey}, ${esc(d.moon.phaseName)}, ${esc(d.moon.vedicSign)} Moon, ${d.regime}"><span class="text-[11px] font-semibold text-slate-200 leading-none">${Number(d.dateKey.slice(8, 10))}</span><span class="text-sm leading-none my-0.5">${d.moon.phaseSymbol}</span><div class="flex items-center gap-1 leading-none"><span class="text-[10px] text-slate-300">${d.moon.vedicSymbol}</span><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span></div></button>`;
           }).join('');
-          grid.innerHTML = cellsHTML;
+
+          grid.innerHTML = blanks + cells;
           grid.querySelectorAll('.cal-day-btn').forEach((btn) => {
-            btn.addEventListener('click', () => this.openDayDrawer(btn.getAttribute('data-date-key'), btn));
+            btn.addEventListener('click', () => this.openDayDrawer(btn.getAttribute('data-date-key'), btn, null));
           });
         },
-
-        renderMonthlyArc() {
+        renderMonthlyArcAndWeeks() {
           const arcBody = document.getElementById('monthly-arc-body');
           const arcSpan = document.getElementById('monthly-arc-span');
-          if (!arcBody || !AppState.forecast) return;
-          const days = AppState.forecast.days;
-          if (!days.length) return;
-          const first = days[0].dateObj, last = days[days.length - 1].dateObj;
-          if (arcSpan) arcSpan.textContent = `${first.toLocaleString('en-US', { month: 'short', day: 'numeric' })} – ${last.toLocaleString('en-US', { month: 'short', day: 'numeric' })}`;
-
-          // Find dominant transit across 30 days
-          const transitScores = new Map();
-          for (const day of days) {
-            for (const tr of day.transits) {
-              const key = `${tr.transiting} ${tr.aspectSymbol} Natal ${tr.natal}`;
-              const score = Math.abs(tr.weight) * (1 - tr.minOrbDeg / tr.maxOrb);
-              transitScores.set(key, (transitScores.get(key) || 0) + score);
-            }
-          }
-          const topTransit = Array.from(transitScores.entries()).sort((a, b) => b[1] - a[1])[0];
-
-          // Moon house sequence
-          const houseCounts = {};
-          for (const day of days) {
-            const h = day.moon.natalHouse;
-            houseCounts[h] = (houseCounts[h] || 0) + 1;
-          }
-          const topHouses = Object.entries(houseCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
-
-          // Lunar arc: find new moon, full moon
-          const newMoons = days.filter((d) => d.moon.phaseName === 'New Moon');
-          const fullMoons = days.filter((d) => d.moon.phaseName === 'Full Moon');
-
-          const lines = [];
-          if (topTransit) {
-            lines.push(`<div><strong class="text-amber-300">Dominant transit:</strong> ${esc(topTransit[0])} — accumulates across the month as a recurring theme.</div>`);
-          }
-          if (topHouses.length) {
-            lines.push(`<div><strong class="text-amber-300">Moon house focus:</strong> ${topHouses.map(([h, n]) => `House ${h} (${HOUSE_TOPICS[h].name}) ${n}d`).join(' · ')}</div>`);
-          }
-          if (newMoons.length) {
-            lines.push(`<div><strong class="text-indigo-300">New Moon:</strong> ${newMoons.map((d) => `${d.dateKey} in House ${d.moon.natalHouse} (${HOUSE_TOPICS[d.moon.natalHouse].name})`).join(' · ')}</div>`);
-          }
-          if (fullMoons.length) {
-            lines.push(`<div><strong class="text-amber-300">Full Moon:</strong> ${fullMoons.map((d) => `${d.dateKey} in House ${d.moon.natalHouse} (${HOUSE_TOPICS[d.moon.natalHouse].name})`).join(' · ')}</div>`);
-          }
-          arcBody.innerHTML = lines.join('') || '<div class="text-slate-400">No dominant transits this month.</div>';
+          const weekGrid = document.getElementById('week-review-grid');
+          if (!arcBody || !weekGrid || !AppState.forecast?.monthlyArc) return;
+          const { summary, dominantTransit, weeks } = AppState.forecast.monthlyArc;
+          if (arcSpan) arcSpan.textContent = dominantTransit;
+          arcBody.innerHTML = `<p class="leading-relaxed text-slate-200">${esc(summary)}</p>`;
+          weekGrid.innerHTML = weeks.map((w) => `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-slate-400"><span class="font-semibold uppercase tracking-wider text-amber-300">Week ${w.weekNumber}</span><span>${esc(w.rangeLabel)}</span></div>
+              <div class="font-semibold text-slate-100">${w.houseOrdinal} House • ${esc(w.houseName)}</div>
+              <div class="text-[11px] text-slate-300">Dominant aspect: ${esc(w.dominantAspect)}</div>
+              <div class="text-[11px] text-slate-400">Arc: ${esc(w.karmicTheme)}</div>
+            </div>
+          `).join('');
         },
-
-        renderWeekReview() {
-          const grid = document.getElementById('week-review-grid');
-          if (!grid || !AppState.forecast) return;
-          const days = AppState.forecast.days;
-          const weeks = [days.slice(0, 7), days.slice(7, 14), days.slice(14, 21), days.slice(21, 30)];
-          grid.innerHTML = weeks.map((wk, i) => {
-            if (!wk.length) return '';
-            const firstKey = wk[0].dateKey;
-            const lastKey = wk[wk.length - 1].dateKey;
-            const startDay = firstKey.slice(8, 10);
-            const endDay = lastKey.slice(8, 10);
-            // Most traversed house this week
-            const houseCounts = {};
-            for (const d of wk) {
-              const h = d.moon.natalHouse;
-              houseCounts[h] = (houseCounts[h] || 0) + 1;
-            }
-            const topHouse = Object.entries(houseCounts).sort((a, b) => b[1] - a[1])[0];
-            const houseNum = Number(topHouse[0]);
-            // Dominant transit this week
-            const transitScores = new Map();
-            for (const d of wk) {
-              for (const tr of d.transits) {
-                const key = `${tr.transiting} ${tr.aspectSymbol} Natal ${tr.natal}`;
-                transitScores.set(key, (transitScores.get(key) || 0) + Math.abs(tr.weight));
-              }
-            }
-            const topTransit = Array.from(transitScores.entries()).sort((a, b) => b[1] - a[1])[0];
-            return `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="flex justify-between items-center">
-                <span class="text-[11px] font-semibold text-amber-300">W${i + 1} · ${startDay}–${endDay}</span>
-                <span class="text-[10px] text-slate-500">${wk.length}d</span>
-              </div>
-              <div class="text-xs text-slate-200 font-medium">Moon House ${houseNum} — ${HOUSE_TOPICS[houseNum].name}</div>
-              <div class="text-[11px] text-slate-400">${HOUSE_TOPICS[houseNum].karmic}</div>
-              ${topTransit ? `<div class="text-[10px] text-slate-300 mt-1">${esc(topTransit[0])}</div>` : ''}
-            </div>`;
-          }).join('');
-        },
-
         renderForecaster() {
           const listEl = document.getElementById('forecaster-list');
-          const summaryEl = document.getElementById('forecaster-history-summary');
+          const histEl = document.getElementById('forecaster-history-summary');
           if (!listEl || !AppState.forecast) return;
           const events = StorageModule.loadEvents();
-          const windows = ForecastEngine.getRankedWindows(AppState.forecast, AppState.natalChart, events, 7);
-
-          if (summaryEl) {
-            summaryEl.textContent = events.length > 0
-              ? `Personal track record active: ${events.length} logged sessions informing hierarchical shrinkage.`
-              : `No logs yet — using baseline astronomical weights. Log 👍 / 👎 on any hour to calibrate.`;
+          const nowDay = this.resolvePlanetaryDayForNow() || AppState.forecast.days[0];
+          const nowHourObj = nowDay.sunData.hours[AppState.drawer.activeHourIndex] || nowDay.sunData.hours[0];
+          const bias = ForecastEngine.computePersonalBias(events, nowHourObj.ruler, nowDay.moon.natalHouse);
+          if (histEl) {
+            const dirShort = bias.direction === 'Favoring' ? 'favor' : bias.direction === 'Cautious' ? 'caution' : 'neutral';
+            histEl.textContent = `📊 Your history: ${nowHourObj.rulerLabel} hours · Moon in ${ordinalHouse(nowDay.moon.natalHouse)} — ${bias.favCount}👍 / ${bias.friCount}👎 · ${dirShort}`;
           }
-
+          const windows = AppState.forecast.windows || [];
           if (!windows.length) {
-            listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No upcoming windows in the next 7 days.</p>`;
+            listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">No windows above threshold in the 30-day scan.</p>`;
             return;
           }
-
-          listEl.innerHTML = windows.map((w) => {
-            const tierClass = ForecastEngine.bandColorClass(w.tier.color);
-            const dateLabel = w.hourStart.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-            const timeRange = `${DateUtil.fmtHHMM(w.hourStart)}–${DateUtil.fmtHHMM(w.hourEnd)}`;
-
-            // Your history line (F10.5)
-            const tr = ForecastEngine.getTrackRecordSummary(events, w.ruler, w.moonHouse);
-            let historyLine = '';
-            if (tr) {
-              const verdict = tr.total < 5 ? 'building' : tr.up > tr.down ? 'favor' : tr.down > tr.up ? 'cautious' : 'mixed';
-              historyLine = `<div class="text-[10px] text-slate-400 mt-1">📊 Your history: ${w.rulerLabel} hours · Moon in House ${w.moonHouse} — <span class="text-emerald-400">${tr.up}👍</span> / <span class="text-rose-400">${tr.down}👎</span> · ${verdict}</div>`;
-            }
-
-            // Context line: house + transits
-            const contextParts = [`Moon in House ${w.moonHouse} (${HOUSE_TOPICS[w.moonHouse].name})`];
-            for (const t of w.activeTransits.slice(0, 2)) {
-              contextParts.push(`${t.transiting} ${t.aspectSymbol} Natal ${t.natal}`);
-            }
-
-            return `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs" data-window-date="${esc(w.dateKey)}" data-window-hour="${w.hourIndex}">
-              <div class="flex items-center justify-between gap-2">
-                <div class="space-y-0.5">
-                  <div class="font-semibold text-slate-100">${dateLabel} · ${timeRange}</div>
-                  <div class="text-[11px] text-slate-400">${w.rulerSymbol} ${esc(w.rulerLabel)} (${w.sefirah}) · ${esc(contextParts.join(' • '))}</div>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg border font-bold text-[11px] ${tierClass} shrink-0">${esc(w.tier.label)}</span>
-              </div>
-              ${historyLine}
-            </div>`;
-          }).join('');
-
-          listEl.querySelectorAll('[data-window-date]').forEach((el) => {
-            el.addEventListener('click', () => {
-              this.openDayDrawer(el.getAttribute('data-window-date'), el);
-              const hIdx = Number(el.getAttribute('data-window-hour'));
-              setTimeout(() => {
-                AppState.drawer.selectedHourIndex = hIdx;
-                AppState.drawer.userSelectedManual = true;
-                this.renderHorizonWheelInto(document.getElementById('drawer-wheel-root'));
-              }, 100);
-            });
+          listEl.innerHTML = windows.map((w) => `
+            <button type="button" data-win-date="${w.dateKey}" data-win-hour="${w.primaryHourIndex}" class="forecaster-win-btn tap-target w-full text-left bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs transition">
+              <div class="flex items-center justify-between gap-2"><span class="font-semibold text-slate-100">${w.dateKey} • ${w.startTime}–${w.endTime} (${w.hourCount}h)</span><span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ${this.tierBadgeClasses(w.tier)}">${esc(w.tier)}</span></div>
+              <div class="text-[11px] text-amber-300/95 font-medium">${esc(w.houseContext)}</div>
+              <div class="text-[11px] text-slate-300">${esc(w.purposeLine)}</div>
+            </button>
+          `).join('');
+          listEl.querySelectorAll('.forecaster-win-btn').forEach((btn) => {
+            btn.addEventListener('click', () => this.openDayDrawer(btn.getAttribute('data-win-date'), btn, Number(btn.getAttribute('data-win-hour'))));
           });
         },
-
         renderJournal() {
           const listEl = document.getElementById('journal-list');
           const countBadge = document.getElementById('journal-count-badge');
           if (!listEl) return;
-          const events = StorageModule.loadEvents();
-          if (countBadge) countBadge.textContent = `${events.length} log${events.length === 1 ? '' : 's'}`;
-
           const rulerFilter = document.getElementById('journal-filter-ruler')?.value || 'all';
           const houseFilter = document.getElementById('journal-filter-house')?.value || 'all';
-          const filtered = events.filter((ev) => {
-            if (rulerFilter !== 'all' && ev.celestialSnapshot?.planetaryHour?.ruler !== rulerFilter) return false;
-            if (houseFilter !== 'all' && Number(ev.celestialSnapshot?.moon?.natalHouse) !== Number(houseFilter)) return false;
-            return true;
-          });
+          const allEvents = StorageModule.loadEvents();
+          const filtered = allEvents.filter((ev) => (rulerFilter === 'all' || ev.celestialSnapshot?.planetaryHour?.ruler === rulerFilter)
+            && (houseFilter === 'all' || String(ev.celestialSnapshot?.moon?.natalHouse) === String(houseFilter)));
 
-          if (filtered.length === 0) {
-            listEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">${events.length === 0 ? 'No hours logged yet. Tap 👍 or 👎 on any planetary hour in the Now wheel or Forecast drawer.' : 'No logs match the current filters.'}</p>`;
+          if (countBadge) {
+            countBadge.textContent = filtered.length === allEvents.length
+              ? `${allEvents.length} log${allEvents.length === 1 ? '' : 's'}` : `${filtered.length} / ${allEvents.length} logs`;
+          }
+          if (!filtered.length) {
+            listEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No matching hour logs found. Tap 👍 or 👎 on any planetary hour card to record a karmic tuple.</p>`;
             return;
           }
-
           listEl.innerHTML = filtered.map((ev) => {
-            const sent = Number(ev.outcome?.sentiment ?? 0);
-            const sentBadge = sent > 0
-              ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">👍 +1</span>'
-              : sent < 0
-                ? '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">👎 -1</span>'
-                : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">0</span>';
-            const snap = ev.celestialSnapshot || {};
-            const moon = snap.moon || {};
-            const hour = snap.planetaryHour || {};
-            const rulerKey = hour.ruler || 'sun';
-            const rulerMeta = PLANET_META[rulerKey] || PLANET_META.sun;
-            const houseNum = Number(moon.natalHouse) || 1;
-            const houseTopic = HOUSE_TOPICS[houseNum];
-            const tierLabel = snap.forecastScore?.tier || 'Balanced';
-
-            return `<article class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="font-semibold text-slate-100">${rulerMeta.symbol} ${esc(ev.title)}</div>
-                  <div class="text-[11px] text-slate-400">${esc(ev.slotKey)} · Moon in House ${houseNum} (${esc(houseTopic.name)})</div>
+            const sent = StorageModule.normalizeSentiment(ev.outcome?.sentiment);
+            const sentBadge = sent > 0 ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">👍 Favorable</span>'
+              : sent < 0 ? '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">👎 Friction</span>'
+              : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Neutral</span>';
+            const snap = ev.celestialSnapshot || {}, moon = snap.moon || {}, pHour = snap.planetaryHour || {};
+            const hNum = Number(moon.natalHouse) || 1;
+            const topic = HOUSE_TOPICS[hNum] || HOUSE_TOPICS[1];
+            const tierLabel = snap.forecastScore?.tier || ForecastEngine.scoreToCompositeTier(Number(snap.forecastScore?.score ?? 5));
+            return `
+              <article class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-semibold text-slate-100">${esc(ev.title)} <span class="text-amber-300 font-normal">• Moon in ${ordinalHouse(hNum)} House</span></div>
+                    <div class="text-[11px] text-slate-400">${esc(ev.slotKey)} • ${esc(ev.observer?.label || '')}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">${sentBadge}<button type="button" data-del-id="${esc(ev.id)}" class="btn-del-event tap-target px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300" aria-label="Delete journal entry">🗑</button></div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  ${sentBadge}
-                  <button type="button" data-del-id="${esc(ev.id)}" class="btn-del-event tap-target px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300" aria-label="Delete journal entry">🗑</button>
+                ${ev.notes ? `<p class="text-slate-200 bg-slate-950/70 rounded-lg px-2.5 py-1.5 border border-slate-800/80">${esc(ev.notes)}</p>` : ''}
+                <div class="text-[11px] text-slate-300 bg-slate-950/60 rounded-lg p-2 border border-slate-800/70"><span class="text-emerald-400 font-semibold">${esc(pHour.rulerLabel || 'Planetary')} (${esc(pHour.sefirah || '')}) in ${ordinalHouse(hNum)} House (${esc(topic.name)}):</span> ${esc(topic.karmic)}.</div>
+                <div class="flex flex-wrap gap-1.5 text-[10px] text-slate-300">
+                  <span class="px-2 py-0.5 rounded bg-slate-800">${esc(tierLabel)}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800">${esc(moon.phaseSymbol || '☽')} ${esc(moon.vedicSign || '')} (${esc(moon.nakshatra || '')} P${esc(moon.pada || 1)})</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800">Mansion #${esc(moon.mansionNumber || 1)} ${esc(moon.mansionName || '')}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800">House ${hNum}</span>
                 </div>
-              </div>
-              ${ev.notes ? `<p class="text-slate-200 bg-slate-950/70 rounded-lg px-2.5 py-1.5 border border-slate-800/80">${esc(ev.notes)}</p>` : ''}
-              <div class="flex flex-wrap gap-1.5 text-[10px] text-slate-300">
-                <span class="px-2 py-0.5 rounded bg-slate-800">${esc(tierLabel)}</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800">${esc(moon.phaseSymbol || '☽')} ${esc(moon.vedicSign || '')} (${esc(moon.nakshatra || '')})</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800">Mansion #${moon.mansionNumber || '?'}</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800">House ${houseNum}</span>
-              </div>
-            </article>`;
+              </article>
+            `;
           }).join('');
-
           listEl.querySelectorAll('.btn-del-event').forEach((btn) => {
             btn.addEventListener('click', () => {
-              const id = btn.getAttribute('data-del-id');
-              if (window.confirm('Delete this journal entry? This will also update your personal bias weights.')) {
-                StorageModule.deleteEvent(id);
+              if (window.confirm('Delete this journal entry? This will also update your karmic tuple bias.')) {
+                StorageModule.deleteEvent(btn.getAttribute('data-del-id'));
                 this.renderJournal();
                 this.renderForecaster();
-                if (AppState.forecast && AppState.drawer.mode === 'inline' && AppState.activeTab === 'now') {
-                  this.mountTodayInlineWheel();
-                }
+                if (AppState.forecast && AppState.drawer.mode === 'inline' && AppState.activeTab === 'now') this.mountTodayInlineWheel();
               }
             });
           });
         },
-
         renderNatalBlueprint(natalChart) {
           const card = document.getElementById('natal-blueprint-card');
           const grid = document.getElementById('natal-blueprint-grid');
@@ -2292,238 +2042,214 @@
           if (!card || !grid || !natalChart) return;
           card.classList.remove('hidden');
           ayanBadge.textContent = `Lahiri Ayanamsa ${natalChart.ayanamsa.toFixed(3)}°`;
-
-          const asc = natalChart.ascendant;
           const entries = [
-            { label: 'Ascendant (Lagna)', value: `${asc.tropicalSymbol} ${asc.tropicalSign} • Vedic ${asc.vedicSign} • ${asc.nakshatra} P${asc.pada}` },
+            { label: 'Ascendant (Lagna)', value: `${natalChart.ascendant.tropicalSymbol} ${natalChart.ascendant.tropicalSign} • Vedic ${natalChart.ascendant.vedicSign} (${natalChart.ascendant.nakshatra} P${natalChart.ascendant.pada})` },
             ...BODIES.map((b) => {
               const p = natalChart.planets[b];
-              const meta = PLANET_META[b.toLowerCase()];
-              return { label: `${meta.symbol} ${b} (House ${p.house})`, value: `${p.tropicalSymbol} ${p.tropicalSign} ${Math.round(p.degreeInSign)}° • ${p.nakshatra} P${p.pada}` };
+              return { label: `${PLANET_META[b.toLowerCase()].symbol} ${b} (${ordinalHouse(p.house)} House)`, value: `${p.tropicalSymbol} ${p.tropicalSign} ${p.degreeInSign.toFixed(1)}° • ${p.nakshatra} P${p.pada}` };
             })
           ];
-          grid.innerHTML = renderKVGrid(entries, 2);
+          grid.innerHTML = entries.map((it) => `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5"><span class="text-slate-400 block text-[11px]">${esc(it.label)}</span><span class="text-slate-100 font-medium">${esc(it.value)}</span></div>`).join('');
         }
       };
 
-      /* ==================== BOOT ==================== */
-      function populateNatalForm(n) {
-        document.getElementById('input-dob').value = n.dob || '';
-        document.getElementById('input-tob').value = n.tob || '';
-        const tzEl = document.getElementById('input-tz');
-        if (tzEl) tzEl.value = String(n.tzOffsetHours ?? -4);
-        document.getElementById('input-birth-lat').value = n.birthLat ?? '';
-        document.getElementById('input-birth-lon').value = n.birthLon ?? '';
-      }
-
+      /* ==================== PIPELINE & BOOT ==================== */
       function runForecastAndRender(natalData, autoSwitchToNow = false) {
-        clearEngineStatus();
+        if (AppState.statusTimer === null) clearEngineStatus();
+        EphemerisEngine.clearSunCache();
+
         const birthUTC = DateUtil.parseBirthUTC(natalData.dob, natalData.tob, natalData.tzOffsetHours);
         const chart = EphemerisEngine.computeNatalChart(birthUTC, natalData.birthLat, natalData.birthLon);
         AppState.birthDateUTC = birthUTC;
         AppState.natalChart = chart;
 
-        ObserverPipeline.set('birth', {
-          lat: natalData.birthLat, lon: natalData.birthLon,
-          label: natalData.birthLabel || '', source: 'manual'
-        });
-        if (!ObserverPipeline.observers.current) {
+        if (!ObserverPipeline.get('current')) {
           ObserverPipeline.set('current', {
-            lat: Number(natalData.curLat ?? natalData.birthLat),
-            lon: Number(natalData.curLon ?? natalData.birthLon),
-            label: ObserverPipeline.observers.birth.label,
+            lat: Number(natalData.birthLat), lon: Number(natalData.birthLon),
+            label: natalData.birthLabel || ObserverPipeline.formatFallback(natalData.birthLat, natalData.birthLon),
             source: 'birth'
           });
         }
-        const obs = ObserverPipeline.get('current');
+        const activeObs = ObserverPipeline.get('current');
+        const badge = document.getElementById('loc-badge-text');
+        if (badge && activeObs) badge.textContent = activeObs.label;
+
         ChronographUI.renderNatalBlueprint(chart);
-        EphemerisEngine.clearSunCache();
-        AppState.forecast = ForecastEngine.generateForecast(chart, obs.lat, obs.lon, 30);
+        AppState.forecast = ForecastEngine.generateForecast(chart, activeObs.lat, activeObs.lon, 30);
         AppState.selectedCalendarDateKey = DateUtil.toLocalDateKey(new Date());
+
         ChronographUI.renderCalendar();
         ChronographUI.renderDailyScoreCard(AppState.selectedCalendarDateKey);
-        ChronographUI.renderMonthlyArc();
-        ChronographUI.renderWeekReview();
+        ChronographUI.renderMonthlyArcAndWeeks();
         ChronographUI.renderForecaster();
         ChronographUI.renderJournal();
         ChronographUI.mountTodayInlineWheel();
+
         if (autoSwitchToNow) ChronographUI.switchTab('now');
       }
 
-      async function boot() {
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('sw.js').catch(() => {});
-        }
-        // Hydrate dynamic selects FIRST — no static options in HTML
-        ChronographUI.hydrateSelects(-4);
+      function populateNatalForm(n) {
+        document.getElementById('input-dob').value = n.dob || '';
+        document.getElementById('input-tob').value = n.tob || '';
+        document.getElementById('input-tz').value = String(n.tzOffsetHours ?? -4);
+        document.getElementById('input-birth-lat').value = n.birthLat ?? '';
+        document.getElementById('input-birth-lon').value = n.birthLon ?? '';
+      }
 
-        // Tab buttons
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => ChronographUI.switchTab(btn.getAttribute('data-tab')));
-        });
-        // Drawer
+      function boot() {
+        ChronographUI.hydrateStaticSelects();
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => ChronographUI.switchTab(btn.getAttribute('data-tab'))));
         document.getElementById('btn-close-drawer').addEventListener('click', () => ChronographUI.closeDayDrawer());
-        document.getElementById('day-drawer-backdrop').addEventListener('click', (e) => {
-          if (e.target.id === 'day-drawer-backdrop') ChronographUI.closeDayDrawer();
-        });
+        document.getElementById('day-drawer-backdrop').addEventListener('click', (e) => { if (e.target.id === 'day-drawer-backdrop') ChronographUI.closeDayDrawer(); });
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && !document.getElementById('day-drawer-backdrop').classList.contains('hidden')) {
-            ChronographUI.closeDayDrawer();
-          }
+          if (e.key === 'Escape' && !document.getElementById('day-drawer-backdrop').classList.contains('hidden')) ChronographUI.closeDayDrawer();
         });
-        // Journal filters
+
         document.getElementById('journal-filter-ruler').addEventListener('change', () => ChronographUI.renderJournal());
         document.getElementById('journal-filter-house').addEventListener('change', () => ChronographUI.renderJournal());
-        // Quick city buttons
+
         document.querySelectorAll('.quick-city').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const parts = btn.getAttribute('data-city').split(',');
-            const lat = Number(parts[0]), lon = Number(parts[1]), tz = Number(parts[2]);
-            const label = parts.slice(3).join(',').trim();
-            MapController.setCoords(lat, lon, true);
+            const [lat, lon, tz, ...rest] = btn.getAttribute('data-city').split(',');
+            const nLat = Number(lat), nLon = Number(lon), nTz = Number(tz), label = rest.join(',').trim();
+            MapController.setCoordinates(nLat, nLon, true);
             const tzEl = document.getElementById('input-tz');
-            if (tzEl && !Number.isNaN(tz)) tzEl.value = String(tz);
-            btn.setAttribute('data-selected-label', label);
+            if (tzEl && !Number.isNaN(nTz)) tzEl.value = String(nTz);
+            if (label) ObserverPipeline.geocodeCache.set(ObserverPipeline.coordKey(nLat, nLon), label);
           });
         });
+
         ['input-birth-lat', 'input-birth-lon'].forEach((id) => {
           document.getElementById(id).addEventListener('change', () => {
             const lat = Number(document.getElementById('input-birth-lat').value);
             const lon = Number(document.getElementById('input-birth-lon').value);
-            if (!Number.isNaN(lat) && !Number.isNaN(lon)) MapController.setCoords(lat, lon, true);
+            if (!Number.isNaN(lat) && !Number.isNaN(lon)) MapController.setCoordinates(lat, lon, true);
           });
         });
-        // Natal form submission
-        document.getElementById('natal-form').addEventListener('submit', (e) => {
+
+        document.getElementById('natal-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const dob = document.getElementById('input-dob').value;
           const tob = document.getElementById('input-tob').value;
           const tzOffsetHours = Number(document.getElementById('input-tz').value);
           const birthLat = Number(document.getElementById('input-birth-lat').value);
           const birthLon = Number(document.getElementById('input-birth-lon').value);
-          if (!dob || !tob || Number.isNaN(tzOffsetHours) || Number.isNaN(birthLat) || Number.isNaN(birthLon)) {
-            showEngineStatus('Please fill all required fields.', 'error', 3000);
-            return;
-          }
+          const cachedLabel = ObserverPipeline.geocodeCache.get(ObserverPipeline.coordKey(birthLat, birthLon)) || ObserverPipeline.formatFallback(birthLat, birthLon);
+
+          ObserverPipeline.set('birth', { lat: birthLat, lon: birthLon, label: cachedLabel, source: 'manual' });
+          const existing = StorageModule.loadNatal();
           const natalRecord = {
-            dob, tob, tzOffsetHours, birthLat, birthLon,
-            curLat: ObserverPipeline.observers.current?.lat ?? birthLat,
-            curLon: ObserverPipeline.observers.current?.lon ?? birthLon
+            dob, tob, tzOffsetHours, birthLat, birthLon, birthLabel: cachedLabel,
+            curLat: existing?.curLat ?? birthLat, curLon: existing?.curLon ?? birthLon,
+            curLabel: existing?.curLabel ?? cachedLabel, curSource: existing?.curSource ?? 'birth'
           };
           StorageModule.saveNatal(natalRecord);
           runForecastAndRender(natalRecord, true);
-        });
-        // Detect location
-        document.getElementById('btn-detect-loc').addEventListener('click', async () => {
-          const fallback = ObserverPipeline.observers.birth;
-          await ObserverPipeline.detectCurrentLocation(true);
-          if (fallback) {
-            const savedNatal = StorageModule.loadNatal();
-            if (savedNatal) {
-              const cur = ObserverPipeline.get('current');
-              savedNatal.curLat = cur.lat; savedNatal.curLon = cur.lon;
-              StorageModule.saveNatal(savedNatal);
-              runForecastAndRender(savedNatal, false);
-            }
+
+          if (!ObserverPipeline.geocodeCache.has(ObserverPipeline.coordKey(birthLat, birthLon))) {
+            const resolved = await ObserverPipeline.reverseGeocode(birthLat, birthLon);
+            ObserverPipeline.set('birth', { lat: birthLat, lon: birthLon, label: resolved, source: 'manual' });
+            natalRecord.birthLabel = resolved;
+            StorageModule.saveNatal(natalRecord);
           }
         });
-        // Export
+
+        document.getElementById('btn-detect-loc').addEventListener('click', async () => {
+          const detected = await ObserverPipeline.detectCurrentLocation(true);
+          const savedNatal = StorageModule.loadNatal();
+          if (savedNatal && detected) {
+            Object.assign(savedNatal, {
+              curLat: Number(detected.lat.toFixed(4)), curLon: Number(detected.lon.toFixed(4)),
+              curLabel: detected.label, curSource: detected.source
+            });
+            StorageModule.saveNatal(savedNatal);
+            runForecastAndRender(savedNatal, false);
+          }
+        });
+
         document.getElementById('btn-export-json').addEventListener('click', () => {
-          const payload = {
+          const blob = new Blob([JSON.stringify({
             exportedAt: new Date().toISOString(), schemaVersion: 2,
-            natal: StorageModule.loadNatal(),
-            events: StorageModule.loadEvents()
-          };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            natal: StorageModule.loadNatal(), events: StorageModule.loadEvents()
+          }, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = `chronograph-backup-${DateUtil.toLocalDateKey(new Date())}.json`;
+          const a = Object.assign(document.createElement('a'), { href: url, download: `chronograph-backup-${DateUtil.toLocalDateKey(new Date())}.json` });
           a.click();
           URL.revokeObjectURL(url);
         });
-        // Import
+
         document.getElementById('input-import-json').addEventListener('change', async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
           try {
-            const text = await file.text();
-            const parsed = JSON.parse(text);
-            if (parsed.natal && parsed.natal.dob && parsed.natal.tob) StorageModule.saveNatal(parsed.natal);
-            if (Array.isArray(parsed.events)) StorageModule.saveEvents(parsed.events);
-            const restored = StorageModule.loadNatal();
-            if (restored) {
-              populateNatalForm(restored);
-              runForecastAndRender(restored, true);
-              showEngineStatus('Backup restored successfully.', 'success', 3000);
+            const parsed = JSON.parse(await file.text());
+            if (!parsed || typeof parsed !== 'object') throw new Error('Backup JSON must be an object.');
+            const hasValidNatal = parsed.natal && StorageModule.validateNatalShape(parsed.natal);
+            const hasValidEvents = Array.isArray(parsed.events);
+            if (!hasValidNatal && !hasValidEvents) throw new Error('Backup JSON missing valid natal or events payload.');
+            if (hasValidNatal) StorageModule.saveNatal(parsed.natal);
+            if (hasValidEvents) StorageModule.saveEvents(parsed.events);
+
+            const restoredNatal = StorageModule.loadNatal();
+            if (restoredNatal) {
+              populateNatalForm(restoredNatal);
+              const bLbl = restoredNatal.birthLabel || ObserverPipeline.formatFallback(restoredNatal.birthLat, restoredNatal.birthLon);
+              ObserverPipeline.set('birth', { lat: restoredNatal.birthLat, lon: restoredNatal.birthLon, label: bLbl, source: 'manual' });
+              ObserverPipeline.set('current', {
+                lat: restoredNatal.curLat ?? restoredNatal.birthLat, lon: restoredNatal.curLon ?? restoredNatal.birthLon,
+                label: restoredNatal.curLabel || bLbl, source: restoredNatal.curSource || 'birth'
+              });
+              runForecastAndRender(restoredNatal, true);
+              showEngineStatus('Backup validated and restored.', 'success', 3000);
+            } else {
+              ChronographUI.renderJournal();
+              showEngineStatus('Journal events restored.', 'success', 3000);
             }
           } catch (err) {
-            showEngineStatus(`Import failed: ${err.message}`, 'error', 4000);
+            showEngineStatus(`Import rejected: ${err.message}`, 'error', 0);
           } finally {
             e.target.value = '';
           }
         });
 
-        // Load saved natal or go to chart tab
         const savedNatal = StorageModule.loadNatal();
         if (!savedNatal) {
           document.getElementById('loc-badge-text').textContent = 'Set Chart';
           ChronographUI.switchTab('chart');
           return;
         }
+
         populateNatalForm(savedNatal);
-        // Set birth observer immediately from saved data
-        ObserverPipeline.set('birth', {
-          lat: savedNatal.birthLat, lon: savedNatal.birthLon, source: 'manual'
+        const birthLabel = savedNatal.birthLabel || ObserverPipeline.formatFallback(savedNatal.birthLat, savedNatal.birthLon);
+        ObserverPipeline.set('birth', { lat: savedNatal.birthLat, lon: savedNatal.birthLon, label: birthLabel, source: 'manual' });
+        ObserverPipeline.set('current', {
+          lat: savedNatal.curLat ?? savedNatal.birthLat, lon: savedNatal.curLon ?? savedNatal.birthLon,
+          label: savedNatal.curLabel || birthLabel, source: savedNatal.curSource || 'birth'
         });
-        // Async label resolution for birth
-        ObserverPipeline.reverseGeocode(savedNatal.birthLat, savedNatal.birthLon).then((label) => {
-          ObserverPipeline.observers.birth.label = label;
-        });
-        // Set current observer from saved, or default to birth
-        if (savedNatal.curLat && savedNatal.curLon) {
-          ObserverPipeline.set('current', {
-            lat: savedNatal.curLat, lon: savedNatal.curLon, source: 'manual'
-          });
-        } else {
-          ObserverPipeline.set('current', {
-            lat: savedNatal.birthLat, lon: savedNatal.birthLon, source: 'birth'
-          });
-        }
-        // First render with birth location (fast)
-        const obs = ObserverPipeline.get('current');
-        document.getElementById('loc-badge-text').textContent = obs.label || 'Birth Loc';
+
         runForecastAndRender(savedNatal, false);
         ChronographUI.switchTab(StorageModule.loadActiveTab());
 
-        // Background GPS/IP — only re-render if location changed
-        ObserverPipeline.detectCurrentLocation(false).then((newObs) => {
-          if (!newObs) return;
-          const obsNow = ObserverPipeline.get('current');
-          const movedLat = Math.abs(obsNow.lat - obs.lat);
-          const movedLon = Math.abs(obsNow.lon - obs.lon);
-          if (movedLat > 0.05 || movedLon > 0.05) {
-            savedNatal.curLat = obsNow.lat;
-            savedNatal.curLon = obsNow.lon;
+        ObserverPipeline.detectCurrentLocation(true).then((detected) => {
+          if (!detected) return;
+          const prevLat = Number(savedNatal.curLat ?? savedNatal.birthLat);
+          const prevLon = Number(savedNatal.curLon ?? savedNatal.birthLon);
+          const moved = Math.abs(detected.lat - prevLat) > 0.05 || Math.abs(detected.lon - prevLon) > 0.05;
+          if (moved || savedNatal.curLabel !== detected.label) {
+            Object.assign(savedNatal, {
+              curLat: Number(detected.lat.toFixed(4)), curLon: Number(detected.lon.toFixed(4)),
+              curLabel: detected.label, curSource: detected.source
+            });
             StorageModule.saveNatal(savedNatal);
-            EphemerisEngine.clearSunCache();
-            AppState.forecast = ForecastEngine.generateForecast(AppState.natalChart, obsNow.lat, obsNow.lon, 30);
-            ChronographUI.mountTodayInlineWheel();
-            if (AppState.activeTab === 'forecast') {
-              ChronographUI.renderCalendar();
-              ChronographUI.renderDailyScoreCard(AppState.selectedCalendarDateKey);
-              ChronographUI.renderMonthlyArc();
-              ChronographUI.renderWeekReview();
-              ChronographUI.renderForecaster();
-            }
+            if (moved) runForecastAndRender(savedNatal, false);
           }
         });
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
-      } else {
-        boot();
-      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
     })();
   </script>
 </body>
